@@ -1,0 +1,9 @@
+{
+  "application": "MyFitTrack",
+  "version": "2.1 - kit Oracle",
+  "released_at": "2026-12-15T20:34:44+00:00",
+  "app_sha256": "ddff2caafba81eb2a11b796291ec7209047d858a2671791508e2e11bc7df9355",
+  "server_sha256": "44cb0ec3b12df906fba4ae32f7d9f0e79348d074e9be55010f64bd9511f790e6",
+  "db_schema_version": 2,
+  "runtime": "Node.js >= 22.13"
+}

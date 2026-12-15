@@ -1,0 +1,21 @@
+[Unit]
+Description=MyFitTrack
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=myfittrack
+Group=myfittrack
+WorkingDirectory=/opt/myfittrack
+ExecStart=/usr/bin/node server/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/myfittrack/db /opt/myfittrack/outbox /opt/myfittrack/backups
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
