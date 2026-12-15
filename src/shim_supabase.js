@@ -103,24 +103,19 @@ function showLogin(note){
   box.querySelector('#b-forgot').onclick=showForgot;
 }
 function showSignup(){
-  card('<h1>Créer mon compte</h1><p class="muted">Choisissez votre mot de passe. Un e-mail de confirmation vous sera envoyé.</p>'
+  card('<h1>Créer mon compte</h1><p class="muted">Renseignez votre identité : un mot de passe temporaire vous sera envoyé par e-mail. Vous devrez le remplacer dès votre première connexion.</p>'
    +'<form id="f-signup"><div class="row"><label>Prénom<input name="first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" required maxlength="60" autocomplete="family-name"></label></div>'
    +'<label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>'
-   +'<label>Mot de passe<input type="password" name="pw" required minlength="10" maxlength="200" autocomplete="new-password"></label>'
-   +'<label>Confirmer le mot de passe<input type="password" name="pw2" required minlength="10" maxlength="200" autocomplete="new-password"></label>'
-   +'<p class="small muted">10 caractères minimum, avec au moins une lettre et un chiffre.</p>'
    +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'
    +'<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>');
   box.querySelector('#b-back').onclick=function(){showLogin()};
-  box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');
-    if(f.pw.value!==f.pw2.value){msg('Les deux mots de passe ne correspondent pas.');return}
-    if(!strong(f.pw.value)){msg('Mot de passe trop faible : 10 caractères minimum, avec une lettre et un chiffre.');return}
-    busy(b,true,'Création…');
-    sb.auth.signUp({email:f.email.value.trim(),password:f.pw.value,options:{data:{first_name:f.first.value.trim(),last_name:f.last.value.trim()},emailRedirectTo:location.origin+location.pathname}}).then(function(r){
-      if(r.error){msg(human(r.error));busy(b,false,'Créer mon compte');return}
-      if(r.data&&r.data.session)start();
-      else showLogin('Compte créé. Ouvrez l’e-mail de confirmation que vous venez de recevoir, puis connectez-vous.')
-    })};
+  box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
+    fetch(CFG.url+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify({first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim()})})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+      .then(function(x){
+        if(!x.ok){msg(x.j.error||'La création a échoué. Réessayez dans un instant.');busy(b,false,'Créer mon compte');return}
+        showLogin('Si cette adresse peut être utilisée, un e-mail contenant un mot de passe temporaire vient de partir. Vérifiez aussi vos courriers indésirables.')
+      },function(){msg('Connexion impossible. Réessayez dans un instant.');busy(b,false,'Créer mon compte')})};
 }
 function showForgot(){
   card('<h1>Mot de passe oublié</h1><p class="muted">Saisissez votre adresse e-mail : un lien pour choisir un nouveau mot de passe vous sera envoyé.</p>'
@@ -131,8 +126,8 @@ function showForgot(){
   box.querySelector('#f-forgot').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Envoi…');
     sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.origin+location.pathname}).then(function(){showLogin('Si un compte existe avec cette adresse, un e-mail vient de partir.')})};
 }
-function showChange(){
-  card('<h1>Nouveau mot de passe</h1>'
+function showChange(temp){
+  card('<h1>Nouveau mot de passe</h1>'+(temp?'<p class="muted">Pour votre sécurité, remplacez le mot de passe temporaire reçu par e-mail avant de continuer.</p>':'')
    +'<form id="f-change"><label>Nouveau mot de passe<input type="password" name="next" required minlength="10" autocomplete="new-password" maxlength="200"></label>'
    +'<label>Confirmer<input type="password" name="again" required minlength="10" autocomplete="new-password" maxlength="200"></label>'
    +'<p class="small muted">10 caractères minimum, avec au moins une lettre et un chiffre.</p>'
@@ -141,7 +136,7 @@ function showChange(){
     if(f.next.value!==f.again.value){msg('Les deux mots de passe ne correspondent pas.');return}
     if(!strong(f.next.value)){msg('Mot de passe trop faible.');return}
     busy(b,true,'Enregistrement…');
-    sb.auth.updateUser({password:f.next.value}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Enregistrer')}else{recovery=false;start()}})};
+    sb.auth.updateUser({password:f.next.value}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Enregistrer')}else{recovery=false;sb.rpc('clear_must_change').then(function(){start()})}})};
 }
 function logout(){sb.auth.signOut().catch(function(){}).then(function(){location.reload()})}
 var entered=false;
@@ -155,9 +150,10 @@ function start(){
     var s=r.data&&r.data.session;
     if(!s){showLogin();return}
     if(recovery){showChange();return}
-    sb.from('profiles').select('id,first_name,last_name,email,role').eq('id',s.user.id).maybeSingle().then(function(p){
+    sb.from('profiles').select('id,first_name,last_name,email,role,must_change').eq('id',s.user.id).maybeSingle().then(function(p){
       if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
       ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
+      if(p.data.must_change){showChange(true);return}
       if(ADMIN&&ME.role!=='admin'){sb.auth.signOut().then(function(){showAdminLogin('Ce compte n’a pas accès à l’administration.')});return}
       enter()
     },function(){showLogin()})
