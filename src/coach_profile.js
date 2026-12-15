@@ -1,0 +1,67 @@
+function viewMyCoach(){
+  var p=window.__myProfile||{},card=window.__myCard;
+  var h=adminHead('Mon profil coach','Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.');
+  h+=card?window.MFT_coachCard(card,{editPrograms:true}):'';
+  h+='<section class="panel"><div class="panel-h"><h2>Photo et bannière</h2></div><div class="row">'
+    +'<label>Photo de profil<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="avatar"></label>'
+    +'<label>Bannière<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="banner"></label></div>'
+    +'<div class="au-act">'+(p.avatar_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="avatar">Retirer la photo</button>':'')+(p.banner_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="banner">Retirer la bannière</button>':'')+'</div>'
+    +'<p class="small muted">JPEG, PNG ou WebP. L\'image est recadrée et réduite automatiquement.</p></section>';
+  h+='<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="my-coach" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
+    +'<div class="row"><label>Programme proposé (titre du profil)<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'" placeholder="Course à pied, musculation, CrossFit…"></label><label>Niveau du coach<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>'
+    +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Parcours, méthode, objectifs…">'+esc(p.bio||'')+'</textarea></label>'
+    +'<label>Contact visible par tous<input name="contact" required maxlength="200" value="'+esc(p.contact||'')+'" placeholder="E-mail ou réseau social"></label>'
+    +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
+    +'<div class="panel-h"><h2>Boutons vers vos pages</h2></div><p class="small muted">Laissez vide pour ne pas afficher le bouton. Les liens commencent par https://.</p>'
+    +'<label>Instagram<input type="url" name="instagram" maxlength="200" value="'+esc(p.instagram||'')+'" placeholder="https://www.instagram.com/votre-compte"></label>'
+    +'<label>Facebook<input type="url" name="facebook" maxlength="200" value="'+esc(p.facebook||'')+'" placeholder="https://www.facebook.com/votre-page"></label>'
+    +'<label>LinkedIn<input type="url" name="linkedin" maxlength="200" value="'+esc(p.linkedin||'')+'" placeholder="https://www.linkedin.com/in/votre-profil"></label>'
+    +'<label>Lien personnalisé<input type="url" name="website" maxlength="300" value="'+esc(p.website||'')+'" placeholder="https://votre-site.fr"></label>'
+    +'<button class="btn" type="submit">Enregistrer</button></form></section>';
+  h+='<section class="panel"><div class="panel-h"><h2>Ajouter une programmation</h2></div><form data-form="prog-add" class="au-form"><div class="row"><label>Titre<input name="title" required maxlength="80" placeholder="Préparation 10 km, Force 5x5…"></label><label>Niveau<select name="level"><option value="">Tous niveaux</option>'+Object.keys(LVL).map(function(k){return '<option value="'+k+'">'+esc(LVL[k])+'</option>'}).join('')+'</select></label></div>'
+    +'<label>Description<input name="description" maxlength="300" placeholder="Durée, fréquence, matériel…"></label><button class="btn" type="submit">Ajouter</button></form></section>';
+  return h+'</div>'
+}
+function myCoachSave(fd){
+  var g=function(k){return String(fd.get(k)||'').trim()};
+  var f={first_name:g('first'),last_name:g('last'),programme:g('programme'),level:g('level'),bio:g('bio').slice(0,500),contact:g('contact'),phone:g('phone')};
+  if(!f.first_name||!f.last_name||!f.programme||!f.level||!f.contact){toast('Nom, prénom, programme, niveau et contact sont obligatoires.');return}
+  var bad='';
+  ['instagram','facebook','linkedin','website'].forEach(function(k){
+    var v=g(k);
+    if(v&&!window.MFT_safeUrl(k,v))bad=bad||(k==='website'?'Le lien personnalisé doit commencer par https://.':'Le lien '+({instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn'})[k]+' doit commencer par https:// et pointer vers ce réseau.');
+    f[k]=v
+  });
+  if(bad){toast(bad);return}
+  window.MFT_API.saveMyProfile(f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
+}
+function progAdd(fd){
+  var t=String(fd.get('title')||'').trim();if(!t){toast('Indiquez un titre.');return}
+  window.MFT_API.addProgram({title:t.slice(0,80),description:String(fd.get('description')||'').trim().slice(0,300),level:String(fd.get('level')||'')}).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Programmation ajoutée.');render(true)},function(){toast('Ajout impossible.')})
+}
+function reviewSave(fd){
+  var c=window.__coachCard;if(!c)return;
+  var r=parseInt(fd.get('rating'),10);if(!(r>=1&&r<=5)){toast('Choisissez une note.');return}
+  window.MFT_API.saveReview(c.id,r,String(fd.get('comment')||'').trim().slice(0,500)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Avis enregistré.');render(true)},function(){toast('Avis impossible pour le moment.')})
+}
+function coachCardHtml(){
+  var c=window.__coachCard;if(!c)return '';
+  var form='';
+  if(window.__role==='coache'||window.__role==='observateur'){
+    var m=window.__myReview||{};
+    form='<form data-form="review" class="au-form cp-revform"><h4>'+(m.rating?'Modifier mon avis':'Laisser un avis')+'</h4><div class="row"><label>Note<select name="rating" required><option value="" disabled'+(m.rating?'':' selected')+'>Choisir…</option>'
+      +[5,4,3,2,1].map(function(n){return '<option value="'+n+'"'+(m.rating===n?' selected':'')+'>'+n+' sur 5</option>'}).join('')+'</select></label></div>'
+      +'<label>Commentaire<textarea name="comment" rows="3" maxlength="500" placeholder="Votre expérience avec ce coach…">'+esc(m.comment||'')+'</textarea></label>'
+      +'<div class="au-act"><button class="btn" type="submit">'+(m.rating?'Mettre à jour':'Publier')+'</button>'+(m.rating?'<button type="button" class="btn-g" data-action="review-del">Supprimer mon avis</button>':'')+'</div></form>';
+  }
+  return window.MFT_coachCard(c,{reviewForm:form})
+}
+if(!window.__cpBound){window.__cpBound=true;
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.matches||!t.matches('input[data-upload]'))return;
+    var f=t.files&&t.files[0];if(!f)return;
+    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast('Format non accepté : JPEG, PNG ou WebP.');t.value='';return}
+    toast('Envoi de l\'image…');
+    window.MFT_API.uploadCoachImage(t.getAttribute('data-upload'),f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Image enregistrée.');render(true)},function(){toast('Envoi impossible.')})
+  })
+}

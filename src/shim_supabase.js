@@ -71,6 +71,42 @@ var USER={
 
 /* ----- administration des comptes (lecture directe protégée par RLS ; actions sensibles via la fonction serveur admin-users) ----- */
 window.MFT_API={
+  refreshCards:function(){
+    var jobs=[sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
+        return sb.from('coach_reviews').select('rating,comment').eq('coach_id',window.__coachCard.id).eq('author_id',ME.id).maybeSingle().then(function(q){window.__myReview=q.data||null},function(){})},function(){})];
+    if(ME.role==='coach'||window.__role==='coach')jobs.push(sb.rpc('public_coach',{cid:ME.id}).then(function(r){window.__myCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data},function(){}));
+    return Promise.all(jobs)
+  },
+  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:ME.id,title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
+  delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',ME.id).then(function(r){ok(r)})},
+  saveReview:function(cid,rating,comment){return sb.from('coach_reviews').upsert({coach_id:cid,author_id:ME.id,rating:rating,comment:comment,updated_at:new Date().toISOString()},{onConflict:'coach_id,author_id'}).then(function(r){ok(r)})},
+  delReview:function(cid){return sb.from('coach_reviews').delete().eq('coach_id',cid).eq('author_id',ME.id).then(function(r){ok(r)})},
+  clearCoachImage:function(kind){
+    if(kind!=='avatar'&&kind!=='banner')return Promise.reject(new Error('type'));
+    var patch={};patch[kind+'_url']='';
+    return sb.from('profiles').update(patch).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(d[0])window.__myProfile=d[0]})
+  },
+  uploadCoachImage:function(kind,file){
+    if(kind!=='avatar'&&kind!=='banner')return Promise.reject(new Error('type'));
+    var W=kind==='avatar'?320:1280,H=kind==='avatar'?320:320;
+    return new Promise(function(res,rej){
+      var img=new Image(),u=URL.createObjectURL(file);
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+        var sc=Math.max(W/img.width,H/img.height),w=img.width*sc,h=img.height*sc;
+        x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);
+        c.toBlob(function(bl){bl?res(bl):rej(new Error('image'))},'image/jpeg',0.85)
+      };
+      img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('image'))};img.src=u
+    }).then(function(bl){
+      var path=ME.id+'/'+kind+'.jpg';
+      return sb.storage.from('coach-media').upload(path,bl,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'}).then(function(r){
+        if(r.error)fail(r.error);
+        var url=sb.storage.from('coach-media').getPublicUrl(path).data.publicUrl+'?v='+Date.now(),patch={};patch[kind+'_url']=url;
+        return sb.from('profiles').update(patch).eq('id',ME.id).select('*').then(function(q){var d=ok(q);if(d[0])window.__myProfile=d[0]})
+      })
+    })
+  },
   saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});window.__myProfile=d[0];return d[0]})},
   accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
   call:function(action,payload){
@@ -120,7 +156,7 @@ function showLogin(note){
 }
 var LVLS=[['debutant','Débutant'],['intermediaire','Intermédiaire'],['confirme','Confirmé'],['expert','Expert']];
 function coachParam(){var m=/[?&]coach=([0-9a-f-]{36})/i.exec(location.search);return m?m[1]:''}
-function coachCardHtml(c){return '<div class="coach-card"><b>'+esc(c.name||'')+'</b><span>'+esc(c.programme||'')+(c.level?' · '+esc((LVLS.filter(function(l){return l[0]===c.level})[0]||[0,''])[1]):'')+'</span>'+(c.contact?'<span class="small muted">'+esc(c.contact)+'</span>':'')+'</div>'}
+function coachCardHtml(c){return window.MFT_coachCard(c)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
 function postSignup(f,b,payload){
   fetch(CFG.url+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(payload)})
@@ -191,9 +227,8 @@ function enter(){
   var lb=document.getElementById('logout-btn');if(lb){lb.hidden=false;lb.onclick=logout}
   if(!entered){entered=true;window.__role=ME.role;
     Promise.all([
-      sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null},function(){}),
       sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){window.__myProfile=r.data||{}},function(){})
-    ]).then(function(){window.__boot()})}
+    ]).then(function(){return window.MFT_API.refreshCards()}).then(function(){window.__boot()},function(){window.__boot()})}
 }
 function start(){
   sb.auth.getSession().then(function(r){

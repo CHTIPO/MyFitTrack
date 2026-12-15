@@ -128,7 +128,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=nu
   if(act==='au-reset'){confirmDel('au-reset:'+id,function(){auCall('reset',{id:id},'Mot de passe réinitialisé : un e-mail avec un mot de passe temporaire est parti.')});return}
   if(act==='au-del'){confirmDel('au-del:'+id,function(){auCall('delete',{id:id},'Compte supprimé. Cette adresse peut être réutilisée.')});return}
   if(act==='menu-toggle'){""")
-lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
+lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='prog-add'){progAdd(fd);return}\n  if(kind==='review'){reviewSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
 lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU()}\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
 lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
 .adm-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
@@ -142,6 +142,21 @@ lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-te
 .au-act{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .au-form{display:flex;flex-direction:column;gap:12px;width:100%}
 .link-row{display:flex;gap:8px}.link-row input{flex:1;min-width:0}
+.cp{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cp-banner{height:140px;background:linear-gradient(135deg,var(--accent-soft),var(--surface-2))}.cp-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-head{display:flex;gap:14px;align-items:flex-end;padding:0 16px;margin-top:-40px;flex-wrap:wrap}
+.cp-avatar{width:96px;height:96px;border-radius:12px;border:3px solid var(--surface);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:38px;font-weight:700;overflow:hidden;flex:none}.cp-avatar img{width:100%;height:100%;object-fit:cover}
+.cp-id{min-width:0;flex:1 1 200px;padding-bottom:4px}.cp-id h2{margin:0;overflow-wrap:anywhere}.cp-sub{color:var(--muted);font-size:14px}.cp-rate{font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cp-stars{color:var(--line);letter-spacing:1px}.cp-stars .on{color:#e0a100}
+.cp-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px}.cp-bio,.cp-contact{margin:0;overflow-wrap:anywhere}
+.cp-socials{display:flex;gap:8px;flex-wrap:wrap}.cp-soc{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;max-width:100%}.cp-soc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-soc:hover{border-color:var(--accent);color:var(--accent)}
+.cp-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.cp-sec h3{margin:0;font-size:16px}
+.cp-progs,.cp-revs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cp-progs li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}.cp-progs li>div{min-width:0;flex:1 1 200px;overflow-wrap:anywhere}.cp-progs p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.cp-revs li{padding:10px 12px;border:1px solid var(--line);border-radius:10px}.cp-revs p{margin:4px 0 0;overflow-wrap:anywhere}.cp-rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.cp-revform{margin-top:6px}.cp-revform h4{margin:0}
+.coach-card.cp{padding:0}
+@media (max-width:520px){.cp-banner{height:100px}}
 .coach-card{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .coach-card span{font-size:13px}
 #auth .seg{display:flex;gap:6px}#auth .seg button{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}#auth .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
@@ -175,30 +190,14 @@ sub(r"else if\(act==='req-ok'\)\{.*?\n  \}\n(?=  else if\(act==='gm-connect'\))"
     if(existing)link(existing);else{var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};put('athletes',na).then(function(ok0){if(ok0)link(na.id)})}
   }
 """)
-lit("  if(act==='menu-toggle'){","""  if(act==='copy-link'){var li=document.getElementById('coach-link');if(li){var done=function(){toast('Lien copié.')};try{navigator.clipboard.writeText(li.value).then(done,function(){li.select();toast('Sélectionné : copiez avec Ctrl+C.')})}catch(e){li.select();toast('Sélectionné : copiez avec Ctrl+C.')}}return}
+lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delProgram(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Programmation supprimée.');render(true)},function(){toast('Suppression impossible.')});return}
+  if(act==='review-del'){var cc=window.__coachCard;if(cc)window.MFT_API.delReview(cc.id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Avis supprimé.');render(true)},function(){toast('Suppression impossible.')});return}
+  if(act==='img-clear'){window.MFT_API.clearCoachImage(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Image retirée.');render(true)},function(){toast('Action impossible.')});return}
+  if(act==='copy-link'){var li=document.getElementById('coach-link');if(li){var done=function(){toast('Lien copié.')};try{navigator.clipboard.writeText(li.value).then(done,function(){li.select();toast('Sélectionné : copiez avec Ctrl+C.')})}catch(e){li.select();toast('Sélectionné : copiez avec Ctrl+C.')}}return}
   if(act==='menu-toggle'){""")
 lit("function viewAsPanel(){","""function coachLink(){return location.origin+location.pathname.replace(/admin\\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
-function viewMyCoach(){
-  var p=window.__myProfile||{};
-  var h=adminHead('Mon profil coach','Programme, niveau et contact sont visibles par tous, y compris sur votre lien d\\'inscription.');
-  h+='<section class="panel"><form data-form="my-coach" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
-    +'<div class="row"><label>Programme proposé<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'" placeholder="Course à pied, musculation, CrossFit…"></label><label>Niveau du coach<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>'
-    +'<label>Contact visible par tous<input name="contact" required maxlength="200" value="'+esc(p.contact||'')+'" placeholder="E-mail ou réseau social"></label>'
-    +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
-    +'<button class="btn" type="submit">Enregistrer</button></form></section>';
-  return h+'</div>'
-}
-function myCoachSave(fd){
-  var f={first_name:String(fd.get('first')||'').trim(),last_name:String(fd.get('last')||'').trim(),programme:String(fd.get('programme')||'').trim(),level:String(fd.get('level')||''),contact:String(fd.get('contact')||'').trim(),phone:String(fd.get('phone')||'').trim()};
-  if(!f.first_name||!f.last_name||!f.programme||!f.level||!f.contact){toast('Tous les champs sont obligatoires.');return}
-  window.MFT_API.saveMyProfile(f).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
-}
-function coachCardHtml(){
-  var c=window.__coachCard;if(!c)return '';
-  return '<p class="note"><b>Coach :</b> '+esc(c.name||'')+(c.programme?' · '+esc(c.programme):'')+(c.level?' · '+esc(LVL[c.level]||''):'')+'</p>'+(c.contact?'<p class="note"><b>Contact :</b> '+esc(c.contact)+'</p>':'')
-}
-function viewAsPanel(){""")
+""" + open("src/coach_profile.js",encoding="utf-8").read() + """function viewAsPanel(){""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil
@@ -217,7 +216,7 @@ body.locked .top-r,body.locked #app{display:none}
 lit("@media (prefers-reduced-motion:reduce)",css+"@media (prefers-reduced-motion:reduce)")
 assert 'id="app"' in s or "id='app'" in s, 'app container'
 s=s.replace('<main id="app"','<div id="auth"></div><main id="app"',1) if '<main id="app"' in s else s
-shim=open('src/shim_supabase.js',encoding='utf-8').read()
+shim=open('src/coach_card.js',encoding='utf-8').read()+'\n'+open('src/shim_supabase.js',encoding='utf-8').read()
 cfg=open('src/config.js',encoding='utf-8').read()
 s=s.replace('</body>','',1)
 doc='<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>\n'+s+'\n<script>'+cfg+'</script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n<script>'+shim+'</script>\n</body></html>\n'
