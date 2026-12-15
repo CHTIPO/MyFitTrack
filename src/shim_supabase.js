@@ -4,6 +4,8 @@
 'use strict';
 var CFG=window.MFT_CONFIG;
 var sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+function tid(){return window.__editCoach&&ME&&ME.role==='admin'?window.__editCoach:ME.id}
+function setProf(d){if(window.__editCoach&&ME.role==='admin')window.__editProfile=d;else window.__myProfile=d}
 var ME=null,recovery=false,ADMIN=!!window.MFT_ADMIN;
 function fail(e){var x=new Error((e&&e.message)||'Erreur');x.code='error';throw x}
 function ok(r){if(r.error)fail(r.error);return r.data}
@@ -76,16 +78,18 @@ window.MFT_API={
     var jobs=[sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
         return sb.from('coach_reviews').select('rating,comment').eq('coach_id',window.__coachCard.id).eq('author_id',ME.id).maybeSingle().then(function(q){window.__myReview=q.data||null},function(){})},function(){})];
     if(ME.role==='coach'||window.__role==='coach')jobs.push(sb.rpc('public_coach',{cid:ME.id}).then(function(r){window.__myCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data},function(){}));
+    if(window.__editCoach&&ME.role==='admin')jobs.push(sb.rpc('public_coach',{cid:window.__editCoach}).then(function(r){window.__editCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',window.__editCoach).maybeSingle().then(function(r){window.__editProfile=r.data||{}},function(){}));
     return Promise.all(jobs)
   },
-  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:ME.id,title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
-  delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',ME.id).then(function(r){ok(r)})},
+  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
+  delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',tid()).then(function(r){ok(r)})},
   saveReview:function(cid,rating,comment){return sb.from('coach_reviews').upsert({coach_id:cid,author_id:ME.id,rating:rating,comment:comment,updated_at:new Date().toISOString()},{onConflict:'coach_id,author_id'}).then(function(r){ok(r)})},
+  delReviewById:function(id){return sb.from('coach_reviews').delete().eq('id',id).then(function(r){ok(r)})},
   delReview:function(cid){return sb.from('coach_reviews').delete().eq('coach_id',cid).eq('author_id',ME.id).then(function(r){ok(r)})},
   clearCoachImage:function(kind){
     if(kind!=='avatar'&&kind!=='banner')return Promise.reject(new Error('type'));
     var patch={};patch[kind+'_url']='';
-    return sb.from('profiles').update(patch).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(d[0])window.__myProfile=d[0]})
+    return sb.from('profiles').update(patch).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(d[0])setProf(d[0])})
   },
   uploadCoachImage:function(kind,file){
     if(kind!=='avatar'&&kind!=='banner')return Promise.reject(new Error('type'));
@@ -100,15 +104,15 @@ window.MFT_API={
       };
       img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('image'))};img.src=u
     }).then(function(bl){
-      var path=ME.id+'/'+kind+'.jpg';
+      var path=tid()+'/'+kind+'.jpg';
       return sb.storage.from('coach-media').upload(path,bl,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'}).then(function(r){
         if(r.error)fail(r.error);
         var url=sb.storage.from('coach-media').getPublicUrl(path).data.publicUrl+'?v='+Date.now(),patch={};patch[kind+'_url']=url;
-        return sb.from('profiles').update(patch).eq('id',ME.id).select('*').then(function(q){var d=ok(q);if(d[0])window.__myProfile=d[0]})
+        return sb.from('profiles').update(patch).eq('id',tid()).select('*').then(function(q){var d=ok(q);if(d[0])setProf(d[0])})
       })
     })
   },
-  saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});window.__myProfile=d[0];return d[0]})},
+  saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});setProf(d[0]);return d[0]})},
   accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
   call:function(action,payload){
     return sb.functions.invoke('admin-users',{body:Object.assign({action:action},payload)}).then(function(r){

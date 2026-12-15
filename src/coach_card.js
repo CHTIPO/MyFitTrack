@@ -40,7 +40,7 @@ window.MFT_coachCard=function(c,opt){
   h+='</section>';
   var rv=c.reviews||[];
   h+='<section class="cp-sec"><h3>Avis <span class="muted">'+(c.rating_count||0)+'</span></h3>';
-  h+=rv.length?'<ul class="cp-revs">'+rv.map(function(r){return '<li><div class="cp-rh">'+stars(r.rating)+' <b>'+esc(r.author||'Athlète')+'</b> <span class="muted">'+esc(fdate(r.at))+'</span></div>'+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Les athlètes rattachés à ce coach pourront laisser un avis.</p>';
+  h+=rv.length?'<ul class="cp-revs">'+rv.map(function(r){return '<li><div class="cp-rh">'+stars(r.rating)+' <b>'+esc(r.author||'Athlète')+'</b> <span class="muted">'+esc(fdate(r.at))+'</span></div>'+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+(opt.delReviews?'<button type="button" class="link del" data-action="rev-del" data-id="'+esc(r.id)+'">Supprimer cet avis</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Les athlètes rattachés à ce coach pourront laisser un avis.</p>';
   h+=(opt.reviewForm||'')+'</section></div></article>';
   return h;
 };

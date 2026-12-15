@@ -821,10 +821,13 @@ function requestRow(r){
 }
 function coachLink(){return location.origin+location.pathname.replace(/admin\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos athlètes le voit.')+viewAsPanel()+'</div>'}
-function viewMyCoach(){
-  var p=window.__myProfile||{},card=window.__myCard;
-  var h=adminHead('Mon profil coach','Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.');
-  h+=card?window.MFT_coachCard(card,{editPrograms:true}):'';
+function viewMyCoach(){return coachEditor(false)}
+function viewAdminCoachEdit(){return coachEditor(true)}
+function coachEditor(adm){
+  var p=adm?(window.__editProfile||{}):(window.__myProfile||{}),card=adm?window.__editCard:window.__myCard;
+  var h=adm?'<div class="col"><div><button type="button" class="link" data-action="coach-back">← Retour aux coachs</button></div>':adminHead('Mon profil coach','Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.');
+  if(adm&&!card)return h+'<p class="muted">Chargement du profil…</p></div>';
+  h+=card?window.MFT_coachCard(card,{editPrograms:true,delReviews:adm}):'';
   h+='<section class="panel"><div class="panel-h"><h2>Photo et bannière</h2></div><div class="row">'
     +'<label>Photo de profil<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="avatar"></label>'
     +'<label>Bannière<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="banner"></label></div>'
@@ -833,7 +836,7 @@ function viewMyCoach(){
   h+='<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="my-coach" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
     +'<div class="row"><label>Programme proposé (titre du profil)<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'" placeholder="Course à pied, musculation, CrossFit…"></label><label>Niveau du coach<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>'
     +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Parcours, méthode, objectifs…">'+esc(p.bio||'')+'</textarea></label>'
-    +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
+    +(adm?'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"></label><label>Téléphone<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label></div>':'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>')
     +'<div class="panel-h"><h2>Boutons vers vos pages</h2></div><p class="small muted">Laissez vide pour ne pas afficher le bouton. Les liens commencent par https://.</p>'
     +'<label>Instagram<input type="url" name="instagram" maxlength="200" value="'+esc(p.instagram||'')+'" placeholder="https://www.instagram.com/votre-compte"></label>'
     +'<label>Facebook<input type="url" name="facebook" maxlength="200" value="'+esc(p.facebook||'')+'" placeholder="https://www.facebook.com/votre-page"></label>'
@@ -855,6 +858,12 @@ function myCoachSave(fd){
     f[k]=v
   });
   if(bad){toast(bad);return}
+  if(window.__editCoach){
+    var email=g('email'),extra={bio:f.bio,instagram:f.instagram,facebook:f.facebook,linkedin:f.linkedin,website:f.website};
+    window.MFT_API.call('update',{id:window.__editCoach,first:f.first_name,last:f.last_name,email:email,phone:f.phone,programme:f.programme,level:f.level})
+      .then(function(){return window.MFT_API.saveMyProfile(extra)}).then(function(){return window.MFT_API.refreshCards()}).then(function(){AU.loaded=false;toast('Profil du coach enregistré.');render(true)},function(e){toast((e&&e.message)||'Enregistrement impossible.')});
+    return
+  }
   window.MFT_API.saveMyProfile(f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
 }
 function progAdd(fd){
@@ -936,7 +945,7 @@ function auRow(p){
   else line='<div class="small muted">Rattaché à : <b>'+esc(auCoachOf(p)||'aucun coach')+'</b></div>';
   return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
     +'<div class="small muted">'+esc(p.email||'')+' · '+(p.phone?esc(p.phone):'téléphone non renseigné')+'</div>'+line+'</div>'
-    +'<div class="au-act"><button type="button" class="link" data-action="au-edit" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
+    +'<div class="au-act"><button type="button" class="link" data-action="'+(p.role==='coach'?'coach-open':'au-edit')+'" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
     +(p.role==='admin'?'':auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
 }
 function viewAdminUsers(){
@@ -949,6 +958,7 @@ function viewAdminUsers(){
   return h+'<div><button type="button" class="link" data-action="au-refresh">Actualiser</button></div></section>'
 }
 function viewAdminCoachs(){
+  if(window.__editCoach)return viewAdminCoachEdit();
   var cs=AU.loaded?auCoaches():[];
   var h='<section class="panel"><div class="panel-h"><h2>Coachs</h2><span class="muted small num">'+cs.length+'</span></div><p class="small muted">Les coachs inscrits. Vous pouvez modifier leurs informations, réinitialiser leur mot de passe ou supprimer leur compte (leurs athlètes repassent alors en attente).</p>';
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
@@ -1175,8 +1185,11 @@ function confirmDel(key,fn){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-action]');if(!b)return;
   var act=b.dataset.action,id=b.dataset.id;
-  if(act==='adm-tab'){adminTab=id;AU.edit=null;if(id==='users')AU.loaded=false;render(true);return}
+  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;if(id==='users')AU.loaded=false;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
+  if(act==='coach-open'){window.__editCoach=id;window.__editCard=null;window.__editProfile=null;adminTab='coachs';render(true);window.MFT_API.refreshCards().then(function(){render(true)});return}
+  if(act==='coach-back'){window.__editCoach=null;AU.loaded=false;render(true);return}
+  if(act==='rev-del'){window.MFT_API.delReviewById(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Avis supprimé.');render(true)},function(){toast('Suppression impossible.')});return}
   if(act==='au-cancel'){AU.edit=null;render(true);return}
   if(act==='au-refresh'){AU.loaded=false;render(true);return}
   if(act==='au-reset'){confirmDel('au-reset:'+id,function(){auCall('reset',{id:id},'Mot de passe réinitialisé : un e-mail avec un mot de passe temporaire est parti.')});return}
@@ -1406,7 +1419,7 @@ window.MFT_coachCard=function(c,opt){
   h+='</section>';
   var rv=c.reviews||[];
   h+='<section class="cp-sec"><h3>Avis <span class="muted">'+(c.rating_count||0)+'</span></h3>';
-  h+=rv.length?'<ul class="cp-revs">'+rv.map(function(r){return '<li><div class="cp-rh">'+stars(r.rating)+' <b>'+esc(r.author||'Athlète')+'</b> <span class="muted">'+esc(fdate(r.at))+'</span></div>'+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Les athlètes rattachés à ce coach pourront laisser un avis.</p>';
+  h+=rv.length?'<ul class="cp-revs">'+rv.map(function(r){return '<li><div class="cp-rh">'+stars(r.rating)+' <b>'+esc(r.author||'Athlète')+'</b> <span class="muted">'+esc(fdate(r.at))+'</span></div>'+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+(opt.delReviews?'<button type="button" class="link del" data-action="rev-del" data-id="'+esc(r.id)+'">Supprimer cet avis</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Les athlètes rattachés à ce coach pourront laisser un avis.</p>';
   h+=(opt.reviewForm||'')+'</section></div></article>';
   return h;
 };
@@ -1419,6 +1432,8 @@ window.MFT_media=media;window.MFT_safeUrl=safe;
 'use strict';
 var CFG=window.MFT_CONFIG;
 var sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+function tid(){return window.__editCoach&&ME&&ME.role==='admin'?window.__editCoach:ME.id}
+function setProf(d){if(window.__editCoach&&ME.role==='admin')window.__editProfile=d;else window.__myProfile=d}
 var ME=null,recovery=false,ADMIN=!!window.MFT_ADMIN;
 function fail(e){var x=new Error((e&&e.message)||'Erreur');x.code='error';throw x}
 function ok(r){if(r.error)fail(r.error);return r.data}
@@ -1491,16 +1506,18 @@ window.MFT_API={
     var jobs=[sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
         return sb.from('coach_reviews').select('rating,comment').eq('coach_id',window.__coachCard.id).eq('author_id',ME.id).maybeSingle().then(function(q){window.__myReview=q.data||null},function(){})},function(){})];
     if(ME.role==='coach'||window.__role==='coach')jobs.push(sb.rpc('public_coach',{cid:ME.id}).then(function(r){window.__myCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data},function(){}));
+    if(window.__editCoach&&ME.role==='admin')jobs.push(sb.rpc('public_coach',{cid:window.__editCoach}).then(function(r){window.__editCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',window.__editCoach).maybeSingle().then(function(r){window.__editProfile=r.data||{}},function(){}));
     return Promise.all(jobs)
   },
-  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:ME.id,title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
-  delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',ME.id).then(function(r){ok(r)})},
+  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
+  delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',tid()).then(function(r){ok(r)})},
   saveReview:function(cid,rating,comment){return sb.from('coach_reviews').upsert({coach_id:cid,author_id:ME.id,rating:rating,comment:comment,updated_at:new Date().toISOString()},{onConflict:'coach_id,author_id'}).then(function(r){ok(r)})},
+  delReviewById:function(id){return sb.from('coach_reviews').delete().eq('id',id).then(function(r){ok(r)})},
   delReview:function(cid){return sb.from('coach_reviews').delete().eq('coach_id',cid).eq('author_id',ME.id).then(function(r){ok(r)})},
   clearCoachImage:function(kind){
     if(kind!=='avatar'&&kind!=='banner')return Promise.reject(new Error('type'));
     var patch={};patch[kind+'_url']='';
-    return sb.from('profiles').update(patch).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(d[0])window.__myProfile=d[0]})
+    return sb.from('profiles').update(patch).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(d[0])setProf(d[0])})
   },
   uploadCoachImage:function(kind,file){
     if(kind!=='avatar'&&kind!=='banner')return Promise.reject(new Error('type'));
@@ -1515,15 +1532,15 @@ window.MFT_API={
       };
       img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('image'))};img.src=u
     }).then(function(bl){
-      var path=ME.id+'/'+kind+'.jpg';
+      var path=tid()+'/'+kind+'.jpg';
       return sb.storage.from('coach-media').upload(path,bl,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'}).then(function(r){
         if(r.error)fail(r.error);
         var url=sb.storage.from('coach-media').getPublicUrl(path).data.publicUrl+'?v='+Date.now(),patch={};patch[kind+'_url']=url;
-        return sb.from('profiles').update(patch).eq('id',ME.id).select('*').then(function(q){var d=ok(q);if(d[0])window.__myProfile=d[0]})
+        return sb.from('profiles').update(patch).eq('id',tid()).select('*').then(function(q){var d=ok(q);if(d[0])setProf(d[0])})
       })
     })
   },
-  saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});window.__myProfile=d[0];return d[0]})},
+  saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});setProf(d[0]);return d[0]})},
   accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
   call:function(action,payload){
     return sb.functions.invoke('admin-users',{body:Object.assign({action:action},payload)}).then(function(r){
