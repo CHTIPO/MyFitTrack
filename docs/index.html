@@ -614,12 +614,12 @@ function composer(a){
 function viewCoach(){
   var list=sortedAthletes();
   var roster='<aside class="panel"><div class="panel-h"><h2>Mes athlètes</h2><span class="muted small num">'+list.length+'</span></div>';
-  roster+=list.length?'<label>Athlète<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun athlète pour l\'instant. Un athlète apparaît ici dès que vous approuvez son compte dans le menu Athlètes.</p>';
+  roster+=list.length?'<label>Athlète<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun athlète pour l\'instant. Un athlète apparaît ici dès qu\'il s\'inscrit avec votre lien.</p>';
   roster+='</aside>';
   var a=athlete(sel.coach),detail;
   if(!dayISO)dayISO=today();
   if(!a){
-    detail='<section class="empty"><b>Aucun athlète pour l\'instant</b><span>Approuvez un compte dans le menu Athlètes : l’athlète apparaîtra ici.</span></section>'
+    detail='<section class="empty"><b>Aucun athlète pour l\'instant</b><span>Partagez votre lien d\'inscription (menu Athlètes) : l\'athlète apparaîtra ici.</span></section>'
   }else{
     var sess=sessionsOf(a.id).filter(function(s){return s.date===dayISO}).sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0)});
     var sub=esc(a.sport||'Discipline libre')+(a.goal?' · Objectif : '+esc(a.goal):'')+(a.demo?' · exemple':'');
@@ -940,13 +940,13 @@ function adminHead(t,sub){return '<div class="col"><div class="hd"><div><span cl
 function viewUsers(){
   if(!usingDb||!user)return '<div class="col"><section class="empty"><b>Utilisateurs indisponibles</b><span>La gestion des accès demande le stockage partagé et l\'identité des personnes. Ouvrez la page depuis son lien Claude, avec votre compte.</span></section></div>';
   var ath=sortedAthletes();
-  var h=adminHead('Athlètes','Vos athlètes et les demandes d\'inscription.');
-  h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos athlètes : ils créent leur compte, puis vous validez leur accès ci-dessous.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';
+  var h=adminHead('Athlètes','Vos athlètes et votre lien d\'inscription.');
+  h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos athlètes : ils créent leur compte et sont rattachés à vous automatiquement, avec accès à votre programmation.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';
   var reqs=S.requests.filter(function(r){return !S.members.some(function(m){return m.id===r.id})}).sort(function(a,b){return (a.at||0)-(b.at||0)});
   var mem=S.members.slice().sort(function(a,b){return (b.addedAt||0)-(a.addedAt||0)});
   h+='<section class="panel"><div class="panel-h"><h2>Gérer mes athlètes</h2><span class="muted small num">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'
-    +'<p class="small muted">Approuvez les demandes d\'inscription, consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous et ses séances ; ses records (ses statistiques) sont conservés.</p>';
-  h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun athlète pour l\'instant. Partagez votre lien d\'inscription : les demandes apparaissent ici.</p>';
+    +'<p class="small muted">Consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous et ses séances ; ses records (ses statistiques) sont conservés.</p>';
+  h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun athlète pour l\'instant. Partagez votre lien d\'inscription : vos athlètes apparaissent ici dès leur inscription.</p>';
   return h+'</section></div>'
 }
 var adminTab='users',lastR='',AU={loaded:false,loading:false,list:[],edit:null,busy:'',msg:''};
@@ -1011,7 +1011,7 @@ function auSave(fd){
 var SUP={role:'coach',w:'desktop'};
 var SUP_ROLES={
   admin:{label:'Admin',pill:'Gestion',sees:['Administration : onglets Athlètes, Coachs et Supervision'],can:['Modifier les informations de tous les comptes','Réinitialiser un mot de passe (envoi d\'un mot de passe temporaire)','Voir le coach de chaque athlète et changer le rattachement','Modifier le profil complet d\'un coach et modérer ses avis','Supprimer un compte'],no:['Séances, records et fiches des athlètes (données d\'entraînement)']},
-  coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, demandes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Approuver ou refuser une demande d\'inscription','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
+  coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, mes athlètes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
   coache:{label:'Athlète',pill:'Son profil',sees:['Mon espace : ses séances','Mes records','Profil : son coach, ses programmations, les avis'],can:['Valider une séance avec son ressenti et un commentaire','Enregistrer ses records','Laisser un avis anonyme sur son coach'],no:['Les autres athlètes','La programmation et la liste des athlètes du coach','L\'identité des auteurs d\'avis']},
   observateur:{label:'Observateur',pill:'Lecture seule',sees:['Les séances, records et profil de l\'athlète observé'],can:['Consulter uniquement'],no:['Toute modification','Les autres athlètes']}
 };
@@ -1165,7 +1165,7 @@ function viewNotifs(){
 }
 function menuItems(){
   if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès']];
-  return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et demandes'],['Mon profil coach','monprofil','Photo, programmations, avis']];
+  return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et lien d\'inscription'],['Mon profil coach','monprofil','Photo, programmations, avis']];
 }
 var menuOpen=false;
 function menuLabel(r){var m=menuItems().find(function(x){return x[1]===r});return m?m[0]:'Menu'}
@@ -1594,7 +1594,7 @@ function load(c){
   if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
   if(ME.role==='admin'&&(c==='members'||c==='requests'))return Promise.resolve([]);
   if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})})}
-  if(c==='requests'){var qr=sb.from('profiles').select('id,first_name,last_name,email,created_at,athlete_id').eq('role','pending');if(ME.role==='coach')qr=qr.eq('coach_id',ME.id);return qr.then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email,athleteId:p.athlete_id||''}})})}
+  if(c==='requests')return Promise.resolve([]);
   return Promise.resolve([]);
 }
 function write(c,id,v){
@@ -1765,13 +1765,18 @@ function showSignup(kind){
     return
   }
   if(!cid){
-    card('<h1>Créer mon compte</h1>'+seg+'<p>Pour vous inscrire en tant que athlète, utilisez le <b>lien d’inscription de votre coach</b>.</p><p class="small muted">Chaque coach a son propre lien, que vous trouvez auprès de lui.</p>'+back);bindSeg();return
+    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Un mot de passe temporaire vous sera envoyé par e-mail. Sans lien de coach, votre planning reste vide jusqu\u2019à ce qu\u2019un coach vous rattache.</p>'
+     +'<form id="f-signup">'+ident+'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
+    bindSeg();
+    box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
+      postSignup(f,b,{type:'coachee',first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim()})};
+    return
   }
   card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Chargement du coach…</p>'+back);bindSeg();
   sb.rpc('public_coach',{cid:cid}).then(function(r){
     var c=r&&r.data;
     if(!c){card('<h1>Lien invalide</h1><p>Ce lien d’inscription n’est plus valide. Demandez-en un nouveau à votre coach.</p>'+back);box.querySelector('#b-back').onclick=function(){showLogin()};return}
-    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Vous rejoignez ce coach. Un mot de passe temporaire vous sera envoyé par e-mail, puis votre coach validera votre accès.</p>'+coachCardHtml(c)
+    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Vous rejoignez ce coach. Un mot de passe temporaire vous sera envoyé par e-mail ; vous aurez accès à sa programmation dès votre connexion.</p>'+coachCardHtml(c)
      +'<form id="f-signup">'+ident+'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
     bindSeg();
     box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
@@ -1818,6 +1823,7 @@ function start(){
       if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
       ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
       if(p.data.must_change){showChange(true);return}
+      if(ME.role==='pending'&&!ADMIN){sb.rpc('activate_me').then(function(r){if(r&&r.data){ME.role=r.data}enter()},function(){enter()});return}
       if(ADMIN&&ME.role!=='admin'){sb.auth.signOut().then(function(){showAdminLogin('Ce compte n’a pas accès à l’administration.')});return}
       enter()
     },function(){showLogin()})

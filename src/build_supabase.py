@@ -27,8 +27,8 @@ lit("wantMail=!!(mc&&mc.checked);","wantMail=false;")
 lit("+(a.goal?'<p class=\"note\"><b>Objectif :</b> '+esc(a.goal)+'</p>':'')\n    +'<div class=\"stats\">","+(a.goal?'<p class=\"note\"><b>Objectif :</b> '+esc(a.goal)+'</p>':'')\n    +'<div class=\"stats\">")
 # 9. Mes coachés : menu déroulant, plus d'ajout manuel ; le profil est créé à l'approbation du compte
 sub(r"roster\+='<div class=\"roster\">'.*?Ajouter</button></form></aside>';",
- "roster+=list.length?'<label>Coaché<select id=\"coach-pick\" data-change=\"coach-pick\">'+list.map(function(a){return '<option value=\"'+esc(a.id)+'\"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class=\"muted small\">Aucun coaché pour l\\'instant. Un coaché apparaît ici dès que vous approuvez son compte dans le menu Athlètes.</p>';\n  roster+='</aside>';")
-lit("<b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span>","<b>Aucun coaché pour l\\'instant</b><span>Approuvez un compte dans le menu Athlètes : le coaché apparaîtra ici.</span>")
+ "roster+=list.length?'<label>Coaché<select id=\"coach-pick\" data-change=\"coach-pick\">'+list.map(function(a){return '<option value=\"'+esc(a.id)+'\"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class=\"muted small\">Aucun coaché pour l\\'instant. Un athlète apparaît ici dès qu\\'il s\\'inscrit avec votre lien.</p>';\n  roster+='</aside>';")
+lit("<b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span>","<b>Aucun coaché pour l\\'instant</b><span>Partagez votre lien d\\'inscription (menu Athlètes) : l\\'athlète apparaîtra ici.</span>")
 lit("  if(k==='pick-me'){","  if(k==='coach-pick'){sel.coach=t.value;if(draft&&draft.id)draft=null;render(true);return}\n  if(k==='pick-me'){")
 lit("    var ra=document.querySelector('[data-req-ath=\"'+id+'\"]'),rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n    if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}\n","    var rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n")
 lit("    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){",
@@ -39,7 +39,7 @@ lit("""    +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="" 
 lit("""+(has?'':' <span class="pill warn">Profil supprimé</span>')""","")
 lit("""    +'<label>Profil<select data-change="mem-ath" data-id="'+esc(m.id)+'">'+(has?'':'<option value="" selected disabled>Choisir…</option>')+athOpts(m.athleteId)+'</select></label>'\n""","")
 lit("""  var free=ath.filter(function(a){return !S.members.some(function(m){return m.athleteId===a.id})});\n  if(free.length)h+='<p class="small muted">Profils sans compte lié : '+free.map(function(a){return esc(a.name)}).join(', ')+'.</p>';\n""","")
-lit("""Associez chacune à un profil de coaché, changez son rôle ou retirez son accès.""","""Approuver un compte le rattache à vous : le coaché rejoint votre programmation. Vous pouvez changer son rôle ou retirer son accès.""")
+lit("""Associez chacune à un profil de coaché, changez son rôle ou retirez son accès.""","""Un athlète inscrit avec votre lien est rattaché à vous automatiquement. Vous pouvez retirer son accès.""")
 lit("""  if(!ath.length){h+='<p class="muted">Ajoutez d\\'abord un coaché dans l\\'espace coach.</p>'}\n  else if(!adm.pick){""","""  if(!adm.pick){""")
 lit("""<label>Profil de coaché<select name="ath" required>'+athOpts(ex?ex.athleteId:sel.coach)+'</select></label></div>""","""</div>""")
 lit("""    var mAth=val('ath'),mRole=val('role')==='observateur'?'observateur':'coache';
@@ -113,7 +113,7 @@ function auSave(fd){
 var SUP={role:'coach',w:'desktop'};
 var SUP_ROLES={
   admin:{label:'Admin',pill:'Gestion',sees:['Administration : onglets Athlètes, Coachs et Supervision'],can:['Modifier les informations de tous les comptes','Réinitialiser un mot de passe (envoi d\'un mot de passe temporaire)','Voir le coach de chaque athlète et changer le rattachement','Modifier le profil complet d\'un coach et modérer ses avis','Supprimer un compte'],no:['Séances, records et fiches des athlètes (données d\'entraînement)']},
-  coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, demandes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Approuver ou refuser une demande d\'inscription','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
+  coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, mes athlètes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
   coache:{label:'Athlète',pill:'Son profil',sees:['Mon espace : ses séances','Mes records','Profil : son coach, ses programmations, les avis'],can:['Valider une séance avec son ressenti et un commentaire','Enregistrer ses records','Laisser un avis anonyme sur son coach'],no:['Les autres athlètes','La programmation et la liste des athlètes du coach','L\'identité des auteurs d\'avis']},
   observateur:{label:'Observateur',pill:'Lecture seule',sees:['Les séances, records et profil de l\'athlète observé'],can:['Consulter uniquement'],no:['Toute modification','Les autres athlètes']}
 };
@@ -186,7 +186,7 @@ lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-te
 lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché et niveaux d\\'accès']];",
 """function menuItems(){
   if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès']];
-  return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et demandes'],['Mon profil coach','monprofil','Photo, programmations, avis']];
+  return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et lien d\\'inscription'],['Mon profil coach','monprofil','Photo, programmations, avis']];
 }""")
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
@@ -195,8 +195,8 @@ lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administ
 lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
-"""  var h=adminHead('Athlètes','Vos athlètes et les demandes d\\'inscription.');
-  h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos coachés : ils créent leur compte, puis vous validez leur accès ci-dessous.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';""")
+"""  var h=adminHead('Athlètes','Vos athlètes et votre lien d\\'inscription.');
+  h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos coachés : ils créent leur compte et sont rattachés à vous automatiquement, avec accès à votre programmation.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';""")
 sub(r"  h\+='<div class=\"add-acc\">.*?\n  return h\+'</div></section></div>'","  return h+'</section></div>'")
 lit("""    +'<label>Rôle<select data-req-role="'+esc(r.id)+'">'+roleOpts('coache')+'</select></label>'\n    +'<div class="req-actions">'""",
 """    +'<label>Rôle<select data-req-role="'+esc(r.id)+'">'+roleOpts('coache')+'</select></label>'\n    +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="">Nouveau profil</option>'+athOpts('')+'</select></label>'\n    +'<div class="req-actions">'""")
@@ -241,8 +241,8 @@ assert 'id="app"' in s or "id='app'" in s, 'app container'
 s=s.replace('<main id="app"','<div id="auth"></div><main id="app"',1) if '<main id="app"' in s else s
 # 14. « Gérer mes athlètes » : PR, retrait du rattachement, pas de vue athlète
 sub(r"<h2>Gérer les accès</h2><span class=\"muted small num\">'\+\(reqs\.length\+mem\.length\)\+' utilisateur'\+\(reqs\.length\+mem\.length>1\?'s':''\)\+'</span></div>'\n\s*\+'<p class=\"small muted\">.*?</p>';",
-    "<h2>Gérer mes athlètes</h2><span class=\"muted small num\">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'\n    +'<p class=\"small muted\">Approuvez les demandes d\\'inscription, consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous et ses séances ; ses records (ses statistiques) sont conservés.</p>';")
-lit("""<p class="muted">Aucun utilisateur pour l\\'instant. Les personnes qui créent un compte apparaissent ici.</p>""","""<p class="muted">Aucun athlète pour l\\'instant. Partagez votre lien d\\'inscription : les demandes apparaissent ici.</p>""")
+    "<h2>Gérer mes athlètes</h2><span class=\"muted small num\">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'\n    +'<p class=\"small muted\">Consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous et ses séances ; ses records (ses statistiques) sont conservés.</p>';")
+lit("""<p class="muted">Aucun utilisateur pour l\\'instant. Les personnes qui créent un compte apparaissent ici.</p>""","""<p class="muted">Aucun athlète pour l\\'instant. Partagez votre lien d\\'inscription : vos athlètes apparaissent ici dès leur inscription.</p>""")
 lit("""    +'<div>'+delBtn('member',m.id,'Retirer l\\'accès')+'</div></li>'
 }""","""    +'<div class="mem-act"><button type="button" class="btn-o" data-action="mem-pr" data-id="'+esc(m.id)+'">'+(prOpen[m.id]?'Masquer les PR':'Voir les PR')+'</button>'+delBtn('member',m.id,'Retirer de mes athlètes')+'</div>'+(prOpen[m.id]?prPanel(m):'')+'</li>'
 }

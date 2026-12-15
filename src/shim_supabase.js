@@ -19,7 +19,7 @@ function load(c){
   if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
   if(ME.role==='admin'&&(c==='members'||c==='requests'))return Promise.resolve([]);
   if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})})}
-  if(c==='requests'){var qr=sb.from('profiles').select('id,first_name,last_name,email,created_at,athlete_id').eq('role','pending');if(ME.role==='coach')qr=qr.eq('coach_id',ME.id);return qr.then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email,athleteId:p.athlete_id||''}})})}
+  if(c==='requests')return Promise.resolve([]);
   return Promise.resolve([]);
 }
 function write(c,id,v){
@@ -173,7 +173,7 @@ function postSignup(f,b,payload){
 }
 function showSignup(kind){
   var cid=coachParam();kind=kind||(cid?'coachee':'coach');
-  var seg='<div class="seg" role="group" aria-label="Type de compte"><button type="button" data-k="coachee" aria-pressed="'+(kind==='coachee')+'">Je suis coaché</button><button type="button" data-k="coach" aria-pressed="'+(kind==='coach')+'">Je suis coach</button></div>';
+  var seg='<div class="seg" role="group" aria-label="Type de compte"><button type="button" data-k="coachee" aria-pressed="'+(kind==='coachee')+'">Je suis athlète</button><button type="button" data-k="coach" aria-pressed="'+(kind==='coach')+'">Je suis coach</button></div>';
   var ident='<div class="row"><label>Prénom<input name="first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" required maxlength="60" autocomplete="family-name"></label></div>'
    +'<label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>';
   var back='<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>';
@@ -190,13 +190,18 @@ function showSignup(kind){
     return
   }
   if(!cid){
-    card('<h1>Créer mon compte</h1>'+seg+'<p>Pour vous inscrire en tant que coaché, utilisez le <b>lien d’inscription de votre coach</b>.</p><p class="small muted">Chaque coach a son propre lien, que vous trouvez auprès de lui.</p>'+back);bindSeg();return
+    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Un mot de passe temporaire vous sera envoyé par e-mail. Sans lien de coach, votre planning reste vide jusqu\u2019à ce qu\u2019un coach vous rattache.</p>'
+     +'<form id="f-signup">'+ident+'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
+    bindSeg();
+    box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
+      postSignup(f,b,{type:'coachee',first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim()})};
+    return
   }
   card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Chargement du coach…</p>'+back);bindSeg();
   sb.rpc('public_coach',{cid:cid}).then(function(r){
     var c=r&&r.data;
     if(!c){card('<h1>Lien invalide</h1><p>Ce lien d’inscription n’est plus valide. Demandez-en un nouveau à votre coach.</p>'+back);box.querySelector('#b-back').onclick=function(){showLogin()};return}
-    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Vous rejoignez ce coach. Un mot de passe temporaire vous sera envoyé par e-mail, puis votre coach validera votre accès.</p>'+coachCardHtml(c)
+    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Vous rejoignez ce coach. Un mot de passe temporaire vous sera envoyé par e-mail ; vous aurez accès à sa programmation dès votre connexion.</p>'+coachCardHtml(c)
      +'<form id="f-signup">'+ident+'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
     bindSeg();
     box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
@@ -243,6 +248,7 @@ function start(){
       if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
       ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
       if(p.data.must_change){showChange(true);return}
+      if(ME.role==='pending'&&!ADMIN){sb.rpc('activate_me').then(function(r){if(r&&r.data){ME.role=r.data}enter()},function(){enter()});return}
       if(ADMIN&&ME.role!=='admin'){sb.auth.signOut().then(function(){showAdminLogin('Ce compte n’a pas accès à l’administration.')});return}
       enter()
     },function(){showLogin()})
