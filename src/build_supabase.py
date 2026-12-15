@@ -87,7 +87,7 @@ function auRow(p){
 function viewAdminUsers(){
   var ath=AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'});
   var h='<section class="panel"><div class="panel-h"><h2>Athlètes</h2><span class="muted small num">'+ath.length+'</span></div>'
-   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail, téléphone) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface aussi ses séances et ses records ; l\'adresse peut ensuite être réutilisée.</p>'
+   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail, téléphone) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface ses séances mais conserve ses records (ses statistiques) ; l\'adresse peut ensuite être réutilisée.</p>'
    +(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'');
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
   h+=ath.length?'<ul class="acct-list">'+ath.map(auRow).join('')+'</ul>':'<p class="muted">Aucun athlète.</p>';
@@ -188,7 +188,10 @@ sub(r"else if\(act==='req-ok'\)\{.*?\n  \}\n(?=  else if\(act==='gm-connect'\))"
     var role=rr&&rr.value==='observateur'?'observateur':'coache',existing=ra&&ra.value?ra.value:'';
     if(role==='observateur'&&!existing){toast('Choisissez le coaché observé.');return}
     var link=function(aid){put('members',{id:id,role:role,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){render(true);toast('Accès accordé.')}})};
-    if(existing)link(existing);else{var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};put('athletes',na).then(function(ok0){if(ok0)link(na.id)})}
+    var fresh=function(){var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};put('athletes',na).then(function(ok0){if(ok0)link(na.id)})};
+    if(existing)link(existing);
+    else if(rq.athleteId&&role==='coache')window.MFT_API.adoptAthlete(id).then(function(aid){if(aid)link(aid);else fresh()},fresh);
+    else fresh()
   }
 """)
 lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delProgram(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Programmation supprimée.');render(true)},function(){toast('Suppression impossible.')});return}
@@ -219,7 +222,7 @@ assert 'id="app"' in s or "id='app'" in s, 'app container'
 s=s.replace('<main id="app"','<div id="auth"></div><main id="app"',1) if '<main id="app"' in s else s
 # 14. « Gérer mes athlètes » : PR, retrait du rattachement, pas de vue athlète
 sub(r"<h2>Gérer les accès</h2><span class=\"muted small num\">'\+\(reqs\.length\+mem\.length\)\+' utilisateur'\+\(reqs\.length\+mem\.length>1\?'s':''\)\+'</span></div>'\n\s*\+'<p class=\"small muted\">.*?</p>';",
-    "<h2>Gérer mes athlètes</h2><span class=\"muted small num\">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'\n    +'<p class=\"small muted\">Approuvez les demandes d\\'inscription, consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous, ses séances et ses records.</p>';")
+    "<h2>Gérer mes athlètes</h2><span class=\"muted small num\">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'\n    +'<p class=\"small muted\">Approuvez les demandes d\\'inscription, consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous et ses séances ; ses records (ses statistiques) sont conservés.</p>';")
 lit("""<p class="muted">Aucun utilisateur pour l\\'instant. Les personnes qui créent un compte apparaissent ici.</p>""","""<p class="muted">Aucun athlète pour l\\'instant. Partagez votre lien d\\'inscription : les demandes apparaissent ici.</p>""")
 lit("""    +'<div>'+delBtn('member',m.id,'Retirer l\\'accès')+'</div></li>'
 }""","""    +'<div class="mem-act"><button type="button" class="btn-o" data-action="mem-pr" data-id="'+esc(m.id)+'">'+(prOpen[m.id]?'Masquer les PR':'Voir les PR')+'</button>'+delBtn('member',m.id,'Retirer de mes athlètes')+'</div>'+(prOpen[m.id]?prPanel(m):'')+'</li>'

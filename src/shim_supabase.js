@@ -17,7 +17,7 @@ function load(c){
   if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
   if(ME.role==='admin'&&(c==='members'||c==='requests'))return Promise.resolve([]);
   if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})})}
-  if(c==='requests'){var qr=sb.from('profiles').select('id,first_name,last_name,email,created_at').eq('role','pending');if(ME.role==='coach')qr=qr.eq('coach_id',ME.id);return qr.then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email}})})}
+  if(c==='requests'){var qr=sb.from('profiles').select('id,first_name,last_name,email,created_at,athlete_id').eq('role','pending');if(ME.role==='coach')qr=qr.eq('coach_id',ME.id);return qr.then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email,athleteId:p.athlete_id||''}})})}
   return Promise.resolve([]);
 }
 function write(c,id,v){
@@ -71,6 +71,7 @@ var USER={
 
 /* ----- administration des comptes (lecture directe protégée par RLS ; actions sensibles via la fonction serveur admin-users) ----- */
 window.MFT_API={
+  adoptAthlete:function(pid){return sb.rpc('adopt_athlete',{pid:pid}).then(function(r){if(r.error)fail(r.error);return r.data||null})},
   refreshCards:function(){
     var jobs=[sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
         return sb.from('coach_reviews').select('rating,comment').eq('coach_id',window.__coachCard.id).eq('author_id',ME.id).maybeSingle().then(function(q){window.__myReview=q.data||null},function(){})},function(){})];
