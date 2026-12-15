@@ -94,7 +94,7 @@ function athleteEditHtml(){
     +'<label>Bannière<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="banner"></label></div>'
     +'<div class="au-act">'+(p.avatar_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="avatar">Retirer la photo</button>':'')+(p.banner_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="banner">Retirer la bannière</button>':'')+'</div>'
     +'<p class="small muted">JPEG, PNG ou WebP. L\'image est recadrée et réduite automatiquement.</p></section>'
-    +'<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="my-ath" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
+    +'<section class="panel"><div class="panel-h"><h2>Informations</h2></div>'+myCoachPanel()+'<form data-form="my-ath" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
     +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Votre parcours, vos objectifs…">'+esc(p.bio||'')+'</textarea></label>'
     +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>'
@@ -107,8 +107,10 @@ function athSave(fd){
 }
 function myCoachPanel(){
   var c=window.__coachCard;
-  if(!c)return '<section class="panel"><div class="panel-h"><h2>Mon coach</h2></div><p class="muted small">Aucun coach rattaché pour le moment. Utilisez le lien d\'inscription de votre coach pour être rattaché.</p></section>';
-  return '<section class="panel"><div class="panel-h"><h2>Mon coach</h2></div><div class="coach-card"><b>'+esc(c.name||'')+'</b><span class="muted">'+esc(c.programme||'')+'</span></div><p><a class="btn-o" style="display:inline-block;text-decoration:none;text-align:center" href="#moncoach">Voir le profil de mon coach</a></p></section>'
+  var h='<p class="small muted"><b>Mon coach</b></p>';
+  if(!c)return h+'<p class="muted small">Aucun coach rattaché pour le moment.</p>';
+  var av=window.MFT_media?window.MFT_media(c.avatar):'',ini=((c.name||'?').trim()[0]||'?').toUpperCase();
+  return h+'<a class="coach-chip" href="#moncoach" aria-label="Voir le profil de '+esc(c.name||'')+'"><span class="cp-avatar sm">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</span><b>'+esc(c.name||'')+'</b><span class="chev" aria-hidden="true">›</span></a>'
 }
 function viewMonCoach(){
   var h='<div class="ath-shell">'+heroHtml('Mon coach','')+'<div class="ath-grid"><div class="g-main"><div><a class="link" href="#profil">← Retour à mon profil</a></div>';

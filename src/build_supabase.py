@@ -303,11 +303,13 @@ s=re.sub(r"(h\+='<section class=\"empty\"><b>Aucun record pour '.*?</section>'\n
 lit("""  var h='<div class="ath-shell">'+heroHtml('Profil','');""","""  var h='<div class="ath-shell">'+heroHtml('Profil','')+'<div class="ath-grid"><div class="g-main">';""")
 lit("""</div></section>';
   h+='<section class="panel"><div class="panel-h"><h2>Apparence</h2>""","""</div></section>';
-  h+='</div><aside class="g-side">'+myCoachPanel()+'<section class="panel"><div class="panel-h"><h2>Apparence</h2>""")
+  h+='</div><aside class="g-side"><section class="panel"><div class="panel-h"><h2>Apparence</h2>""")
 s=re.sub(r"h\+='<section class=\"panel\"><div class=\"who\">.*?records suivis</span></div></div></section>';",lambda m:"h+=athleteCardHtml(a)+athleteEditHtml();",s,count=1,flags=re.S)
 assert 'athleteCardHtml(a)' in s
 s=re.sub(r"(vous gérez vos séances et vos records\.'\)\+'</p></section>';\n)(.*?)  return h\+'</div>'\n\}",lambda m:m.group(1)+m.group(2)+"  return h+'</aside></div></div>'\n}",s,count=1,flags=re.S)
 lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:14px;min-width:0}.g-main,.g-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.coach-chip{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;margin-bottom:12px;min-width:0}.coach-chip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coach-chip:hover{border-color:var(--accent)}.coach-chip .chev{font-size:22px;color:var(--muted)}
+.cp-avatar.sm{width:44px;height:44px;border-radius:50%;border-width:0;font-size:18px}
 .mini-pr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.mini-pr li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}.mini-pr li:first-child{border-top:0;padding-top:0}.mini-pr b{font-size:18px}
 @media (min-width:900px){
   :root{--ath-w:1120px}
