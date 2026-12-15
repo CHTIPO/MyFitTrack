@@ -50,6 +50,80 @@ lit("""    var mAth=val('ath'),mRole=val('role')==='observateur'?'observateur':'
     var exm=S.members.find(function(x){return x.id===mId}),have=exm&&athlete(exm.athleteId)?exm.athleteId:null;
     var link=function(aid){put('members',{id:mId,role:mRole,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})};
     if(have)link(have);else{var nb={id:uid(),name:mName,sport:'',goal:'',createdAt:Date.now()};put('athletes',nb).then(function(ok0){if(ok0)link(nb.id)})}""")
+# 11. Administration : onglets à gauche, gestion des comptes
+NEWVIEW = r"""var adminTab='users',lastR='',AU={loaded:false,loading:false,list:[],edit:null,busy:'',msg:''};
+function loadAU(){
+  if(AU.loading)return;AU.loading=true;
+  window.MFT_API.accounts().then(function(l){AU.list=l;AU.loaded=true;AU.loading=false;AU.msg='';render(true)},function(){AU.loading=false;AU.loaded=true;AU.msg='Chargement des comptes impossible.';render(true)})
+}
+var ROLE_LBL={admin:'Coach (admin)',coache:'Coaché',observateur:'Observateur',pending:'En attente',refused:'Refusé'};
+function auCoach(){var c=AU.list.find(function(p){return p.role==='admin'});return c?(((c.first_name||'')+' '+(c.last_name||'')).trim()||c.email):''}
+function auName(p){return ((p.first_name||'')+' '+(p.last_name||'')).trim()||'Sans nom'}
+function auBtn(key,act,id,label){var on=armed===key;return '<button type="button" class="link del'+(on?' armed':'')+'" data-action="'+act+'" data-id="'+esc(id)+'"'+(AU.busy?' disabled':'')+'>'+(on?'Confirmer ?':label)+'</button>'}
+function auRow(p){
+  var pc=p.role==='admin'?'pill':p.role==='coache'?'pill ok':p.role==='pending'?'pill warn':'pill demo';
+  if(AU.edit===p.id){
+    return '<li class="acct"><form data-form="au-edit" class="au-form"><input type="hidden" name="id" value="'+esc(p.id)+'">'
+      +'<div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
+      +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"'+(p.role==='admin'?' readonly':'')+'></label><label>Téléphone<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'" placeholder="06 00 00 00 00"></label></div>'
+      +'<div class="au-act"><button class="btn" type="submit"'+(AU.busy?' disabled':'')+'>Enregistrer</button><button type="button" class="link" data-action="au-cancel">Annuler</button></div></form></li>'
+  }
+  var isMe=p.id===myId,att=(p.role==='coache'||p.role==='observateur')?('Rattaché à : <b>'+esc(auCoach()||'—')+'</b>'):'';
+  return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
+    +'<div class="small muted">'+esc(p.email||'')+' · '+(p.phone?esc(p.phone):'téléphone non renseigné')+'</div>'
+    +(att?'<div class="small muted">'+att+'</div>':'')+'</div>'
+    +'<div class="au-act"><button type="button" class="link" data-action="au-edit" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
+    +(p.role==='admin'?'':auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
+}
+function viewAdminUsers(){
+  var h='<section class="panel"><div class="panel-h"><h2>Comptes</h2><span class="muted small num">'+AU.list.length+'</span></div>'
+   +'<p class="small muted">Tous les comptes existants. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; la personne devra en choisir un nouveau à la connexion. Supprimer un compte efface aussi le profil, les séances et les records du coaché : l\'adresse peut ensuite être réutilisée.</p>'
+   +(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'');
+  if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
+  h+=AU.list.length?'<ul class="acct-list">'+AU.list.map(auRow).join('')+'</ul>':'<p class="muted">Aucun compte.</p>';
+  return h+'<div><button type="button" class="link" data-action="au-refresh">Actualiser</button></div></section>'
+}
+function auCall(action,payload,okMsg){
+  AU.busy=action;render(true);
+  window.MFT_API.call(action,payload).then(function(){AU.busy='';AU.edit=null;AU.loaded=false;toast(okMsg);loadAU()},function(e){AU.busy='';render(true);toast((e&&e.message)||'Action impossible.')})
+}
+function auSave(fd){
+  auCall('update',{id:String(fd.get('id')||''),first:String(fd.get('first')||''),last:String(fd.get('last')||''),email:String(fd.get('email')||''),phone:String(fd.get('phone')||'')},'Compte mis à jour.')
+}
+function viewSettings(){
+  var h=adminHead('Administration','Comptes et accès.');
+  var tabs=[['users','Utilisateurs'],['view','Changer de vue'],['levels','Niveaux d\'accès']];
+  var body=adminTab==='users'?viewAdminUsers():adminTab==='view'?viewAsPanel():'<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
+    +'<li><b>Coach</b><span class="pill">Admin</span><span>Gère les coachés, programme les séances et administre les comptes.</span></li>'
+    +'<li><b>Coaché</b><span class="pill ok">Son profil</span><span>Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
+    +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte un profil en lecture seule, par exemple un parent ou un kiné.</span></li></ul></section>';
+  h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
+  return h+'</div>'
+}
+"""
+sub(r"function viewSettings\(\)\{.*?\n\}\n(?=/\* ---------- Gmail)", NEWVIEW)
+lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;if(id==='users')AU.loaded=false;render(true);return}
+  if(act==='au-edit'){AU.edit=id;render(true);return}
+  if(act==='au-cancel'){AU.edit=null;render(true);return}
+  if(act==='au-refresh'){AU.loaded=false;render(true);return}
+  if(act==='au-reset'){confirmDel('au-reset:'+id,function(){auCall('reset',{id:id},'Mot de passe réinitialisé : un e-mail avec un mot de passe temporaire est parti.')});return}
+  if(act==='au-del'){confirmDel('au-del:'+id,function(){auCall('delete',{id:id},'Compte supprimé. Cette adresse peut être réutilisée.')});return}
+  if(act==='menu-toggle'){""")
+lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
+lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU()}\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
+lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.adm-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
+.adm-tabs button{text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px 12px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.adm-tabs button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
+.adm-body{min-width:0;display:flex;flex-direction:column;gap:16px}
+.acct-list{list-style:none;margin:0;padding:0}
+.acct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.acct:first-child{border-top:0}
+.au-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+.au-act{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.au-form{display:flex;flex-direction:column;gap:12px;width:100%}
+@media (max-width:720px){.adm-layout{grid-template-columns:minmax(0,1fr)}.adm-tabs{flex-direction:row;overflow-x:auto;position:static}.adm-tabs button{white-space:nowrap}}
+@media (prefers-reduced-motion:reduce)""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil

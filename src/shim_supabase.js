@@ -67,6 +67,20 @@ var USER={
     return qb.then(function(r){return (r.data||[]).map(function(p){return {id:p.id,name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email}})},function(){return []})
   }
 };
+
+/* ----- administration des comptes (lecture directe protégée par RLS ; actions sensibles via la fonction serveur admin-users) ----- */
+window.MFT_API={
+  accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,phone,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
+  call:function(action,payload){
+    return sb.functions.invoke('admin-users',{body:Object.assign({action:action},payload)}).then(function(r){
+      if(r.error){
+        var c=r.error.context;
+        return (c&&c.json?c.json():Promise.resolve({})).catch(function(){return {}}).then(function(j){throw new Error((j&&j.error)||'Action impossible pour le moment.')})
+      }
+      return r.data
+    })
+  }
+};
 window.claude={use:function(n){return Promise.resolve(n==='db'?DB:n==='user'?USER:null)}};
 
 /* ----- écran d'authentification ----- */
