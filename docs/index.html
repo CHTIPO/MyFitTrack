@@ -351,6 +351,8 @@ b.rv{color:var(--accent);font-weight:700}
 .cp-modal{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
 .cp-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 @media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
+.cp-cur b{white-space:normal}.cp-cur{flex-wrap:wrap}
+.cp-search{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.cp-search input{font-weight:400}
 .cp-h3{margin:6px 0 0;font-size:16px}.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .cp-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
 .cp-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.cp-opt:disabled{opacity:.6}
@@ -983,18 +985,27 @@ function viewMonCoach(){
   return h+'</div></div></div>'
 }
 
-var CP={open:false,coaches:null,busy:false};
+var CP={open:false,coaches:null,progs:null,q:'',busy:false,t:0};
 function heroAv(a){
   if(ACC.kind==='admin'||RO)return '<span class="avatar sm hero-av" aria-hidden="true">'+esc(initials(a?a.name:''))+'</span>';
   var c=window.__coachCard;
   return '<button type="button" class="avatar sm hero-av hero-av-b" data-action="cpick-open" aria-label="Changer de coach ou de programmation" title="Coach et programmation">'+esc(c?initials(c.name):'+')+'</button>'
 }
 function coachLine(){
-  var c=window.__coachCard,p=window.__myProfile||{};
-  if(!c)return 'Aucun coach rattaché · touchez les initiales pour en choisir un';
-  var pr=(c.programs||[]).find(function(x){return x.id===p.program_id});
-  return esc(c.name||'')+(pr?' - '+esc(pr.title):'')
+  var c=window.__coachCard,pg=window.__myProgram;
+  if(!c&&!pg)return 'Aucun coach rattaché · touchez les initiales pour en choisir un';
+  var t=c?esc(c.name||''):'';
+  if(pg)t+=(t?' - ':'')+esc(pg.title)+(!c||pg.coach_id!==c.id?' (par '+esc(pg.coach||'')+')':'');
+  return t
 }
+function progResHtml(){
+  var pg=window.__myProgram,cur=pg?pg.id:'';
+  if(!CP.progs)return '<p class="muted small">Chargement…</p>';
+  if(!CP.progs.length)return '<p class="muted small">Aucune programmation publique ne correspond.</p>';
+  var LVN={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
+  return '<ul class="cp-list">'+CP.progs.map(function(x){return '<li><button type="button" class="cp-opt" data-action="cpick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===cur)+'"'+(CP.busy?' disabled':'')+'><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+(x.level?' · '+esc(LVN[x.level]||''):'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.id===cur?'<span class="pill ok">Suivie</span>':'')+'</button></li>'}).join('')+'</ul>'
+}
+function progLoad(){window.MFT_API.searchPrograms(CP.q||'').then(function(l){CP.progs=l;var e=document.getElementById('cp-res');if(e)e.innerHTML=progResHtml()},function(){CP.progs=[];var e=document.getElementById('cp-res');if(e)e.innerHTML=progResHtml()})}
 function cpickHtml(){
   if(!CP.open)return '';
   var c=window.__coachCard,p=window.__myProfile||{},cur=c?c.id:'';
@@ -1010,18 +1021,14 @@ function cpickHtml(){
     h+='<p class="small muted">Changer de coach remplace votre planning par celui du nouveau coach. Vos records sont conservés.</p>';
     if(cur)h+='<button type="button" class="btn-g" data-action="cpick-coach" data-id=""'+(CP.busy?' disabled':'')+'>Me détacher de mon coach</button>'
   }
-  h+='<h3 class="cp-h3">Ma programmation</h3>';
-  if(!c)h+='<p class="muted small">Choisissez d\'abord un coach pour accéder à ses programmations.</p>';
-  else{
-    var pr=c.programs||[];
-    if(!pr.length)h+='<p class="muted small">Ce coach n\'a publié aucune programmation.</p>';
-    else h+='<ul class="cp-list">'+pr.map(function(x){return '<li><button type="button" class="cp-opt" data-action="cpick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===p.program_id)+'"'+(CP.busy?' disabled':'')+'><span class="cp-t"><b>'+esc(x.title)+'</b>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.id===p.program_id?'<span class="pill ok">Ma programmation</span>':'')+'</button></li>'}).join('')+'</ul>'
-      +(p.program_id?'<button type="button" class="btn-g" data-action="cpick-prog" data-id=""'+(CP.busy?' disabled':'')+'>Ne suivre aucune programmation</button>':'');
-  }
+  h+='<h3 class="cp-h3">Programmations publiques</h3><p class="small muted">Suivez une programmation sans être rattaché à son coach.</p>';
+  var pg=window.__myProgram;
+  if(pg)h+='<div class="coach-chip cp-cur" style="margin:0"><b>'+esc(pg.title)+' <span class="muted small">par '+esc(pg.coach||'')+'</span></b><button type="button" class="btn-g" data-action="cpick-prog" data-id=""'+(CP.busy?' disabled':'')+'>Ne plus suivre</button></div>';
+  h+='<label class="cp-search">Rechercher<input type="search" id="cp-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(CP.q||'')+'"></label><div id="cp-res">'+progResHtml()+'</div>';
   return h+'</div></div>'
 }
 function cpickAct(act,id){
-  if(act==='cpick-open'){CP.open=true;render(true);if(!CP.coaches)window.MFT_API.listCoaches().then(function(l){CP.coaches=l;render(true)},function(){CP.coaches=[];render(true)});return true}
+  if(act==='cpick-open'){CP.open=true;render(true);CP.q='';progLoad();if(!CP.coaches)window.MFT_API.listCoaches().then(function(l){CP.coaches=l;render(true)},function(){CP.coaches=[];render(true)});return true}
   if(act==='cpick-close'){CP.open=false;render(true);return true}
   if(act==='cpick-coach'||act==='cpick-prog'){
     if(CP.busy)return true;CP.busy=true;
@@ -1030,6 +1037,13 @@ function cpickAct(act,id){
     return true
   }
   return false
+}
+
+if(!window.__cqBound){window.__cqBound=true;
+  document.addEventListener('input',function(e){
+    var t=e.target;if(!t||t.id!=='cp-q')return;
+    CP.q=t.value;clearTimeout(CP.t);CP.t=setTimeout(progLoad,250)
+  })
 }
 function viewAsPanel(){
   var ath=sortedAthletes();
@@ -1562,7 +1576,7 @@ window.MFT_demoClient=function(role){
       {id:'r3',athlete_id:'a1',data:{athleteId:'a1',exercise:'Tractions',value:9,unit:'reps',date:iso(-12),createdAt:now-12*86400000}},
       {id:'r4',athlete_id:'a2',data:{athleteId:'a2',exercise:'5 km',value:1545,unit:'chrono',date:iso(-10),createdAt:now-10*86400000}}
     ],
-    coach_programs:[{id:'p1',coach_id:'d-coach',title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
+    coach_programs:[{id:'p3',coach_id:'d-coach2',title:'WOD du jour CrossFit',description:'Un entraînement varié, adapté à tous.',level:'',position:1,created_at:new Date().toISOString()},{id:'p1',coach_id:'d-coach',title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
     coach_reviews:[{id:'v1',coach_id:'d-coach',author_id:'d-ath1',rating:5,comment:'Programmation claire et suivi réactif.',updated_at:new Date(now-5*86400000).toISOString()},{id:'v2',coach_id:'d-coach',author_id:'d-ath2',rating:4,comment:'Très motivant, j’ai gagné 4 minutes sur mon 10 km.',updated_at:new Date(now-9*86400000).toISOString()}],
     superadmins:[],signup_attempts:[]
   };
@@ -1604,8 +1618,10 @@ window.MFT_demoClient=function(role){
       var r=null;
       if(n==='public_coach')r=card(a.cid);
       else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
+      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
+      else if(n==='my_program'){var pp=T.coach_programs.find(function(x){return x.id===meP.program_id});if(pp){var cc=prof(pp.coach_id)||{};r={id:pp.id,title:pp.title,description:pp.description,level:pp.level,coach_id:pp.coach_id,coach:((cc.first_name||'')+' '+(cc.last_name||'')).trim()}}}
       else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
-      else if(n==='choose_coach'){meP.coach_id=a.cid||null;meP.program_id=null}
+      else if(n==='choose_coach'){meP.coach_id=a.cid||null}
       else if(n==='set_program'){meP.program_id=a.prog||null}
       else if(n==='detach_athlete'){var p=prof(a.pid);if(p){p.coach_id=null;p.role='pending'}}
       else if(n==='adopt_athlete'){var p2=prof(a.pid);r=p2?p2.athlete_id:null}
@@ -1757,12 +1773,13 @@ var USER={
 window.MFT_API={
   adoptAthlete:function(pid){return sb.rpc('adopt_athlete',{pid:pid}).then(function(r){if(r.error)fail(r.error);return r.data||null})},
   refreshCards:function(){
-    var jobs=[sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
+    var jobs=[sb.rpc('my_program').then(function(r){window.__myProgram=(r&&r.data)||null},function(){window.__myProgram=null}),sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
         return sb.from('coach_reviews').select('rating,comment').eq('coach_id',window.__coachCard.id).eq('author_id',ME.id).maybeSingle().then(function(q){window.__myReview=q.data||null},function(){})},function(){})];
     if(ME.role==='coach'||window.__role==='coach')jobs.push(sb.rpc('public_coach',{cid:ME.id}).then(function(r){window.__myCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data},function(){}));
     if(window.__editCoach&&ME.role==='admin')jobs.push(sb.rpc('public_coach',{cid:window.__editCoach}).then(function(r){window.__editCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',window.__editCoach).maybeSingle().then(function(r){window.__editProfile=r.data||{}},function(){}));
     return Promise.all(jobs)
   },
+  searchPrograms:function(q){return sb.rpc('search_programs',{q:q||''}).then(function(r){if(r.error)fail(r.error);return r.data||[]})},
   listCoaches:function(){return sb.rpc('list_coaches').then(function(r){if(r.error)fail(r.error);return r.data||[]})},
   reloadMe:function(){
     return sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data}).then(function(){return window.MFT_API.refreshCards()}).then(function(){['athletes','sessions','records','members'].forEach(refresh)})
