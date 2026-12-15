@@ -49,3 +49,7 @@ L'application publiée dans Claude n'est pas modifiée et continue d'utiliser se
 
 ## Mise en ligne
 Voir `deploy/GUIDE.md` (Oracle Cloud Always Free, Caddy + HTTPS, sauvegardes). Variable `TRUST_PROXY=1` derrière un proxy.
+
+## Version GitHub Pages + Supabase (docs/)
+`docs/index.html` est généré par `python3 src/build_supabase.py` (sources : `src/cadence.html`, `src/shim_supabase.js`, `src/config.js`).
+Authentification et base : projet Supabase `myfittrack` (Paris). Les clés de `src/config.js` sont publiques ; les données sont protégées par des règles RLS (migration `myfittrack_schema_v1` dans Supabase). Le premier compte créé devient administrateur. Ne jamais mettre la clé `service_role` dans le dépôt.

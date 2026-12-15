@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>MyFitTrack</title>
 <meta name="claude:search" content="Application de coaching sportif en français. Le coach gère ses coachés, programme des séances et administre les accès. L'athlète voit ses séances sur un bandeau de dates, les note, suit ses records personnels et choisit un thème clair ou sombre. Ressemble à une application mobile d'entraînement.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -302,16 +304,22 @@ b.rv{color:var(--accent);font-weight:700}
 .add-acc{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,var(--border,#0002))}.add-acc h3{margin:0 0 8px;font-size:14px}
 .req-actions{display:flex;flex-direction:column;gap:4px;align-items:stretch}
 .req-actions .btn{align-self:stretch;text-align:center}
+.logout{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+body.locked .top-r,body.locked #app{display:none}
+#auth{min-height:80vh;display:grid;place-items:center;padding:24px 0}
+#auth .auth-card form{display:flex;flex-direction:column;gap:12px}
+.auth-links{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ok-msg{color:var(--ok);font-size:14px}
+.msg:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand">MyFitTrack <small>carnet de coaching</small></div>
-    <div class="top-r"><nav class="tabs" id="tabs" aria-label="Espaces" hidden></nav><button type="button" class="icon-btn" id="theme-btn" data-action="theme-toggle" aria-label="Basculer entre clair et sombre"></button></div>
+    <div class="top-r"><nav class="tabs" id="tabs" aria-label="Espaces" hidden></nav><button type="button" class="logout" id="logout-btn" hidden>Se déconnecter</button><button type="button" class="icon-btn" id="theme-btn" data-action="theme-toggle" aria-label="Basculer entre clair et sombre"></button></div>
   </header>
-  <div id="local-note" style="font:13px/1.4 system-ui,sans-serif;background:#fff4d6;color:#5a4300;padding:8px 16px;text-align:center">Mode local : vos données restent dans ce navigateur. Pas de compte, pas de partage entre appareils.</div>
-  <main id="app" aria-live="polite"></main>
+  <div id="auth"></div><main id="app" aria-live="polite"></main>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
 
@@ -712,6 +720,7 @@ function viewProfil(){
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">Auto suit le réglage de votre appareil.</p></section>';
   if(ACC.kind!=='admin')h+='<section class="panel"><span class="eyebrow">Votre accès</span><p>'+(RO?'Observateur : vous consultez ce profil en lecture seule.':'Coaché : vous gérez vos séances et vos records.')+'</p></section>';
+  h+='<section class="panel"><div class="panel-h"><h2>Compte</h2></div><button type="button" class="btn-o" data-action="logout">Se déconnecter</button></section>';
   return h+'</div>'
 }
 
@@ -741,9 +750,9 @@ function resolveNames(ids){
   });
 }
 function hitsHtml(){
-  if(!adm.q.trim())return '<p class="small muted">Tapez un nom pour chercher parmi les personnes de votre organisation.</p>';
+  if(!adm.q.trim())return '<p class="small muted">Tapez un nom pour chercher parmi les comptes créés.</p>';
   if(!adm.searched)return '<p class="small muted">Recherche…</p>';
-  if(!adm.hits.length)return '<p class="small muted">Aucun résultat. Vérifiez l\'orthographe et que la personne a reçu l\'accès dans Partager.</p>';
+  if(!adm.hits.length)return '<p class="small muted">Aucun résultat. Vérifiez l\'orthographe.</p>';
   return adm.hits.map(function(x){return '<button type="button" class="hit" data-action="adm-pick" data-id="'+esc(x.id)+'"><span class="avatar sm">'+esc(initials(x.name))+'</span><span>'+esc(x.name)+(x.guest?' <span class="pill demo">Invité</span>':'')+'</span></button>'}).join('')
 }
 function paintHits(){var el=document.getElementById('adm-hits');if(el)el.innerHTML=hitsHtml()}
@@ -765,30 +774,14 @@ function memberRow(m){
     +'<div>'+delBtn('member',m.id,'Retirer l\'accès')+'</div></li>'
 }
 /* ---------- invitation des coachés ---------- */
-function ensureRequest(){
-  if(reqState||!db||!myId)return;
-  reqState='check';
-  db.collection('requests').doc(myId).get().then(function(sn){reqState=sn&&sn.exists?'sent':'form';render()},function(){reqState='form';render()})
-}
-function noneHtml(){
-  var st=myId&&db?reqState:'noid',card;
-  if(st==='noid')card='<h1>Connexion</h1><p class="muted">Ouvrez MyFitTrack depuis son lien dans Claude, avec votre compte, pour vous identifier.</p>';
-  else if(st==='check'||st==='')card='<h1>Connexion</h1><p class="muted">Vérification de votre compte…</p>';
-  else if(st==='sent')card='<h1>Demande envoyée</h1><p>Votre coach doit valider votre compte. Vous recevrez un e-mail de confirmation, puis vous n’aurez qu’à rouvrir cette page.</p><p class="small muted">Vous êtes identifié par votre compte Claude. Aucun mot de passe MyFitTrack n’existe.</p>';
-  else card='<h1>Créer mon compte</h1><p class="muted">Vous êtes identifié par votre compte Claude. Renseignez votre identité pour que votre coach valide votre accès.</p>'
-    +'<form data-form="signup"><div class="row"><label>Prénom<input name="first" id="su-first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" id="su-last" required maxlength="60" autocomplete="family-name"></label></div>'
-    +'<label>Adresse e-mail<input type="email" name="email" id="su-email" required maxlength="120" autocomplete="email" placeholder="prenom@exemple.fr"></label>'
-    +(st==='failed'?'<p class="err" role="alert">La demande n’a pas pu être enregistrée. Votre coach doit d’abord vous ajouter dans Partager, puis réessayez.</p>':'')
-    +'<button class="btn" type="submit">Créer mon compte</button></form>'
-    +'<p class="small muted">Aucun mot de passe : la connexion passe par votre compte Claude.</p>';
-  return '<section class="auth"><div class="auth-card"><div class="auth-brand">MyFitTrack</div>'+card+'</div></section>'
-}
+function ensureRequest(){}
+function noneHtml(){return '<section class="auth"><div class="auth-card"><div class="auth-brand">MyFitTrack</div><h1>Compte en attente</h1><p>Votre compte est créé. Votre coach doit l’associer à votre profil avant que vous puissiez accéder à vos séances.</p><p class="small muted">Revenez sur cette page après sa validation.</p></div></section>'}
 function requestRow(r){
   var n=names[r.id],full=((r.firstName||'')+' '+(r.lastName||'')).trim();
   return '<li class="mem"><div class="nm"><b data-uid="'+esc(r.id)+'">'+esc(full||(n?(n.name||'Personne non identifiée'):'…'))+'</b> <span class="pill warn">En attente</span>'+(r.email?'<span class="small muted"> · '+esc(r.email)+'</span>':'')+'<span class="small muted"> · demande du '+esc(fmtLong(fmtISO(new Date(r.at||Date.now()))))+'</span></div>'
     +'<label>Rôle<select data-req-role="'+esc(r.id)+'">'+roleOpts('coache')+'</select></label>'
     +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="" selected disabled>Choisir…</option>'+athOpts('')+'</select></label>'
-    +'<div class="req-actions">'+(r.email?'<label class="chk"><input type="checkbox" data-req-mail="'+esc(r.id)+'" checked> E-mail de confirmation</label>':'')+'<button type="button" class="btn" data-action="req-ok" data-id="'+esc(r.id)+'">Approuver</button>'+delBtn('request',r.id,'Refuser')+'</div></li>'
+    +'<div class="req-actions">'+'<button type="button" class="btn" data-action="req-ok" data-id="'+esc(r.id)+'">Approuver</button>'+delBtn('request',r.id,'Refuser')+'</div></li>'
 }
 function viewAsPanel(){
   var ath=sortedAthletes();
@@ -805,10 +798,10 @@ function viewUsers(){
   var mem=S.members.slice().sort(function(a,b){return (b.addedAt||0)-(a.addedAt||0)});
   h+='<section class="panel"><div class="panel-h"><h2>Gérer les accès</h2><span class="muted small num">'+(reqs.length+mem.length)+' utilisateur'+(reqs.length+mem.length>1?'s':'')+'</span></div>'
     +'<p class="small muted">Les personnes qui ont ouvert MyFitTrack avec leur compte. Associez chacune à un profil de coaché, changez son rôle ou retirez son accès.</p>';
-  h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun utilisateur pour l\'instant. Ajoutez une personne dans le menu Partager de Claude : dès qu\'elle ouvre MyFitTrack, elle apparaît ici.</p>';
+  h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun utilisateur pour l\'instant. Les personnes qui créent un compte apparaissent ici.</p>';
   var free=ath.filter(function(a){return !S.members.some(function(m){return m.athleteId===a.id})});
   if(free.length)h+='<p class="small muted">Profils sans compte lié : '+free.map(function(a){return esc(a.name)}).join(', ')+'.</p>';
-  h+='<div class="add-acc"><h3>Ajouter une personne de l\'organisation</h3>';
+  h+='<div class="add-acc"><h3>Associer un compte existant</h3>';
   if(!ath.length){h+='<p class="muted">Ajoutez d\'abord un coaché dans l\'espace coach.</p>'}
   else if(!adm.pick){
     h+='<label>Chercher une personne<input id="adm-q" data-input="adm-q" value="'+esc(adm.q)+'" autocomplete="off" placeholder="Nom de la personne"></label><div class="hits" id="adm-hits">'+hitsHtml()+'</div>'
@@ -824,10 +817,10 @@ function viewSettings(){
   var h=adminHead('Administration','Qui peut faire quoi dans MyFitTrack.');
   h+=viewAsPanel();
   h+='<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
-    +'<li><b>Coach</b><span class="pill">Éditeur</span><span>Gère les coachés, programme les séances et administre les accès. Aucune association nécessaire.</span></li>'
-    +'<li><b>Coaché</b><span class="pill">Contributeur</span><span>Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
-    +'<li><b>Observateur</b><span class="pill demo">Lecteur</span><span>Consulte un profil en lecture seule, par exemple un parent ou un kiné.</span></li></ul>'
-    +'<p class="small muted">Le niveau (Éditeur, Contributeur, Lecteur) se règle dans le menu Partager de la page. Ici, vous associez chaque personne à un profil. Tant qu\'elle n\'est pas associée, elle voit un écran d\'attente. Les rôles s\'appliquent à l\'écran : pour bloquer aussi les écritures d\'un observateur, gardez-le en Lecteur dans Partager.</p></section>';
+    +'<li><b>Coach</b><span class="pill">Administrateur</span><span>Gère les coachés, programme les séances et administre les accès. Aucune association nécessaire.</span></li>'
+    +'<li><b>Coaché</b><span class="pill">Son profil</span><span>Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
+    +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte un profil en lecture seule, par exemple un parent ou un kiné.</span></li></ul>'
+    +'<p class="small muted">Ici, vous associez chaque compte à un profil de coaché. Tant qu\'un compte n\'est pas associé, il voit un écran d\'attente. Un observateur ne peut rien modifier.</p></section>';
   return h+'</div>'
 }
 /* ---------- Gmail : connexion, envoi, suivi ---------- */
@@ -961,7 +954,7 @@ function mailLogPanel(){
 function viewNotifs(){
   return adminHead('Mails / Notifications','Connexion Gmail et suivi des messages envoyés.')+gmPanel()+linkPanel()+composePanel()+mailLogPanel()+'</div>'
 }
-var MENU=[['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché']];
+var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché et niveaux d\'accès']];
 var menuOpen=false;
 function menuLabel(r){var m=MENU.find(function(x){return x[1]===r});return m?m[0]:'Menu'}
 function renderTabs(acc,r){
@@ -1025,6 +1018,7 @@ function confirmDel(key,fn){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-action]');if(!b)return;
   var act=b.dataset.action,id=b.dataset.id;
+  if(act==='logout'){var lb=document.getElementById('logout-btn');if(lb)lb.click();return}
   if(act==='menu-toggle'){menuOpen=!menuOpen;render(true);return}
   if(act==='pick-coach'){sel.coach=id;if(draft&&draft.id)draft=null;render(true)}
   else if(act==='goto-records'){sel.me=id;lsSet('cadence-me',id);if(route()==='records')render(true);else location.hash='#records'}
@@ -1066,7 +1060,7 @@ document.addEventListener('click',function(e){
   else if(act==='req-ok'){
     var ra=document.querySelector('[data-req-ath="'+id+'"]'),rr=document.querySelector('[data-req-role="'+id+'"]');
     if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}
-    var rq=S.requests.find(function(x){return x.id===id}),mc=document.querySelector('[data-req-mail="'+id+'"]'),wantMail=!!(mc&&mc.checked);
+    var rq=S.requests.find(function(x){return x.id===id}),mc=document.querySelector('[data-req-mail="'+id+'"]'),wantMail=false;
     put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){
       remove('requests',id).then(function(){render(true);toast('Accès accordé.');
         if(rq&&rq.email&&wantMail)doSend({to:rq.email,subject:'Votre compte MyFitTrack est activé',body:'Bonjour '+(rq.firstName||'')+',\n\nVotre compte MyFitTrack est activé. Vous pouvez ouvrir l’application avec votre compte Claude :\n'+APP_URL+'\n\nAucun mot de passe n’est nécessaire.\n\nÀ bientôt,\n'+(myName||'Votre coach')})
@@ -1187,6 +1181,176 @@ document.addEventListener('submit',function(e){
   }
 });
 
-boot();
+window.__boot=boot;
 })();
 </script>
+
+<script>/* Clés PUBLIQUES (prévues pour être visibles). La protection des données repose sur les règles RLS de la base. */
+window.MFT_CONFIG={url:'https://nudszxtexlboxyecojtp.supabase.co',key:'sb_publishable_Qz86DNRvZzxosgsWXYLXHA_HFwj6k_S'};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>/* MyFitTrack : couche client GitHub Pages + Supabase.
+   Remplace les capacités Claude (db, user) par Supabase (authentification + base Postgres protégée par RLS). */
+(function(){
+'use strict';
+var CFG=window.MFT_CONFIG;
+var sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var ME=null,recovery=false;
+function fail(e){var x=new Error((e&&e.message)||'Erreur');x.code='error';throw x}
+function ok(r){if(r.error)fail(r.error);return r.data}
+/* ----- base de données ----- */
+var pulls={};
+function refresh(c){(pulls[c]||[]).forEach(function(f){f()})}
+function snap(docs){return {metadata:{fromCache:false},docs:docs.map(function(d){var o=Object.assign({},d),id=o.id;delete o.id;return {id:id,data:function(){return o}}})}}
+var DOC=['athletes','sessions','records'];
+function fromRow(r){return Object.assign({},r.data,{id:r.id})}
+function load(c){
+  if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
+  if(c==='members')return sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']).then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})});
+  if(c==='requests')return sb.from('profiles').select('id,first_name,last_name,email,created_at').eq('role','pending').then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email}})});
+  return Promise.resolve([]);
+}
+function write(c,id,v){
+  if(DOC.indexOf(c)>=0){
+    var data=Object.assign({},v);delete data.id;
+    var row={data:data,updated_at:new Date().toISOString()};
+    if(c!=='athletes')row.athlete_id=data.athleteId;
+    return sb.from(c).update(row).eq('id',id).select('id').then(function(r){
+      if(ok(r).length)return;
+      row.id=id;return sb.from(c).insert(row).then(ok)
+    })
+  }
+  if(c==='members')return sb.from('profiles').update({role:v.role==='observateur'?'observateur':'coache',athlete_id:v.athleteId||null}).eq('id',id).select('id').then(function(r){if(!ok(r).length)fail({message:'Refusé'})});
+  return Promise.resolve();
+}
+function remove(c,id){
+  if(DOC.indexOf(c)>=0)return sb.from(c).delete().eq('id',id).then(ok);
+  if(c==='members')return sb.from('profiles').update({role:'pending',athlete_id:null}).eq('id',id).then(ok);
+  if(c==='requests')return sb.from('profiles').update({role:'refused'}).eq('id',id).then(ok);
+  return Promise.resolve();
+}
+var DB={collection:function(c){return {
+  onSnapshot:function(okcb,err){
+    var last=null,stopped=false;
+    function pull(){load(c).then(function(docs){if(stopped)return;var s=JSON.stringify(docs);if(s===last)return;last=s;okcb(snap(docs))},function(e){if(!stopped&&err)err(e)})}
+    (pulls[c]=pulls[c]||[]).push(pull);pull();var t=setInterval(pull,8000);
+    return function(){stopped=true;clearInterval(t)}
+  },
+  doc:function(id){return {
+    get:function(){return load(c).then(function(docs){var d=docs.find(function(x){return x.id===id});return {exists:!!d,data:function(){var o=Object.assign({},d);delete o.id;return o}}})},
+    set:function(v){return write(c,id,v).then(function(){refresh(c)})},
+    delete:function(){return remove(c,id).then(function(){refresh(c)})}
+  }}
+}}};
+var USER={
+  me:function(){return Promise.resolve({id:ME.id,name:ME.name,canEdit:ME.role==='admin'})},
+  id:function(){return Promise.resolve(ME.id)},
+  isOwner:function(){return Promise.resolve(ME.role==='admin')},
+  canEdit:function(){return Promise.resolve(ME.role==='admin')},
+  profiles:function(ids){
+    if(!ids||!ids.length)return Promise.resolve({});
+    return sb.from('profiles').select('id,first_name,last_name,email').in('id',ids).then(function(r){var o={};(r.data||[]).forEach(function(p){o[p.id]={name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email||''}});return o},function(){return {}})
+  },
+  search:function(q){
+    if(ME.role!=='admin')return Promise.resolve([]);
+    var s=String(q||'').replace(/[%,()*\\]/g,' ').trim(),qb=sb.from('profiles').select('id,first_name,last_name,email').in('role',['pending','refused','coache','observateur']).limit(20);
+    if(s)qb=qb.or('first_name.ilike.%'+s+'%,last_name.ilike.%'+s+'%,email.ilike.%'+s+'%');
+    return qb.then(function(r){return (r.data||[]).map(function(p){return {id:p.id,name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email}})},function(){return []})
+  }
+};
+window.claude={use:function(n){return Promise.resolve(n==='db'?DB:n==='user'?USER:null)}};
+
+/* ----- écran d'authentification ----- */
+var box;
+function card(inner){box.hidden=false;box.innerHTML='<div class="auth-card"><div class="auth-brand">MyFitTrack</div>'+inner+'</div>'}
+function msg(t,good){var m=box.querySelector('.msg');if(m){m.textContent=t||'';m.className='msg '+(good?'ok-msg':'err')}}
+function busy(b,on,label){if(b){b.disabled=on;if(label)b.textContent=label}}
+function human(e){
+  var m=String((e&&e.message)||'');
+  if(/invalid login/i.test(m))return 'Adresse e-mail ou mot de passe incorrect.';
+  if(/email not confirmed/i.test(m))return 'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail.';
+  if(/already registered|already been registered/i.test(m))return 'Un compte existe déjà avec cette adresse. Connectez-vous ou réinitialisez le mot de passe.';
+  if(/rate limit|too many|seconds/i.test(m))return 'Trop de tentatives. Patientez quelques minutes puis réessayez.';
+  if(/password/i.test(m))return 'Mot de passe refusé : 10 caractères minimum, avec lettres et chiffres.';
+  return 'Une erreur est survenue. Réessayez dans un instant.';
+}
+function strong(p){return p.length>=10&&/[A-Za-z]/.test(p)&&/\d/.test(p)}
+function showLogin(note){
+  card('<h1>Connexion</h1>'+(note?'<p class="ok-msg">'+note+'</p>':'')
+   +'<form id="f-login"><label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="120"></label>'
+   +'<label>Mot de passe<input type="password" name="password" required autocomplete="current-password" maxlength="200"></label>'
+   +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Se connecter</button></form>'
+   +'<div class="auth-links"><button type="button" class="link" id="b-forgot">Mot de passe oublié</button><button type="button" class="btn-o" id="b-signup">Créer mon compte</button></div>');
+  box.querySelector('#f-login').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Connexion…');
+    sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Se connecter')}else start()})};
+  box.querySelector('#b-signup').onclick=showSignup;
+  box.querySelector('#b-forgot').onclick=showForgot;
+}
+function showSignup(){
+  card('<h1>Créer mon compte</h1><p class="muted">Choisissez votre mot de passe. Un e-mail de confirmation vous sera envoyé.</p>'
+   +'<form id="f-signup"><div class="row"><label>Prénom<input name="first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" required maxlength="60" autocomplete="family-name"></label></div>'
+   +'<label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>'
+   +'<label>Mot de passe<input type="password" name="pw" required minlength="10" maxlength="200" autocomplete="new-password"></label>'
+   +'<label>Confirmer le mot de passe<input type="password" name="pw2" required minlength="10" maxlength="200" autocomplete="new-password"></label>'
+   +'<p class="small muted">10 caractères minimum, avec au moins une lettre et un chiffre.</p>'
+   +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'
+   +'<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>');
+  box.querySelector('#b-back').onclick=function(){showLogin()};
+  box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');
+    if(f.pw.value!==f.pw2.value){msg('Les deux mots de passe ne correspondent pas.');return}
+    if(!strong(f.pw.value)){msg('Mot de passe trop faible : 10 caractères minimum, avec une lettre et un chiffre.');return}
+    busy(b,true,'Création…');
+    sb.auth.signUp({email:f.email.value.trim(),password:f.pw.value,options:{data:{first_name:f.first.value.trim(),last_name:f.last.value.trim()},emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+      if(r.error){msg(human(r.error));busy(b,false,'Créer mon compte');return}
+      if(r.data&&r.data.session)start();
+      else showLogin('Compte créé. Ouvrez l’e-mail de confirmation que vous venez de recevoir, puis connectez-vous.')
+    })};
+}
+function showForgot(){
+  card('<h1>Mot de passe oublié</h1><p class="muted">Saisissez votre adresse e-mail : un lien pour choisir un nouveau mot de passe vous sera envoyé.</p>'
+   +'<form id="f-forgot"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>'
+   +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Envoyer</button></form>'
+   +'<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>');
+  box.querySelector('#b-back').onclick=function(){showLogin()};
+  box.querySelector('#f-forgot').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Envoi…');
+    sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.origin+location.pathname}).then(function(){showLogin('Si un compte existe avec cette adresse, un e-mail vient de partir.')})};
+}
+function showChange(){
+  card('<h1>Nouveau mot de passe</h1>'
+   +'<form id="f-change"><label>Nouveau mot de passe<input type="password" name="next" required minlength="10" autocomplete="new-password" maxlength="200"></label>'
+   +'<label>Confirmer<input type="password" name="again" required minlength="10" autocomplete="new-password" maxlength="200"></label>'
+   +'<p class="small muted">10 caractères minimum, avec au moins une lettre et un chiffre.</p>'
+   +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form>');
+  box.querySelector('#f-change').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');
+    if(f.next.value!==f.again.value){msg('Les deux mots de passe ne correspondent pas.');return}
+    if(!strong(f.next.value)){msg('Mot de passe trop faible.');return}
+    busy(b,true,'Enregistrement…');
+    sb.auth.updateUser({password:f.next.value}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Enregistrer')}else{recovery=false;start()}})};
+}
+function logout(){sb.auth.signOut().catch(function(){}).then(function(){location.reload()})}
+var entered=false;
+function enter(){
+  box.hidden=true;document.body.classList.remove('locked');
+  var lb=document.getElementById('logout-btn');if(lb){lb.hidden=false;lb.onclick=logout}
+  if(!entered){entered=true;window.__boot()}
+}
+function start(){
+  sb.auth.getSession().then(function(r){
+    var s=r.data&&r.data.session;
+    if(!s){showLogin();return}
+    if(recovery){showChange();return}
+    sb.from('profiles').select('id,first_name,last_name,email,role').eq('id',s.user.id).maybeSingle().then(function(p){
+      if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
+      ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
+      enter()
+    },function(){showLogin()})
+  })
+}
+sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){recovery=true;if(box)start()}});
+window.addEventListener('DOMContentLoaded',function(){
+  box=document.getElementById('auth');document.body.classList.add('locked');
+  card('<p class="muted">Chargement…</p>');start()
+});
+})();
+</script>
+</body></html>
