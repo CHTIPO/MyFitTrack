@@ -143,7 +143,7 @@ var entered=false;
 function enter(){
   box.hidden=true;document.body.classList.remove('locked');
   var lb=document.getElementById('logout-btn');if(lb){lb.hidden=false;lb.onclick=logout}
-  if(!entered){entered=true;window.__boot()}
+  if(!entered){entered=true;sb.rpc('get_my_coach').then(function(r){window.__coachName=(r&&r.data)||''},function(){}).then(function(){window.__boot()})}
 }
 function start(){
   sb.auth.getSession().then(function(r){

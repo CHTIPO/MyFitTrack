@@ -715,6 +715,7 @@ function viewProfil(){
   var h='<div class="ath-shell">'+heroHtml('Profil','');
   h+='<section class="panel"><div class="who"><span class="avatar lg" aria-hidden="true">'+esc(initials(a.name))+'</span><div><h2>'+esc(a.name)+'</h2><p class="muted">'+esc(a.sport||'Discipline libre')+'</p></div></div>'
     +(a.goal?'<p class="note"><b>Objectif :</b> '+esc(a.goal)+'</p>':'')
+    +(window.__coachName?'<p class="note"><b>Coach :</b> '+esc(window.__coachName)+'</p>':'')
     +'<div class="stats"><div><b class="num">'+doneList(a.id).length+'</b><span>séances faites</span></div><div><b class="num">'+upcoming(a.id).length+'</b><span>à venir</span></div><div><b class="num">'+groups(a.id).length+'</b><span>records suivis</span></div></div></section>';
   h+='<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
@@ -1334,7 +1335,7 @@ var entered=false;
 function enter(){
   box.hidden=true;document.body.classList.remove('locked');
   var lb=document.getElementById('logout-btn');if(lb){lb.hidden=false;lb.onclick=logout}
-  if(!entered){entered=true;window.__boot()}
+  if(!entered){entered=true;sb.rpc('get_my_coach').then(function(r){window.__coachName=(r&&r.data)||''},function(){}).then(function(){window.__boot()})}
 }
 function start(){
   sb.auth.getSession().then(function(r){
