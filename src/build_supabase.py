@@ -35,6 +35,21 @@ lit("    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'c
     "    if(!rq){return}\n    var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};\n    put('athletes',na).then(function(ok0){if(!ok0)return;put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:na.id,addedAt:Date.now()}).then(function(ok){if(ok){")
 lit("      })}})\n  }\n  else if(act==='gm-connect')","      })}})})\n  }\n  else if(act==='gm-connect')")
 lit("""    +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="" selected disabled>Choisir…</option>'+athOpts('')+'</select></label>'\n""","")
+# 10. plus de choix de profil : le coaché est rattaché au coach qui valide son compte
+lit("""+(has?'':' <span class="pill warn">Profil supprimé</span>')""","")
+lit("""    +'<label>Profil<select data-change="mem-ath" data-id="'+esc(m.id)+'">'+(has?'':'<option value="" selected disabled>Choisir…</option>')+athOpts(m.athleteId)+'</select></label>'\n""","")
+lit("""  var free=ath.filter(function(a){return !S.members.some(function(m){return m.athleteId===a.id})});\n  if(free.length)h+='<p class="small muted">Profils sans compte lié : '+free.map(function(a){return esc(a.name)}).join(', ')+'.</p>';\n""","")
+lit("""Associez chacune à un profil de coaché, changez son rôle ou retirez son accès.""","""Approuver un compte le rattache à vous : le coaché rejoint votre programmation. Vous pouvez changer son rôle ou retirer son accès.""")
+lit("""  if(!ath.length){h+='<p class="muted">Ajoutez d\\'abord un coaché dans l\\'espace coach.</p>'}\n  else if(!adm.pick){""","""  if(!adm.pick){""")
+lit("""<label>Profil de coaché<select name="ath" required>'+athOpts(ex?ex.athleteId:sel.coach)+'</select></label></div>""","""</div>""")
+lit("""    var mAth=val('ath'),mRole=val('role')==='observateur'?'observateur':'coache';
+    if(!athlete(mAth)){toast('Choisissez un profil de coaché.');return}
+    var mName=adm.pick.name;
+    put('members',{id:adm.pick.id,role:mRole,athleteId:mAth,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})""",
+"""    var mRole=val('role')==='observateur'?'observateur':'coache',mName=adm.pick.name,mId=adm.pick.id;
+    var exm=S.members.find(function(x){return x.id===mId}),have=exm&&athlete(exm.athleteId)?exm.athleteId:null;
+    var link=function(aid){put('members',{id:mId,role:mRole,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})};
+    if(have)link(have);else{var nb={id:uid(),name:mName,sport:'',goal:'',createdAt:Date.now()};put('athletes',nb).then(function(ok0){if(ok0)link(nb.id)})}""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil

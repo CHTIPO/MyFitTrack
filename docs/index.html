@@ -766,9 +766,8 @@ function searchPeople(){
 }
 function memberRow(m){
   var n=names[m.id],has=!!athlete(m.athleteId);
-  return '<li class="mem"><div class="nm"><b data-uid="'+esc(m.id)+'">'+esc(n?(n.name||'Personne non identifiée'):'…')+'</b>'+(n&&n.guest?' <span class="pill demo">Invité</span>':'')+(has?'':' <span class="pill warn">Profil supprimé</span>')+'</div>'
+  return '<li class="mem"><div class="nm"><b data-uid="'+esc(m.id)+'">'+esc(n?(n.name||'Personne non identifiée'):'…')+'</b>'+(n&&n.guest?' <span class="pill demo">Invité</span>':'')+'</div>'
     +'<label>Rôle<select data-change="mem-role" data-id="'+esc(m.id)+'">'+roleOpts(m.role)+'</select></label>'
-    +'<label>Profil<select data-change="mem-ath" data-id="'+esc(m.id)+'">'+(has?'':'<option value="" selected disabled>Choisir…</option>')+athOpts(m.athleteId)+'</select></label>'
     +'<div>'+delBtn('member',m.id,'Retirer l\'accès')+'</div></li>'
 }
 /* ---------- invitation des coachés ---------- */
@@ -794,18 +793,15 @@ function viewUsers(){
   var reqs=S.requests.filter(function(r){return !S.members.some(function(m){return m.id===r.id})}).sort(function(a,b){return (a.at||0)-(b.at||0)});
   var mem=S.members.slice().sort(function(a,b){return (b.addedAt||0)-(a.addedAt||0)});
   h+='<section class="panel"><div class="panel-h"><h2>Gérer les accès</h2><span class="muted small num">'+(reqs.length+mem.length)+' utilisateur'+(reqs.length+mem.length>1?'s':'')+'</span></div>'
-    +'<p class="small muted">Les personnes qui ont ouvert MyFitTrack avec leur compte. Associez chacune à un profil de coaché, changez son rôle ou retirez son accès.</p>';
+    +'<p class="small muted">Les personnes qui ont ouvert MyFitTrack avec leur compte. Approuver un compte le rattache à vous : le coaché rejoint votre programmation. Vous pouvez changer son rôle ou retirer son accès.</p>';
   h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun utilisateur pour l\'instant. Les personnes qui créent un compte apparaissent ici.</p>';
-  var free=ath.filter(function(a){return !S.members.some(function(m){return m.athleteId===a.id})});
-  if(free.length)h+='<p class="small muted">Profils sans compte lié : '+free.map(function(a){return esc(a.name)}).join(', ')+'.</p>';
   h+='<div class="add-acc"><h3>Associer un compte existant</h3>';
-  if(!ath.length){h+='<p class="muted">Ajoutez d\'abord un coaché dans l\'espace coach.</p>'}
-  else if(!adm.pick){
+  if(!adm.pick){
     h+='<label>Chercher une personne<input id="adm-q" data-input="adm-q" value="'+esc(adm.q)+'" autocomplete="off" placeholder="Nom de la personne"></label><div class="hits" id="adm-hits">'+hitsHtml()+'</div>'
   }else{
     var ex=S.members.find(function(x){return x.id===adm.pick.id});
     h+='<form data-form="member"><div class="picked"><span class="avatar sm">'+esc(initials(adm.pick.name))+'</span><b>'+esc(adm.pick.name)+'</b><button type="button" class="link" data-action="adm-clear">Changer de personne</button></div>'
-      +'<div class="row"><label>Rôle<select name="role">'+roleOpts(ex?ex.role:'coache')+'</select></label><label>Profil de coaché<select name="ath" required>'+athOpts(ex?ex.athleteId:sel.coach)+'</select></label></div>'
+      +'<div class="row"><label>Rôle<select name="role">'+roleOpts(ex?ex.role:'coache')+'</select></label></div>'
       +'<button class="btn" type="submit">'+(ex?'Mettre à jour':'Donner l\'accès')+'</button></form>'
   }
   return h+'</div></section></div>'
@@ -1144,10 +1140,10 @@ document.addEventListener('submit',function(e){
   }
   if(kind==='member'){
     if(!adm.pick)return;
-    var mAth=val('ath'),mRole=val('role')==='observateur'?'observateur':'coache';
-    if(!athlete(mAth)){toast('Choisissez un profil de coaché.');return}
-    var mName=adm.pick.name;
-    put('members',{id:adm.pick.id,role:mRole,athleteId:mAth,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})
+    var mRole=val('role')==='observateur'?'observateur':'coache',mName=adm.pick.name,mId=adm.pick.id;
+    var exm=S.members.find(function(x){return x.id===mId}),have=exm&&athlete(exm.athleteId)?exm.athleteId:null;
+    var link=function(aid){put('members',{id:mId,role:mRole,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})};
+    if(have)link(have);else{var nb={id:uid(),name:mName,sport:'',goal:'',createdAt:Date.now()};put('athletes',nb).then(function(ok0){if(ok0)link(nb.id)})}
   }else if(kind==='athlete'){
     var name=val('name');if(!name)return;
     var a={id:uid(),name:name,sport:val('sport'),goal:val('goal'),createdAt:Date.now()};
