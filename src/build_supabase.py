@@ -28,7 +28,7 @@ lit("+(a.goal?'<p class=\"note\"><b>Objectif :</b> '+esc(a.goal)+'</p>':'')\n   
 # 9. Mes coachés : menu déroulant, plus d'ajout manuel ; le profil est créé à l'approbation du compte
 sub(r"roster\+='<div class=\"roster\">'.*?Ajouter</button></form></aside>';",
  "roster+=list.length?'<label>Coaché<select id=\"coach-pick\" data-change=\"coach-pick\">'+list.map(function(a){return '<option value=\"'+esc(a.id)+'\"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class=\"muted small\">Aucun coaché pour l\\'instant. Un coaché apparaît ici dès que vous approuvez son compte dans Utilisateurs.</p>';\n  roster+='</aside>';")
-lit("<b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span>","<b>Aucun coaché pour l\\'instant</b><span>Approuvez un compte dans le menu Utilisateurs : le coaché apparaîtra ici.</span>")
+lit("<b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span>","<b>Aucun coaché pour l\\'instant</b><span>Approuvez un compte dans le menu Athlètes : le coaché apparaîtra ici.</span>")
 lit("  if(k==='pick-me'){","  if(k==='coach-pick'){sel.coach=t.value;if(draft&&draft.id)draft=null;render(true);return}\n  if(k==='pick-me'){")
 lit("    var ra=document.querySelector('[data-req-ath=\"'+id+'\"]'),rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n    if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}\n","    var rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n")
 lit("    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){",
@@ -166,16 +166,16 @@ lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-te
 lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché et niveaux d\\'accès']];",
 """function menuItems(){
   if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès']];
-  return [['Coach','coach','Programmation des séances'],['Utilisateurs','utilisateurs','Demandes et coachés'],['Mon profil coach','monprofil','Programme, niveau, contact'],['Changer de vue','vue','Voir comme un coaché']];
+  return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et demandes'],['Mon profil coach','monprofil','Photo, programmations, avis']];
 }""")
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','monprofil','vue','coache','records','profil']):['coache','records','profil'];")
-lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='vue'?viewAsPage():viewSettings()")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','monprofil','coache','records','profil']):['coache','records','profil'];")
+lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
-"""  var h=adminHead('Utilisateurs','Vos coachés et les demandes d\\'inscription.');
+"""  var h=adminHead('Athlètes','Vos athlètes et les demandes d\\'inscription.');
   h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos coachés : ils créent leur compte, puis vous validez leur accès ci-dessous.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';""")
 sub(r"  h\+='<div class=\"add-acc\">.*?\n  return h\+'</div></section></div>'","  return h+'</section></div>'")
 lit("""    +'<label>Rôle<select data-req-role="'+esc(r.id)+'">'+roleOpts('coache')+'</select></label>'\n    +'<div class="req-actions">'""",
@@ -216,6 +216,24 @@ body.locked .top-r,body.locked #app{display:none}
 lit("@media (prefers-reduced-motion:reduce)",css+"@media (prefers-reduced-motion:reduce)")
 assert 'id="app"' in s or "id='app'" in s, 'app container'
 s=s.replace('<main id="app"','<div id="auth"></div><main id="app"',1) if '<main id="app"' in s else s
+# 14. « Gérer mes athlètes » : PR, retrait du rattachement, pas de vue athlète
+sub(r"<h2>Gérer les accès</h2><span class=\"muted small num\">'\+\(reqs\.length\+mem\.length\)\+' utilisateur'\+\(reqs\.length\+mem\.length>1\?'s':''\)\+'</span></div>'\n\s*\+'<p class=\"small muted\">.*?</p>';",
+    "<h2>Gérer mes athlètes</h2><span class=\"muted small num\">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'\n    +'<p class=\"small muted\">Approuvez les demandes d\\'inscription, consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous, ses séances et ses records.</p>';")
+lit("""<p class="muted">Aucun utilisateur pour l\\'instant. Les personnes qui créent un compte apparaissent ici.</p>""","""<p class="muted">Aucun athlète pour l\\'instant. Partagez votre lien d\\'inscription : les demandes apparaissent ici.</p>""")
+lit("""    +'<div>'+delBtn('member',m.id,'Retirer l\\'accès')+'</div></li>'
+}""","""    +'<div class="mem-act"><button type="button" class="btn-o" data-action="mem-pr" data-id="'+esc(m.id)+'">'+(prOpen[m.id]?'Masquer les PR':'Voir les PR')+'</button>'+delBtn('member',m.id,'Retirer de mes athlètes')+'</div>'+(prOpen[m.id]?prPanel(m):'')+'</li>'
+}
+var prOpen={};
+function prPanel(m){
+  var g=m.athleteId?groups(m.athleteId).sort(function(a,b){return a.exercise.localeCompare(b.exercise,'fr')}):[];
+  return '<div class="mem-pr">'+(g.length?'<ul>'+g.map(function(x){return '<li><b>'+esc(x.exercise)+'</b><span class="v">'+esc(fmtVal(x.best.value,x.unit))+'</span><span class="small muted">'+esc(fmtLong(x.best.date))+'</span></li>'}).join('')+'</ul>':'<p class="muted small">Aucun record enregistré pour l\\'instant.</p>')+'</div>'
+}""")
+lit("toast('Accès retiré.')","toast('Athlète retiré.')")
+lit("  if(act==='prog-del'){","  if(act==='mem-pr'){prOpen[id]=!prOpen[id];render(true);return}\n  if(act==='prog-del'){")
+lit(".coach-card{display:flex",""".mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
+.coach-card{display:flex""")
 shim=open('src/coach_card.js',encoding='utf-8').read()+'\n'+open('src/shim_supabase.js',encoding='utf-8').read()
 cfg=open('src/config.js',encoding='utf-8').read()
 s=s.replace('</body>','',1)

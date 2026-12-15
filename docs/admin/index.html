@@ -331,6 +331,9 @@ b.rv{color:var(--accent);font-weight:700}
 .cp-revform{margin-top:6px}.cp-revform h4{margin:0}
 .coach-card.cp{padding:0}
 @media (max-width:520px){.cp-banner{height:100px}}
+.mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
 .coach-card{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .coach-card span{font-size:13px}
 #auth .seg{display:flex;gap:6px}#auth .seg button{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}#auth .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
@@ -590,7 +593,7 @@ function viewCoach(){
   var a=athlete(sel.coach),detail;
   if(!dayISO)dayISO=today();
   if(!a){
-    detail='<section class="empty"><b>Aucun athlète pour l\'instant</b><span>Approuvez un compte dans le menu Utilisateurs : l’athlète apparaîtra ici.</span></section>'
+    detail='<section class="empty"><b>Aucun athlète pour l\'instant</b><span>Approuvez un compte dans le menu Athlètes : l’athlète apparaîtra ici.</span></section>'
   }else{
     var sess=sessionsOf(a.id).filter(function(s){return s.date===dayISO}).sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0)});
     var sub=esc(a.sport||'Discipline libre')+(a.goal?' · Objectif : '+esc(a.goal):'')+(a.demo?' · exemple':'');
@@ -799,7 +802,12 @@ function memberRow(m){
   var n=names[m.id],has=!!athlete(m.athleteId);
   return '<li class="mem"><div class="nm"><b data-uid="'+esc(m.id)+'">'+esc(n?(n.name||'Personne non identifiée'):'…')+'</b>'+(n&&n.guest?' <span class="pill demo">Invité</span>':'')+'</div>'
     +'<label>Rôle<select data-change="mem-role" data-id="'+esc(m.id)+'">'+roleOpts(m.role)+'</select></label>'
-    +'<div>'+delBtn('member',m.id,'Retirer l\'accès')+'</div></li>'
+    +'<div class="mem-act"><button type="button" class="btn-o" data-action="mem-pr" data-id="'+esc(m.id)+'">'+(prOpen[m.id]?'Masquer les PR':'Voir les PR')+'</button>'+delBtn('member',m.id,'Retirer de mes athlètes')+'</div>'+(prOpen[m.id]?prPanel(m):'')+'</li>'
+}
+var prOpen={};
+function prPanel(m){
+  var g=m.athleteId?groups(m.athleteId).sort(function(a,b){return a.exercise.localeCompare(b.exercise,'fr')}):[];
+  return '<div class="mem-pr">'+(g.length?'<ul>'+g.map(function(x){return '<li><b>'+esc(x.exercise)+'</b><span class="v">'+esc(fmtVal(x.best.value,x.unit))+'</span><span class="small muted">'+esc(fmtLong(x.best.date))+'</span></li>'}).join('')+'</ul>':'<p class="muted small">Aucun record enregistré pour l\'instant.</p>')+'</div>'
 }
 /* ---------- invitation des athlètes ---------- */
 function ensureRequest(){}
@@ -889,13 +897,13 @@ function adminHead(t,sub){return '<div class="col"><div class="hd"><div><span cl
 function viewUsers(){
   if(!usingDb||!user)return '<div class="col"><section class="empty"><b>Utilisateurs indisponibles</b><span>La gestion des accès demande le stockage partagé et l\'identité des personnes. Ouvrez la page depuis son lien Claude, avec votre compte.</span></section></div>';
   var ath=sortedAthletes();
-  var h=adminHead('Utilisateurs','Vos athlètes et les demandes d\'inscription.');
+  var h=adminHead('Athlètes','Vos athlètes et les demandes d\'inscription.');
   h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos athlètes : ils créent leur compte, puis vous validez leur accès ci-dessous.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';
   var reqs=S.requests.filter(function(r){return !S.members.some(function(m){return m.id===r.id})}).sort(function(a,b){return (a.at||0)-(b.at||0)});
   var mem=S.members.slice().sort(function(a,b){return (b.addedAt||0)-(a.addedAt||0)});
-  h+='<section class="panel"><div class="panel-h"><h2>Gérer les accès</h2><span class="muted small num">'+(reqs.length+mem.length)+' utilisateur'+(reqs.length+mem.length>1?'s':'')+'</span></div>'
-    +'<p class="small muted">Les personnes qui ont ouvert MyFitTrack avec leur compte. Approuver un compte le rattache à vous : l’athlète rejoint votre programmation. Vous pouvez changer son rôle ou retirer son accès.</p>';
-  h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun utilisateur pour l\'instant. Les personnes qui créent un compte apparaissent ici.</p>';
+  h+='<section class="panel"><div class="panel-h"><h2>Gérer mes athlètes</h2><span class="muted small num">'+mem.length+' athlète'+(mem.length>1?'s':'')+'</span></div>'
+    +'<p class="small muted">Approuvez les demandes d\'inscription, consultez les records de vos athlètes ou retirez-en un. Retirer un athlète supprime son rattachement à vous, ses séances et ses records.</p>';
+  h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun athlète pour l\'instant. Partagez votre lien d\'inscription : les demandes apparaissent ici.</p>';
   return h+'</section></div>'
 }
 var adminTab='users',lastR='',AU={loaded:false,loading:false,list:[],edit:null,busy:'',msg:''};
@@ -1099,7 +1107,7 @@ function viewNotifs(){
 }
 function menuItems(){
   if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès']];
-  return [['Coach','coach','Programmation des séances'],['Utilisateurs','utilisateurs','Demandes et athlètes'],['Mon profil coach','monprofil','Programme, niveau, contact'],['Changer de vue','vue','Voir comme un athlète']];
+  return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et demandes'],['Mon profil coach','monprofil','Photo, programmations, avis']];
 }
 var menuOpen=false;
 function menuLabel(r){var m=menuItems().find(function(x){return x[1]===r});return m?m[0]:'Menu'}
@@ -1119,7 +1127,7 @@ function renderTabs(acc,r){
 function route(acc){
   var h=(location.hash||'').replace('#','');
   if(h==='acces')h='utilisateurs';
-  var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','monprofil','vue','coache','records','profil']):['coache','records','profil'];
+  var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','monprofil','coache','records','profil']):['coache','records','profil'];
   return ok.indexOf(h)>=0?h:ok[0]
 }
 function ensureSel(acc){
@@ -1142,7 +1150,7 @@ function render(force){
   ensureSel(acc);
   var ATH=r==='coache'||r==='records'||r==='profil';
   document.body.classList.toggle('ath-mode',ATH);document.body.classList.toggle('ath-only',ATH&&acc.kind!=='admin');
-  app.innerHTML=(r==='coach'?viewCoach():r==='coache'?viewCoachee():r==='records'?viewRecords():r==='profil'?viewProfil():r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='vue'?viewAsPage():viewSettings())+(ATH?bottomBar(r):'');
+  app.innerHTML=(r==='coach'?viewCoach():r==='coache'?viewCoachee():r==='records'?viewRecords():r==='profil'?viewProfil():r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():viewSettings())+(ATH?bottomBar(r):'');
   if(r==='records'&&!RO)syncRecordForm();
   if(r==='coach')updatePreviews();
   if(r==='notifications'&&!gmChecked){gmChecked=true;checkGmail().then(function(){render()})}
@@ -1172,6 +1180,7 @@ document.addEventListener('click',function(e){
   if(act==='au-refresh'){AU.loaded=false;render(true);return}
   if(act==='au-reset'){confirmDel('au-reset:'+id,function(){auCall('reset',{id:id},'Mot de passe réinitialisé : un e-mail avec un mot de passe temporaire est parti.')});return}
   if(act==='au-del'){confirmDel('au-del:'+id,function(){auCall('delete',{id:id},'Compte supprimé. Cette adresse peut être réutilisée.')});return}
+  if(act==='mem-pr'){prOpen[id]=!prOpen[id];render(true);return}
   if(act==='prog-del'){window.MFT_API.delProgram(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Programmation supprimée.');render(true)},function(){toast('Suppression impossible.')});return}
   if(act==='review-del'){var cc=window.__coachCard;if(cc)window.MFT_API.delReview(cc.id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Avis supprimé.');render(true)},function(){toast('Suppression impossible.')});return}
   if(act==='img-clear'){window.MFT_API.clearCoachImage(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Image retirée.');render(true)},function(){toast('Action impossible.')});return}
@@ -1231,7 +1240,7 @@ document.addEventListener('click',function(e){
   else if(act==='del-mail'){confirmDel('mail:'+id,function(){remove('mails',id).then(function(){render(true)})})}
   else if(act==='del-request'){confirmDel('request:'+id,function(){remove('requests',id).then(function(){render(true);toast('Demande refusée.')})})}
   else if(act==='view-as'){var vs=document.getElementById('view-as');if(vs&&vs.value){sel.me=vs.value;lsSet('cadence-me',vs.value)}location.hash='#coache'}
-  else if(act==='del-member'){confirmDel('member:'+id,function(){remove('members',id).then(function(){render(true);toast('Accès retiré.')})})}
+  else if(act==='del-member'){confirmDel('member:'+id,function(){remove('members',id).then(function(){render(true);toast('Athlète retiré.')})})}
   else if(act==='del-session'){confirmDel('session:'+id,function(){remove('sessions',id).then(function(){render(true)})})}
   else if(act==='del-record'){confirmDel('record:'+id,function(){remove('records',id).then(function(){render(true)})})}
   else if(act==='del-athlete'){confirmDel('athlete:'+id,function(){
@@ -1438,7 +1447,7 @@ function write(c,id,v){
 }
 function remove(c,id){
   if(DOC.indexOf(c)>=0)return sb.from(c).delete().eq('id',id).then(ok);
-  if(c==='members')return sb.from('profiles').update({role:'pending',athlete_id:null}).eq('id',id).then(ok);
+  if(c==='members')return sb.rpc('detach_athlete',{pid:id}).then(function(r){if(r.error)fail(r.error);['members','requests','athletes','sessions','records'].forEach(refresh)});
   if(c==='requests')return sb.from('profiles').update({role:'refused'}).eq('id',id).eq('role','pending').then(ok);
   return Promise.resolve();
 }

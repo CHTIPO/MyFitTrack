@@ -35,7 +35,7 @@ function write(c,id,v){
 }
 function remove(c,id){
   if(DOC.indexOf(c)>=0)return sb.from(c).delete().eq('id',id).then(ok);
-  if(c==='members')return sb.from('profiles').update({role:'pending',athlete_id:null}).eq('id',id).then(ok);
+  if(c==='members')return sb.rpc('detach_athlete',{pid:id}).then(function(r){if(r.error)fail(r.error);['members','requests','athletes','sessions','records'].forEach(refresh)});
   if(c==='requests')return sb.from('profiles').update({role:'refused'}).eq('id',id).eq('role','pending').then(ok);
   return Promise.resolve();
 }
