@@ -353,6 +353,8 @@ b.rv{color:var(--accent);font-weight:700}
 @media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
 .cp-cur b{white-space:normal}.cp-cur{flex-wrap:wrap}
 .bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar4 a span{font-size:11px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
+.cp-det{margin-top:8px;width:100%}.cp-det summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}.cp-sess{display:flex;flex-direction:column;gap:10px;margin-top:8px}.cp-sess .wod{margin:0;box-shadow:none}.cp-full{flex:1 1 100%;min-width:0}
+.pd-sess{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.pd-blk{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .cp-pub{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .cp-search{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.cp-search input{font-weight:400}
 .cp-h3{margin:6px 0 0;font-size:16px}.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -889,8 +891,7 @@ function coachEditor(adm){
     +'<label>LinkedIn<input type="url" name="linkedin" maxlength="200" value="'+esc(p.linkedin||'')+'" placeholder="https://www.linkedin.com/in/votre-profil"></label>'
     +'<label>Lien personnalisé<input type="url" name="website" maxlength="300" value="'+esc(p.website||'')+'" placeholder="https://votre-site.fr"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>';
-  h+='<section class="panel"><div class="panel-h"><h2>Ajouter une programmation</h2></div><form data-form="prog-add" class="au-form"><div class="row"><label>Titre<input name="title" required maxlength="80" placeholder="Préparation 10 km, Force 5x5…"></label><label>Niveau<select name="level"><option value="">Tous niveaux</option>'+Object.keys(LVL).map(function(k){return '<option value="'+k+'">'+esc(LVL[k])+'</option>'}).join('')+'</select></label></div>'
-    +'<label>Description<input name="description" maxlength="300" placeholder="Durée, fréquence, matériel…"></label><button class="btn" type="submit">Ajouter</button></form></section>';
+  h+=progBuilderHtml();
   return h+'</div>'
 }
 function myCoachSave(fd){
@@ -912,9 +913,54 @@ function myCoachSave(fd){
   }
   window.MFT_API.saveMyProfile(f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
 }
-function progAdd(fd){
-  var t=String(fd.get('title')||'').trim();if(!t){toast('Indiquez un titre.');return}
-  window.MFT_API.addProgram({title:t.slice(0,80),description:String(fd.get('description')||'').trim().slice(0,300),level:String(fd.get('level')||'')}).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Programmation ajoutée.');render(true)},function(){toast('Ajout impossible.')})
+var PD={id:null,title:'',level:'',description:'',sessions:[]};
+function pdReset(){PD={id:null,title:'',level:'',description:'',sessions:[]}}
+function progBuilderHtml(){
+  var h='<section class="panel" id="pd-panel"><div class="panel-h"><h2>'+(PD.id?'Modifier la programmation':'Nouvelle programmation')+'</h2>'+(PD.id?'<button type="button" class="btn-g" data-action="pd-cancel">Annuler</button>':'')+'</div>'
+    +'<form data-form="prog-add" class="au-form"><div class="row"><label>Titre<input data-pd="title" required maxlength="80" value="'+esc(PD.title)+'" placeholder="Préparation 10 km, Force 5x5…"></label><label>Niveau<select data-pd="level"><option value="">Tous niveaux</option>'
+    +Object.keys(LVL).map(function(k){return '<option value="'+k+'"'+(PD.level===k?' selected':'')+'>'+esc(LVL[k])+'</option>'}).join('')+'</select></label></div>'
+    +'<label>Description<input data-pd="description" maxlength="300" value="'+esc(PD.description)+'" placeholder="Durée, fréquence, matériel…"></label>'
+    +'<h3 class="cp-h3">Séances de la programmation</h3><p class="small muted">Composez-les comme une séance athlète : un titre, puis des blocs avec un exercice par ligne.</p>';
+  PD.sessions.forEach(function(x,i){
+    h+='<div class="pd-sess"><div class="panel-h"><b>Séance '+(i+1)+'</b><button type="button" class="btn-g" data-action="pd-sdel" data-id="'+i+'">Supprimer la séance</button></div>'
+      +'<label>Titre de la séance<input data-pd="s.'+i+'.title" maxlength="80" value="'+esc(x.title)+'" placeholder="Jambes lourdes"></label>';
+    x.blocks.forEach(function(b,j){
+      h+='<div class="pd-blk"><label>Nom du bloc<input data-pd="s.'+i+'.b.'+j+'.name" maxlength="60" value="'+esc(b.name)+'" placeholder="Échauffement, Force, WOD…"></label>'
+        +'<label>Exercices (un par ligne)<textarea rows="3" data-pd="s.'+i+'.b.'+j+'.ex" maxlength="1500">'+esc(b.ex)+'</textarea></label>'
+        +(x.blocks.length>1?'<button type="button" class="btn-g" data-action="pd-bdel" data-id="'+i+'.'+j+'">Supprimer le bloc</button>':'')+'</div>'
+    });
+    h+='<button type="button" class="btn-o" data-action="pd-badd" data-id="'+i+'">+ Ajouter un bloc</button></div>'
+  });
+  h+='<div class="au-act"><button type="button" class="btn-o" data-action="pd-sadd">+ Ajouter une séance</button></div>'
+    +'<button class="btn" type="submit">'+(PD.id?'Enregistrer la programmation':'Ajouter la programmation')+'</button></form></section>';
+  return h
+}
+function pdSet(path,v){
+  var p=path.split('.');
+  if(p[0]==='title'||p[0]==='level'||p[0]==='description'){PD[p[0]]=v;return}
+  var x=PD.sessions[+p[1]];if(!x)return;
+  if(p[2]==='title'){x.title=v;return}
+  var b=x.blocks[+p[3]];if(b)b[p[4]]=v
+}
+function pdAct(act,id){
+  if(act==='pd-sadd'){if(PD.sessions.length>=30){toast('30 séances maximum.');return true}PD.sessions.push({title:'',blocks:[{name:'',ex:''}]});render(true);return true}
+  if(act==='pd-sdel'){PD.sessions.splice(+id,1);render(true);return true}
+  if(act==='pd-badd'){var x=PD.sessions[+id];if(x){if(x.blocks.length>=8){toast('8 blocs maximum.');return true}x.blocks.push({name:'',ex:''})}render(true);return true}
+  if(act==='pd-bdel'){var q=String(id).split('.'),y=PD.sessions[+q[0]];if(y){y.blocks.splice(+q[1],1);if(!y.blocks.length)y.blocks.push({name:'',ex:''})}render(true);return true}
+  if(act==='pd-cancel'){pdReset();render(true);return true}
+  if(act==='prog-edit'){
+    var card=window.__editCoach?window.__editCard:window.__myCard,pr=card&&(card.programs||[]).find(function(z){return z.id===id});
+    if(pr){PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})};render(true);setTimeout(function(){var e=document.getElementById('pd-panel');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
+    return true
+  }
+  return false
+}
+function progAdd(){
+  var t=String(PD.title||'').trim();if(!t){toast('Indiquez un titre.');return}
+  var ss=PD.sessions.map(function(x){return {title:String(x.title||'').trim().slice(0,80),blocks:x.blocks.map(function(b){return {name:String(b.name||'').trim().slice(0,60),exercises:String(b.ex||'').split('\n').map(function(l){return l.trim().slice(0,200)}).filter(Boolean).slice(0,40),note:''}}).filter(function(b){return b.name||b.exercises.length})}}).filter(function(x){return x.title||x.blocks.length});
+  if(ss.some(function(x){return !x.blocks.some(function(b){return b.exercises.length})})){toast('Chaque séance doit contenir au moins un exercice.');return}
+  var p={title:t.slice(0,80),description:String(PD.description||'').trim().slice(0,300),level:String(PD.level||''),sessions:ss},id=PD.id;
+  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');pdReset();render(true)},function(){toast('Enregistrement impossible.')})
 }
 function reviewSave(fd){
   var c=window.__coachCard;if(!c)return;
@@ -1053,7 +1099,7 @@ function pubResHtml(){
   if(!PUB.progs)return '<p class="muted">Chargement…</p>';
   if(!PUB.progs.length)return '<p class="muted">Aucune programmation publique ne correspond.</p>';
   var LVN={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
-  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'</li>'}).join('')+'</ul>'
+  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
 }
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
 function viewPublic(){
@@ -1064,6 +1110,12 @@ function viewPublic(){
 if(!window.__pubBound){window.__pubBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})
 }
+
+if(!window.__pdBound){window.__pdBound=true;
+  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
+  document.addEventListener('input',h);document.addEventListener('change',h)
+}
+function pubRes2(){return ''}
 function viewAsPanel(){
   var ath=sortedAthletes();
   var h='<section class="panel"><div class="panel-h"><h2>Changer de vue</h2></div><p class="small muted">Affichez MyFitTrack comme un athlète la voit : séances, records et profil. Vous gardez vos droits d’éditeur et revenez ici avec le menu du haut.</p>';
@@ -1385,6 +1437,7 @@ document.addEventListener('click',function(e){
   if(act==='copy-link'){var li=document.getElementById('coach-link');if(li){var done=function(){toast('Lien copié.')};try{navigator.clipboard.writeText(li.value).then(done,function(){li.select();toast('Sélectionné : copiez avec Ctrl+C.')})}catch(e){li.select();toast('Sélectionné : copiez avec Ctrl+C.')}}return}
   if(act==='logout'){var lb=document.getElementById('logout-btn');if(lb)lb.click();return}
   if(cpickAct(act,id))return;
+  if(pdAct(act,id))return;
   if(act==='menu-toggle'){menuOpen=!menuOpen;render(true);return}
   if(act==='pick-coach'){sel.coach=id;if(draft&&draft.id)draft=null;render(true)}
   else if(act==='goto-records'){sel.me=id;lsSet('cadence-me',id);if(route()==='records')render(true);else location.hash='#records'}
@@ -1490,7 +1543,7 @@ document.addEventListener('submit',function(e){
   if(kind==='au-edit'){auSave(fd);return}
   if(kind==='my-coach'){myCoachSave(fd);return}
   if(kind==='my-ath'){athSave(fd);return}
-  if(kind==='prog-add'){progAdd(fd);return}
+  if(kind==='prog-add'){progAdd();return}
   if(kind==='review'){reviewSave(fd);return}
   if(RO)return;
   if(kind==='mail'){
@@ -1596,7 +1649,7 @@ window.MFT_demoClient=function(role){
       {id:'r3',athlete_id:'a1',data:{athleteId:'a1',exercise:'Tractions',value:9,unit:'reps',date:iso(-12),createdAt:now-12*86400000}},
       {id:'r4',athlete_id:'a2',data:{athleteId:'a2',exercise:'5 km',value:1545,unit:'chrono',date:iso(-10),createdAt:now-10*86400000}}
     ],
-    coach_programs:[{id:'p3',coach_id:'d-coach2',title:'WOD du jour CrossFit',description:'Un entraînement varié, adapté à tous.',level:'',position:1,created_at:new Date().toISOString()},{id:'p1',coach_id:'d-coach',title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
+    coach_programs:[{id:'p3',coach_id:'d-coach2',title:'WOD du jour CrossFit',description:'Un entraînement varié, adapté à tous.',level:'',position:1,created_at:new Date().toISOString()},{id:'p1',coach_id:'d-coach',sessions:[{title:'Force : jambes',blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide']},{name:'Force',exercises:['5 × 5 back squat à 80 %','3 × 10 fentes']}]},{title:'Force : haut du corps',blocks:[{name:'Force',exercises:['5 × 5 développé couché','4 × 8 tractions']}]}],title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
     coach_reviews:[{id:'v1',coach_id:'d-coach',author_id:'d-ath1',rating:5,comment:'Programmation claire et suivi réactif.',updated_at:new Date(now-5*86400000).toISOString()},{id:'v2',coach_id:'d-coach',author_id:'d-ath2',rating:4,comment:'Très motivant, j’ai gagné 4 minutes sur mon 10 km.',updated_at:new Date(now-9*86400000).toISOString()}],
     superadmins:[],signup_attempts:[]
   };
@@ -1606,7 +1659,7 @@ window.MFT_demoClient=function(role){
     var rv=T.coach_reviews.filter(function(r){return r.coach_id===cid}).sort(function(a,b){return b.updated_at.localeCompare(a.updated_at)});
     var avg=rv.length?Math.round(rv.reduce(function(s,r){return s+r.rating},0)/rv.length*10)/10:null;
     return {id:c.id,name:(c.first_name+' '+c.last_name).trim(),programme:c.programme,level:c.level,contact:c.contact,avatar:'',banner:'',bio:c.bio,instagram:c.instagram,facebook:c.facebook,linkedin:c.linkedin,website:c.website,
-      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level}}),
+      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level,sessions:p.sessions||[]}}),
       reviews:rv.map(function(r){var a=prof(r.author_id)||{};return {id:r.id,author:role==='admin'?(a.first_name+' '+(a.last_name||'')[0]+'.'):(r.author_id===me?'Vous':'Athlète'),rating:r.rating,comment:r.comment,at:r.updated_at}}),
       rating_avg:avg,rating_count:rv.length}
   }
@@ -1638,7 +1691,7 @@ window.MFT_demoClient=function(role){
       var r=null;
       if(n==='public_coach')r=card(a.cid);
       else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
-      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
+      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,sessions:x.sessions||[],coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
       else if(n==='my_program'){var pp=T.coach_programs.find(function(x){return x.id===meP.program_id});if(pp){var cc=prof(pp.coach_id)||{};r={id:pp.id,title:pp.title,description:pp.description,level:pp.level,coach_id:pp.coach_id,coach:((cc.first_name||'')+' '+(cc.last_name||'')).trim()}}}
       else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
       else if(n==='choose_coach'){meP.coach_id=a.cid||null}
@@ -1692,6 +1745,16 @@ function socials(c){
 }
 function stars(n){n=Math.round(n||0);var s='';for(var i=1;i<=5;i++)s+='<span class="'+(i<=n?'on':'')+'" aria-hidden="true">★</span>';return '<span class="cp-stars" role="img" aria-label="'+n+' sur 5">'+s+'</span>'}
 function fdate(s){try{return new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+function sessionsHtml(ss){
+  ss=Array.isArray(ss)?ss:[];if(!ss.length)return '';
+  return '<details class="cp-det"><summary>'+ss.length+' séance'+(ss.length>1?'s':'')+'</summary><div class="cp-sess">'+ss.map(function(x){
+    return '<article class="wod"><div class="wod-h"><h3>'+esc(x.title||'Séance')+'</h3></div>'+(x.blocks||[]).map(function(b){
+      var ex=(b.exercises||[]).filter(Boolean);if(!ex.length&&!b.name)return '';
+      return '<div class="blk-view">'+(b.name?'<h4 class="blk-name">'+esc(b.name)+'</h4>':'')+(ex.length?'<ul class="ex">'+ex.map(function(e){return '<li>'+esc(e)+'</li>'}).join('')+'</ul>':'')+'</div>'
+    }).join('')+'</article>'
+  }).join('')+'</div></details>'
+}
+window.MFT_sessionsHtml=sessionsHtml;
 window.MFT_coachCard=function(c,opt){
   opt=opt||{};if(!c)return '';
   var ban=media(c.banner),av=media(c.avatar),ini=((c.name||'?').trim()[0]||'?').toUpperCase();
@@ -1705,7 +1768,7 @@ window.MFT_coachCard=function(c,opt){
   h+=socials(c);
   var pr=c.programs||[];
   h+='<section class="cp-sec"><h3>Programmations <span class="muted">'+pr.length+'</span></h3>';
-  h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';
+  h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+sessionsHtml(p.sessions)+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-edit" data-id="'+esc(p.id)+'">Modifier</button><button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';
   h+='</section>';
   var rv=c.reviews||[];
   h+='<section class="cp-sec"><h3>Avis <span class="muted">'+(c.rating_count||0)+'</span></h3>';
@@ -1806,7 +1869,8 @@ window.MFT_API={
   },
   chooseCoach:function(cid){return sb.rpc('choose_coach',{cid:cid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   setProgram:function(pid){return sb.rpc('set_program',{prog:pid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
-  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
+  addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',sessions:p.sessions||[],position:Date.now()%2000000000}).then(function(r){ok(r)})},
+  updateProgram:function(id,p){return sb.from('coach_programs').update({title:p.title,description:p.description||'',level:p.level||'',sessions:p.sessions||[]}).eq('id',id).eq('coach_id',tid()).select('id').then(function(r){if(!ok(r).length)fail({message:'Refusé'})})},
   delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',tid()).then(function(r){ok(r)})},
   saveReview:function(cid,rating,comment){return sb.from('coach_reviews').upsert({coach_id:cid,author_id:ME.id,rating:rating,comment:comment,updated_at:new Date().toISOString()},{onConflict:'coach_id,author_id'}).then(function(r){ok(r)})},
   delReviewById:function(id){return sb.from('coach_reviews').delete().eq('id',id).then(function(r){ok(r)})},

@@ -20,8 +20,7 @@ function coachEditor(adm){
     +'<label>LinkedIn<input type="url" name="linkedin" maxlength="200" value="'+esc(p.linkedin||'')+'" placeholder="https://www.linkedin.com/in/votre-profil"></label>'
     +'<label>Lien personnalisé<input type="url" name="website" maxlength="300" value="'+esc(p.website||'')+'" placeholder="https://votre-site.fr"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>';
-  h+='<section class="panel"><div class="panel-h"><h2>Ajouter une programmation</h2></div><form data-form="prog-add" class="au-form"><div class="row"><label>Titre<input name="title" required maxlength="80" placeholder="Préparation 10 km, Force 5x5…"></label><label>Niveau<select name="level"><option value="">Tous niveaux</option>'+Object.keys(LVL).map(function(k){return '<option value="'+k+'">'+esc(LVL[k])+'</option>'}).join('')+'</select></label></div>'
-    +'<label>Description<input name="description" maxlength="300" placeholder="Durée, fréquence, matériel…"></label><button class="btn" type="submit">Ajouter</button></form></section>';
+  h+=progBuilderHtml();
   return h+'</div>'
 }
 function myCoachSave(fd){
@@ -43,9 +42,54 @@ function myCoachSave(fd){
   }
   window.MFT_API.saveMyProfile(f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
 }
-function progAdd(fd){
-  var t=String(fd.get('title')||'').trim();if(!t){toast('Indiquez un titre.');return}
-  window.MFT_API.addProgram({title:t.slice(0,80),description:String(fd.get('description')||'').trim().slice(0,300),level:String(fd.get('level')||'')}).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Programmation ajoutée.');render(true)},function(){toast('Ajout impossible.')})
+var PD={id:null,title:'',level:'',description:'',sessions:[]};
+function pdReset(){PD={id:null,title:'',level:'',description:'',sessions:[]}}
+function progBuilderHtml(){
+  var h='<section class="panel" id="pd-panel"><div class="panel-h"><h2>'+(PD.id?'Modifier la programmation':'Nouvelle programmation')+'</h2>'+(PD.id?'<button type="button" class="btn-g" data-action="pd-cancel">Annuler</button>':'')+'</div>'
+    +'<form data-form="prog-add" class="au-form"><div class="row"><label>Titre<input data-pd="title" required maxlength="80" value="'+esc(PD.title)+'" placeholder="Préparation 10 km, Force 5x5…"></label><label>Niveau<select data-pd="level"><option value="">Tous niveaux</option>'
+    +Object.keys(LVL).map(function(k){return '<option value="'+k+'"'+(PD.level===k?' selected':'')+'>'+esc(LVL[k])+'</option>'}).join('')+'</select></label></div>'
+    +'<label>Description<input data-pd="description" maxlength="300" value="'+esc(PD.description)+'" placeholder="Durée, fréquence, matériel…"></label>'
+    +'<h3 class="cp-h3">Séances de la programmation</h3><p class="small muted">Composez-les comme une séance athlète : un titre, puis des blocs avec un exercice par ligne.</p>';
+  PD.sessions.forEach(function(x,i){
+    h+='<div class="pd-sess"><div class="panel-h"><b>Séance '+(i+1)+'</b><button type="button" class="btn-g" data-action="pd-sdel" data-id="'+i+'">Supprimer la séance</button></div>'
+      +'<label>Titre de la séance<input data-pd="s.'+i+'.title" maxlength="80" value="'+esc(x.title)+'" placeholder="Jambes lourdes"></label>';
+    x.blocks.forEach(function(b,j){
+      h+='<div class="pd-blk"><label>Nom du bloc<input data-pd="s.'+i+'.b.'+j+'.name" maxlength="60" value="'+esc(b.name)+'" placeholder="Échauffement, Force, WOD…"></label>'
+        +'<label>Exercices (un par ligne)<textarea rows="3" data-pd="s.'+i+'.b.'+j+'.ex" maxlength="1500">'+esc(b.ex)+'</textarea></label>'
+        +(x.blocks.length>1?'<button type="button" class="btn-g" data-action="pd-bdel" data-id="'+i+'.'+j+'">Supprimer le bloc</button>':'')+'</div>'
+    });
+    h+='<button type="button" class="btn-o" data-action="pd-badd" data-id="'+i+'">+ Ajouter un bloc</button></div>'
+  });
+  h+='<div class="au-act"><button type="button" class="btn-o" data-action="pd-sadd">+ Ajouter une séance</button></div>'
+    +'<button class="btn" type="submit">'+(PD.id?'Enregistrer la programmation':'Ajouter la programmation')+'</button></form></section>';
+  return h
+}
+function pdSet(path,v){
+  var p=path.split('.');
+  if(p[0]==='title'||p[0]==='level'||p[0]==='description'){PD[p[0]]=v;return}
+  var x=PD.sessions[+p[1]];if(!x)return;
+  if(p[2]==='title'){x.title=v;return}
+  var b=x.blocks[+p[3]];if(b)b[p[4]]=v
+}
+function pdAct(act,id){
+  if(act==='pd-sadd'){if(PD.sessions.length>=30){toast('30 séances maximum.');return true}PD.sessions.push({title:'',blocks:[{name:'',ex:''}]});render(true);return true}
+  if(act==='pd-sdel'){PD.sessions.splice(+id,1);render(true);return true}
+  if(act==='pd-badd'){var x=PD.sessions[+id];if(x){if(x.blocks.length>=8){toast('8 blocs maximum.');return true}x.blocks.push({name:'',ex:''})}render(true);return true}
+  if(act==='pd-bdel'){var q=String(id).split('.'),y=PD.sessions[+q[0]];if(y){y.blocks.splice(+q[1],1);if(!y.blocks.length)y.blocks.push({name:'',ex:''})}render(true);return true}
+  if(act==='pd-cancel'){pdReset();render(true);return true}
+  if(act==='prog-edit'){
+    var card=window.__editCoach?window.__editCard:window.__myCard,pr=card&&(card.programs||[]).find(function(z){return z.id===id});
+    if(pr){PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})};render(true);setTimeout(function(){var e=document.getElementById('pd-panel');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
+    return true
+  }
+  return false
+}
+function progAdd(){
+  var t=String(PD.title||'').trim();if(!t){toast('Indiquez un titre.');return}
+  var ss=PD.sessions.map(function(x){return {title:String(x.title||'').trim().slice(0,80),blocks:x.blocks.map(function(b){return {name:String(b.name||'').trim().slice(0,60),exercises:String(b.ex||'').split('\n').map(function(l){return l.trim().slice(0,200)}).filter(Boolean).slice(0,40),note:''}}).filter(function(b){return b.name||b.exercises.length})}}).filter(function(x){return x.title||x.blocks.length});
+  if(ss.some(function(x){return !x.blocks.some(function(b){return b.exercises.length})})){toast('Chaque séance doit contenir au moins un exercice.');return}
+  var p={title:t.slice(0,80),description:String(PD.description||'').trim().slice(0,300),level:String(PD.level||''),sessions:ss},id=PD.id;
+  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');pdReset();render(true)},function(){toast('Enregistrement impossible.')})
 }
 function reviewSave(fd){
   var c=window.__coachCard;if(!c)return;
@@ -184,7 +228,7 @@ function pubResHtml(){
   if(!PUB.progs)return '<p class="muted">Chargement…</p>';
   if(!PUB.progs.length)return '<p class="muted">Aucune programmation publique ne correspond.</p>';
   var LVN={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
-  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'</li>'}).join('')+'</ul>'
+  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
 }
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
 function viewPublic(){
@@ -195,3 +239,9 @@ function viewPublic(){
 if(!window.__pubBound){window.__pubBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})
 }
+
+if(!window.__pdBound){window.__pdBound=true;
+  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
+  document.addEventListener('input',h);document.addEventListener('change',h)
+}
+function pubRes2(){return ''}

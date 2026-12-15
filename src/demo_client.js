@@ -30,7 +30,7 @@ window.MFT_demoClient=function(role){
       {id:'r3',athlete_id:'a1',data:{athleteId:'a1',exercise:'Tractions',value:9,unit:'reps',date:iso(-12),createdAt:now-12*86400000}},
       {id:'r4',athlete_id:'a2',data:{athleteId:'a2',exercise:'5 km',value:1545,unit:'chrono',date:iso(-10),createdAt:now-10*86400000}}
     ],
-    coach_programs:[{id:'p3',coach_id:'d-coach2',title:'WOD du jour CrossFit',description:'Un entraînement varié, adapté à tous.',level:'',position:1,created_at:new Date().toISOString()},{id:'p1',coach_id:'d-coach',title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
+    coach_programs:[{id:'p3',coach_id:'d-coach2',title:'WOD du jour CrossFit',description:'Un entraînement varié, adapté à tous.',level:'',position:1,created_at:new Date().toISOString()},{id:'p1',coach_id:'d-coach',sessions:[{title:'Force : jambes',blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide']},{name:'Force',exercises:['5 × 5 back squat à 80 %','3 × 10 fentes']}]},{title:'Force : haut du corps',blocks:[{name:'Force',exercises:['5 × 5 développé couché','4 × 8 tractions']}]}],title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
     coach_reviews:[{id:'v1',coach_id:'d-coach',author_id:'d-ath1',rating:5,comment:'Programmation claire et suivi réactif.',updated_at:new Date(now-5*86400000).toISOString()},{id:'v2',coach_id:'d-coach',author_id:'d-ath2',rating:4,comment:'Très motivant, j’ai gagné 4 minutes sur mon 10 km.',updated_at:new Date(now-9*86400000).toISOString()}],
     superadmins:[],signup_attempts:[]
   };
@@ -40,7 +40,7 @@ window.MFT_demoClient=function(role){
     var rv=T.coach_reviews.filter(function(r){return r.coach_id===cid}).sort(function(a,b){return b.updated_at.localeCompare(a.updated_at)});
     var avg=rv.length?Math.round(rv.reduce(function(s,r){return s+r.rating},0)/rv.length*10)/10:null;
     return {id:c.id,name:(c.first_name+' '+c.last_name).trim(),programme:c.programme,level:c.level,contact:c.contact,avatar:'',banner:'',bio:c.bio,instagram:c.instagram,facebook:c.facebook,linkedin:c.linkedin,website:c.website,
-      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level}}),
+      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level,sessions:p.sessions||[]}}),
       reviews:rv.map(function(r){var a=prof(r.author_id)||{};return {id:r.id,author:role==='admin'?(a.first_name+' '+(a.last_name||'')[0]+'.'):(r.author_id===me?'Vous':'Athlète'),rating:r.rating,comment:r.comment,at:r.updated_at}}),
       rating_avg:avg,rating_count:rv.length}
   }
@@ -72,7 +72,7 @@ window.MFT_demoClient=function(role){
       var r=null;
       if(n==='public_coach')r=card(a.cid);
       else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
-      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
+      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,sessions:x.sessions||[],coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
       else if(n==='my_program'){var pp=T.coach_programs.find(function(x){return x.id===meP.program_id});if(pp){var cc=prof(pp.coach_id)||{};r={id:pp.id,title:pp.title,description:pp.description,level:pp.level,coach_id:pp.coach_id,coach:((cc.first_name||'')+' '+(cc.last_name||'')).trim()}}}
       else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
       else if(n==='choose_coach'){meP.coach_id=a.cid||null}

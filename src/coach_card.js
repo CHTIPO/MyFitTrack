@@ -23,6 +23,16 @@ function socials(c){
 }
 function stars(n){n=Math.round(n||0);var s='';for(var i=1;i<=5;i++)s+='<span class="'+(i<=n?'on':'')+'" aria-hidden="true">★</span>';return '<span class="cp-stars" role="img" aria-label="'+n+' sur 5">'+s+'</span>'}
 function fdate(s){try{return new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+function sessionsHtml(ss){
+  ss=Array.isArray(ss)?ss:[];if(!ss.length)return '';
+  return '<details class="cp-det"><summary>'+ss.length+' séance'+(ss.length>1?'s':'')+'</summary><div class="cp-sess">'+ss.map(function(x){
+    return '<article class="wod"><div class="wod-h"><h3>'+esc(x.title||'Séance')+'</h3></div>'+(x.blocks||[]).map(function(b){
+      var ex=(b.exercises||[]).filter(Boolean);if(!ex.length&&!b.name)return '';
+      return '<div class="blk-view">'+(b.name?'<h4 class="blk-name">'+esc(b.name)+'</h4>':'')+(ex.length?'<ul class="ex">'+ex.map(function(e){return '<li>'+esc(e)+'</li>'}).join('')+'</ul>':'')+'</div>'
+    }).join('')+'</article>'
+  }).join('')+'</div></details>'
+}
+window.MFT_sessionsHtml=sessionsHtml;
 window.MFT_coachCard=function(c,opt){
   opt=opt||{};if(!c)return '';
   var ban=media(c.banner),av=media(c.avatar),ini=((c.name||'?').trim()[0]||'?').toUpperCase();
@@ -36,7 +46,7 @@ window.MFT_coachCard=function(c,opt){
   h+=socials(c);
   var pr=c.programs||[];
   h+='<section class="cp-sec"><h3>Programmations <span class="muted">'+pr.length+'</span></h3>';
-  h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';
+  h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+sessionsHtml(p.sessions)+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-edit" data-id="'+esc(p.id)+'">Modifier</button><button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';
   h+='</section>';
   var rv=c.reviews||[];
   h+='<section class="cp-sec"><h3>Avis <span class="muted">'+(c.rating_count||0)+'</span></h3>';

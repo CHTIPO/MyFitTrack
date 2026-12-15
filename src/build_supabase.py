@@ -148,7 +148,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=nu
   if(act==='au-reset'){confirmDel('au-reset:'+id,function(){auCall('reset',{id:id},'Mot de passe réinitialisé : un e-mail avec un mot de passe temporaire est parti.')});return}
   if(act==='au-del'){confirmDel('au-del:'+id,function(){auCall('delete',{id:id},'Compte supprimé. Cette adresse peut être réutilisée.')});return}
   if(act==='menu-toggle'){""")
-lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='prog-add'){progAdd(fd);return}\n  if(kind==='review'){reviewSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
+lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='prog-add'){progAdd();return}\n  if(kind==='review'){reviewSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
 lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU()}\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
 lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
 .adm-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
@@ -291,7 +291,7 @@ function wodCard(s){""")
 lit("<header class=\"hero\"><div class=\"hero-top\"><span class=\"avatar sm hero-av\" aria-hidden=\"true\">'+esc(initials(a?a.name:''))+'</span>","<header class=\"hero\"><div class=\"hero-top\">'+heroAv(a)+'")
 lit("  var sub=esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':'');\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,","  var sub=(ACC.kind==='admin'||RO)?esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':''):coachLine();\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,")
 lit("+(CM?coachBar(r):'')","+(CM?coachBar(r):'')+cpickHtml()")
-lit("  if(act==='menu-toggle'){","  if(cpickAct(act,id))return;\n  if(act==='menu-toggle'){")
+lit("  if(act==='menu-toggle'){","  if(cpickAct(act,id))return;\n  if(pdAct(act,id))return;\n  if(act==='menu-toggle'){")
 
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
@@ -328,6 +328,8 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 @media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
 .cp-cur b{white-space:normal}.cp-cur{flex-wrap:wrap}
 .bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar4 a span{font-size:11px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
+.cp-det{margin-top:8px;width:100%}.cp-det summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}.cp-sess{display:flex;flex-direction:column;gap:10px;margin-top:8px}.cp-sess .wod{margin:0;box-shadow:none}.cp-full{flex:1 1 100%;min-width:0}
+.pd-sess{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.pd-blk{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .cp-pub{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .cp-search{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.cp-search input{font-weight:400}
 .cp-h3{margin:6px 0 0;font-size:16px}.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
