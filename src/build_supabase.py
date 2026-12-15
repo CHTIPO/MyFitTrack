@@ -275,6 +275,18 @@ lit("r==='profil'?viewProfil():","r==='profil'?viewProfil():r==='moncoach'?viewM
 lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'?'profil':r):'')")
 lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}")
 
+# 16. Coach : même navigation que l'athlète (barre en bas / menu latéral)
+lit("    tabs.hidden=false;tabs.className='burger';","    if(window.__role==='coach'){tabs.hidden=true;tabs.innerHTML='';return}\n    tabs.hidden=false;tabs.className='burger';")
+lit("document.body.classList.toggle('ath-mode',ATH);","var CM=window.__role==='coach'&&(r==='coach'||r==='utilisateurs'||r==='monprofil');document.body.classList.toggle('coach-mode',CM);document.body.classList.toggle('ath-mode',ATH||CM);")
+lit("+(ATH?bottomBar(r==='moncoach'?'profil':r):'')","+(ATH?bottomBar(r==='moncoach'?'profil':r):'')+(CM?coachBar(r):'')")
+lit("document.body.classList.remove('ath-mode','ath-only');","document.body.classList.remove('ath-mode','ath-only','coach-mode');")
+lit("function wodCard(s){","""function coachBar(r){
+  var people='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500"/><circle cx="17" cy="9" r="2.800"/><path d="M17 14.300c2.300.2 4 1.800 4.600 4.700"/></svg>';
+  var items=[['coach','Programmation',ICONS.cal],['utilisateurs','Athlètes',people],['monprofil','Mon profil',ICONS.user]];
+  return '<nav class="bar" aria-label="Navigation coach">'+items.map(function(i){return '<a href="#'+i[0]+'"'+(r===i[0]?' aria-current="page"':'')+'>'+i[2]+'<span>'+i[1]+'</span></a>'}).join('')+'</nav>'
+}
+function wodCard(s){""")
+
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
 """  h+='<div class="ath-grid'+(late.length?'':' solo')+'"><div class="g-main">';
@@ -307,6 +319,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .mini-pr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.mini-pr li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}.mini-pr li:first-child{border-top:0;padding-top:0}.mini-pr b{font-size:18px}
 @media (min-width:900px){
   :root{--ath-w:1120px}
+  body.coach-mode .top .brand{display:none}body.coach-mode .top{justify-content:flex-end}
   body.ath-mode{padding-left:248px;padding-bottom:28px}body.ath-mode .toast{bottom:24px}
   .bar{left:0;top:0;bottom:0;transform:none;width:232px;max-width:none;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:4px;border:0;border-right:1px solid var(--line);border-radius:0;padding:78px 12px 16px}
   .bar::before{content:"MyFitTrack";position:absolute;top:22px;left:24px;font-family:var(--font-display);font-weight:700;font-size:26px;letter-spacing:.02em;color:var(--ink)}
