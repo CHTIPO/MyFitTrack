@@ -1,0 +1,7 @@
+.env
+db/*.db
+db/*.db-*
+db/export/
+outbox/
+backups/
+node_modules/
