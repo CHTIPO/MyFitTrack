@@ -588,7 +588,7 @@ function composer(a){
 function viewCoach(){
   var list=sortedAthletes();
   var roster='<aside class="panel"><div class="panel-h"><h2>Mes athlètes</h2><span class="muted small num">'+list.length+'</span></div>';
-  roster+=list.length?'<label>Athlète<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun athlète pour l\'instant. Un athlète apparaît ici dès que vous approuvez son compte dans Utilisateurs.</p>';
+  roster+=list.length?'<label>Athlète<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun athlète pour l\'instant. Un athlète apparaît ici dès que vous approuvez son compte dans le menu Athlètes.</p>';
   roster+='</aside>';
   var a=athlete(sel.coach),detail;
   if(!dayISO)dayISO=today();
