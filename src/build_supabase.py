@@ -25,6 +25,16 @@ lit("""(r.email?'<label class="chk"><input type="checkbox" data-req-mail="'+esc(
 lit("wantMail=!!(mc&&mc.checked);","wantMail=false;")
 # 8. profil : coach de rattachement
 lit("+(a.goal?'<p class=\"note\"><b>Objectif :</b> '+esc(a.goal)+'</p>':'')\n    +'<div class=\"stats\">","+(a.goal?'<p class=\"note\"><b>Objectif :</b> '+esc(a.goal)+'</p>':'')\n    +(window.__coachName?'<p class=\"note\"><b>Coach :</b> '+esc(window.__coachName)+'</p>':'')\n    +'<div class=\"stats\">")
+# 9. Mes coachés : menu déroulant, plus d'ajout manuel ; le profil est créé à l'approbation du compte
+sub(r"roster\+='<div class=\"roster\">'.*?Ajouter</button></form></aside>';",
+ "roster+=list.length?'<label>Coaché<select id=\"coach-pick\" data-change=\"coach-pick\">'+list.map(function(a){return '<option value=\"'+esc(a.id)+'\"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class=\"muted small\">Aucun coaché pour l\\'instant. Un coaché apparaît ici dès que vous approuvez son compte dans Utilisateurs.</p>';\n  roster+='</aside>';")
+lit("<b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span>","<b>Aucun coaché pour l\\'instant</b><span>Approuvez un compte dans le menu Utilisateurs : le coaché apparaîtra ici.</span>")
+lit("  if(k==='pick-me'){","  if(k==='coach-pick'){sel.coach=t.value;if(draft&&draft.id)draft=null;render(true);return}\n  if(k==='pick-me'){")
+lit("    var ra=document.querySelector('[data-req-ath=\"'+id+'\"]'),rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n    if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}\n","    var rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n")
+lit("    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){",
+    "    if(!rq){return}\n    var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};\n    put('athletes',na).then(function(ok0){if(!ok0)return;put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:na.id,addedAt:Date.now()}).then(function(ok){if(ok){")
+lit("      })}})\n  }\n  else if(act==='gm-connect')","      })}})})\n  }\n  else if(act==='gm-connect')")
+lit("""    +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="" selected disabled>Choisir…</option>'+athOpts('')+'</select></label>'\n""","")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil

@@ -554,15 +554,12 @@ function composer(a){
 function viewCoach(){
   var list=sortedAthletes();
   var roster='<aside class="panel"><div class="panel-h"><h2>Mes coachés</h2><span class="muted small num">'+list.length+'</span></div>';
-  roster+='<div class="roster">'+(list.length?list.map(function(a){
-    var up=upcoming(a.id).length;
-    return '<button type="button" class="ath" data-action="pick-coach" data-id="'+esc(a.id)+'" aria-pressed="'+(a.id===sel.coach)+'"><span class="avatar">'+esc(initials(a.name))+'</span><span><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.sport||'Discipline libre')+' · '+up+' à venir</span></span></button>'
-  }).join(''):'<p class="muted small">Personne pour l\'instant.</p>')+'</div>';
-  roster+='<form data-form="athlete"><span class="eyebrow">Ajouter un coaché</span><label>Nom<input name="name" required maxlength="60" autocomplete="off"></label><label>Discipline<input name="sport" maxlength="60" placeholder="Course à pied, force, natation…"></label><label>Objectif<input name="goal" maxlength="120" placeholder="Passer sous les 45 min au 10 km"></label><button class="btn" type="submit">Ajouter</button></form></aside>';
+  roster+=list.length?'<label>Coaché<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun coaché pour l\'instant. Un coaché apparaît ici dès que vous approuvez son compte dans Utilisateurs.</p>';
+  roster+='</aside>';
   var a=athlete(sel.coach),detail;
   if(!dayISO)dayISO=today();
   if(!a){
-    detail='<section class="empty"><b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span></section>'
+    detail='<section class="empty"><b>Aucun coaché pour l\'instant</b><span>Approuvez un compte dans le menu Utilisateurs : le coaché apparaîtra ici.</span></section>'
   }else{
     var sess=sessionsOf(a.id).filter(function(s){return s.date===dayISO}).sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0)});
     var sub=esc(a.sport||'Discipline libre')+(a.goal?' · Objectif : '+esc(a.goal):'')+(a.demo?' · exemple':'');
@@ -781,7 +778,6 @@ function requestRow(r){
   var n=names[r.id],full=((r.firstName||'')+' '+(r.lastName||'')).trim();
   return '<li class="mem"><div class="nm"><b data-uid="'+esc(r.id)+'">'+esc(full||(n?(n.name||'Personne non identifiée'):'…'))+'</b> <span class="pill warn">En attente</span>'+(r.email?'<span class="small muted"> · '+esc(r.email)+'</span>':'')+'<span class="small muted"> · demande du '+esc(fmtLong(fmtISO(new Date(r.at||Date.now()))))+'</span></div>'
     +'<label>Rôle<select data-req-role="'+esc(r.id)+'">'+roleOpts('coache')+'</select></label>'
-    +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="" selected disabled>Choisir…</option>'+athOpts('')+'</select></label>'
     +'<div class="req-actions">'+'<button type="button" class="btn" data-action="req-ok" data-id="'+esc(r.id)+'">Approuver</button>'+delBtn('request',r.id,'Refuser')+'</div></li>'
 }
 function viewAsPanel(){
@@ -1059,13 +1055,14 @@ document.addEventListener('click',function(e){
   else if(act==='adm-pick'){var hit=adm.hits.find(function(x){return x.id===id});if(hit){adm.pick=hit;names[hit.id]={name:hit.name,guest:hit.guest};adm.hits=[];adm.q='';adm.searched=false;render(true)}}
   else if(act==='adm-clear'){adm.pick=null;render(true)}
   else if(act==='req-ok'){
-    var ra=document.querySelector('[data-req-ath="'+id+'"]'),rr=document.querySelector('[data-req-role="'+id+'"]');
-    if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}
+    var rr=document.querySelector('[data-req-role="'+id+'"]');
     var rq=S.requests.find(function(x){return x.id===id}),mc=document.querySelector('[data-req-mail="'+id+'"]'),wantMail=false;
-    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){
+    if(!rq){return}
+    var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};
+    put('athletes',na).then(function(ok0){if(!ok0)return;put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:na.id,addedAt:Date.now()}).then(function(ok){if(ok){
       remove('requests',id).then(function(){render(true);toast('Accès accordé.');
         if(rq&&rq.email&&wantMail)doSend({to:rq.email,subject:'Votre compte MyFitTrack est activé',body:'Bonjour '+(rq.firstName||'')+',\n\nVotre compte MyFitTrack est activé. Vous pouvez ouvrir l’application avec votre compte Claude :\n'+APP_URL+'\n\nAucun mot de passe n’est nécessaire.\n\nÀ bientôt,\n'+(myName||'Votre coach')})
-      })}})
+      })}})})
   }
   else if(act==='gm-connect'){connectGmail()}
   else if(act==='gm-disconnect'){managePerms('')}
@@ -1089,6 +1086,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var t=e.target.closest('[data-change]');if(!t)return;
   var k=t.dataset.change;
+  if(k==='coach-pick'){sel.coach=t.value;if(draft&&draft.id)draft=null;render(true);return}
   if(k==='pick-me'){sel.me=t.value;lsSet('cadence-me',t.value);render(true)}
   else if(k==='rec-ex'||k==='rec-cunit')syncRecordForm();
   else if(k==='draft-round'){if(draft)draft.round=parseFloat(t.value)||2.5;updatePreviews()}
