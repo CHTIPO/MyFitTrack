@@ -72,6 +72,9 @@ window.MFT_demoClient=function(role){
       var r=null;
       if(n==='public_coach')r=card(a.cid);
       else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
+      else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
+      else if(n==='choose_coach'){meP.coach_id=a.cid||null;meP.program_id=null}
+      else if(n==='set_program'){meP.program_id=a.prog||null}
       else if(n==='detach_athlete'){var p=prof(a.pid);if(p){p.coach_id=null;p.role='pending'}}
       else if(n==='adopt_athlete'){var p2=prof(a.pid);r=p2?p2.athlete_id:null}
       return Promise.resolve({data:r,error:null})

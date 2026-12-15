@@ -81,6 +81,12 @@ window.MFT_API={
     if(window.__editCoach&&ME.role==='admin')jobs.push(sb.rpc('public_coach',{cid:window.__editCoach}).then(function(r){window.__editCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',window.__editCoach).maybeSingle().then(function(r){window.__editProfile=r.data||{}},function(){}));
     return Promise.all(jobs)
   },
+  listCoaches:function(){return sb.rpc('list_coaches').then(function(r){if(r.error)fail(r.error);return r.data||[]})},
+  reloadMe:function(){
+    return sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data}).then(function(){return window.MFT_API.refreshCards()}).then(function(){['athletes','sessions','records','members'].forEach(refresh)})
+  },
+  chooseCoach:function(cid){return sb.rpc('choose_coach',{cid:cid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
+  setProgram:function(pid){return sb.rpc('set_program',{prog:pid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
   delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',tid()).then(function(r){ok(r)})},
   saveReview:function(cid,rating,comment){return sb.from('coach_reviews').upsert({coach_id:cid,author_id:ME.id,rating:rating,comment:comment,updated_at:new Date().toISOString()},{onConflict:'coach_id,author_id'}).then(function(r){ok(r)})},

@@ -117,3 +117,52 @@ function viewMonCoach(){
   h+=window.__coachCard?coachCardHtml():'<section class="panel"><p class="muted">Aucun coach rattaché pour le moment.</p></section>';
   return h+'</div></div></div>'
 }
+
+var CP={open:false,coaches:null,busy:false};
+function heroAv(a){
+  if(ACC.kind==='admin'||RO)return '<span class="avatar sm hero-av" aria-hidden="true">'+esc(initials(a?a.name:''))+'</span>';
+  var c=window.__coachCard;
+  return '<button type="button" class="avatar sm hero-av hero-av-b" data-action="cpick-open" aria-label="Changer de coach ou de programmation" title="Coach et programmation">'+esc(c?initials(c.name):'+')+'</button>'
+}
+function coachLine(){
+  var c=window.__coachCard,p=window.__myProfile||{};
+  if(!c)return 'Aucun coach rattaché · touchez les initiales pour en choisir un';
+  var pr=(c.programs||[]).find(function(x){return x.id===p.program_id});
+  return esc(c.name||'')+(pr?' - '+esc(pr.title):'')
+}
+function cpickHtml(){
+  if(!CP.open)return '';
+  var c=window.__coachCard,p=window.__myProfile||{},cur=c?c.id:'';
+  var h='<div class="cp-modal" role="dialog" aria-modal="true" aria-label="Coach et programmation"><div class="cp-sheet"><div class="panel-h"><h2>Coach et programmation</h2><button type="button" class="btn-g" data-action="cpick-close">Fermer</button></div>';
+  h+='<h3 class="cp-h3">Mon coach</h3>';
+  if(!CP.coaches)h+='<p class="muted small">Chargement…</p>';
+  else if(!CP.coaches.length)h+='<p class="muted small">Aucun coach disponible pour le moment.</p>';
+  else{
+    h+='<ul class="cp-list">'+CP.coaches.map(function(k){
+      var av=window.MFT_media?window.MFT_media(k.avatar):'',ini=((k.name||'?').trim()[0]||'?').toUpperCase();
+      return '<li><button type="button" class="cp-opt" data-action="cpick-coach" data-id="'+esc(k.id)+'" aria-pressed="'+(k.id===cur)+'"'+(CP.busy?' disabled':'')+'><span class="cp-avatar sm">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</span><span class="cp-t"><b>'+esc(k.name||'')+'</b><small class="muted">'+esc(k.programme||'')+'</small></span>'+(k.id===cur?'<span class="pill ok">Mon coach</span>':'')+'</button></li>'
+    }).join('')+'</ul>';
+    h+='<p class="small muted">Changer de coach remplace votre planning par celui du nouveau coach. Vos records sont conservés.</p>';
+    if(cur)h+='<button type="button" class="btn-g" data-action="cpick-coach" data-id=""'+(CP.busy?' disabled':'')+'>Me détacher de mon coach</button>'
+  }
+  h+='<h3 class="cp-h3">Ma programmation</h3>';
+  if(!c)h+='<p class="muted small">Choisissez d\'abord un coach pour accéder à ses programmations.</p>';
+  else{
+    var pr=c.programs||[];
+    if(!pr.length)h+='<p class="muted small">Ce coach n\'a publié aucune programmation.</p>';
+    else h+='<ul class="cp-list">'+pr.map(function(x){return '<li><button type="button" class="cp-opt" data-action="cpick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===p.program_id)+'"'+(CP.busy?' disabled':'')+'><span class="cp-t"><b>'+esc(x.title)+'</b>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.id===p.program_id?'<span class="pill ok">Ma programmation</span>':'')+'</button></li>'}).join('')+'</ul>'
+      +(p.program_id?'<button type="button" class="btn-g" data-action="cpick-prog" data-id=""'+(CP.busy?' disabled':'')+'>Ne suivre aucune programmation</button>':'');
+  }
+  return h+'</div></div>'
+}
+function cpickAct(act,id){
+  if(act==='cpick-open'){CP.open=true;render(true);if(!CP.coaches)window.MFT_API.listCoaches().then(function(l){CP.coaches=l;render(true)},function(){CP.coaches=[];render(true)});return true}
+  if(act==='cpick-close'){CP.open=false;render(true);return true}
+  if(act==='cpick-coach'||act==='cpick-prog'){
+    if(CP.busy)return true;CP.busy=true;
+    var f=act==='cpick-coach'?window.MFT_API.chooseCoach:window.MFT_API.setProgram;
+    f(id||null).then(function(){CP.busy=false;toast(act==='cpick-coach'?(id?'Coach mis à jour.':'Vous n\'avez plus de coach.'):'Programmation mise à jour.');render(true)},function(){CP.busy=false;toast('Modification impossible.');render(true)});
+    return true
+  }
+  return false
+}

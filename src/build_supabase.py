@@ -287,6 +287,12 @@ lit("function wodCard(s){","""function coachBar(r){
 }
 function wodCard(s){""")
 
+# 17. Athlète : initiales du coach, coach - programmation, choix du coach / de la programmation
+lit("<header class=\"hero\"><div class=\"hero-top\"><span class=\"avatar sm hero-av\" aria-hidden=\"true\">'+esc(initials(a?a.name:''))+'</span>","<header class=\"hero\"><div class=\"hero-top\">'+heroAv(a)+'")
+lit("  var sub=esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':'');\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,","  var sub=(ACC.kind==='admin'||RO)?esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':''):coachLine();\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,")
+lit("+(CM?coachBar(r):'')","+(CM?coachBar(r):'')+cpickHtml()")
+lit("  if(act==='menu-toggle'){","  if(cpickAct(act,id))return;\n  if(act==='menu-toggle'){")
+
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
 """  h+='<div class="ath-grid'+(late.length?'':' solo')+'"><div class="g-main">';
@@ -316,6 +322,14 @@ s=re.sub(r"(vous gérez vos séances et vos records\.'\)\+'</p></section>';\n)(.
 lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:14px;min-width:0}.g-main,.g-side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .coach-chip{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;margin-bottom:12px;min-width:0}.coach-chip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coach-chip:hover{border-color:var(--accent)}.coach-chip .chev{font-size:22px;color:var(--muted)}
 .cp-avatar.sm{width:44px;height:44px;border-radius:50%;border-width:0;font-size:18px}
+.hero-av-b{border:0;cursor:pointer;font:inherit;font-weight:700;padding:0}.hero-av-b:hover{filter:brightness(1.15)}.hero-av-b:focus-visible{outline:2px solid var(--hero-ink);outline-offset:2px}
+.cp-modal{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.cp-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+@media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
+.cp-h3{margin:6px 0 0;font-size:16px}.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cp-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.cp-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.cp-opt:disabled{opacity:.6}
+.cp-t{display:flex;flex-direction:column;min-width:0;flex:1}.cp-t b,.cp-t small{overflow-wrap:anywhere}
 .mini-pr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.mini-pr li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}.mini-pr li:first-child{border-top:0;padding-top:0}.mini-pr b{font-size:18px}
 @media (min-width:900px){
   :root{--ath-w:1120px}
@@ -327,7 +341,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
   .ath-grid.solo{grid-template-columns:minmax(0,1fr)}
   .ath-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
   .g-side{position:sticky;top:16px}
-  .hero{padding:22px 26px;border-radius:20px}.hero-top{grid-template-columns:minmax(0,1fr) 36px}.hero-av{display:none}.hero h1{text-align:left;font-size:34px}.hero-sub,.hero-month{text-align:left;font-size:14px}.hero-who{justify-content:flex-start}
+  .hero{padding:22px 26px;border-radius:20px}.hero-top{grid-template-columns:36px minmax(0,1fr) 36px}.hero h1{text-align:left;font-size:34px}.hero-sub,.hero-month{text-align:left;font-size:14px}.hero-who{justify-content:flex-start}
   .day{padding:10px 0 9px}
 }
 .mem{flex-wrap:wrap}""")

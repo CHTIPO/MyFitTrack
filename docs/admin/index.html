@@ -347,6 +347,14 @@ b.rv{color:var(--accent);font-weight:700}
 .ath-grid{display:flex;flex-direction:column;gap:14px;min-width:0}.g-main,.g-side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .coach-chip{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;margin-bottom:12px;min-width:0}.coach-chip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coach-chip:hover{border-color:var(--accent)}.coach-chip .chev{font-size:22px;color:var(--muted)}
 .cp-avatar.sm{width:44px;height:44px;border-radius:50%;border-width:0;font-size:18px}
+.hero-av-b{border:0;cursor:pointer;font:inherit;font-weight:700;padding:0}.hero-av-b:hover{filter:brightness(1.15)}.hero-av-b:focus-visible{outline:2px solid var(--hero-ink);outline-offset:2px}
+.cp-modal{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.cp-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+@media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
+.cp-h3{margin:6px 0 0;font-size:16px}.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cp-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.cp-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.cp-opt:disabled{opacity:.6}
+.cp-t{display:flex;flex-direction:column;min-width:0;flex:1}.cp-t b,.cp-t small{overflow-wrap:anywhere}
 .mini-pr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.mini-pr li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}.mini-pr li:first-child{border-top:0;padding-top:0}.mini-pr b{font-size:18px}
 @media (min-width:900px){
   :root{--ath-w:1120px}
@@ -358,7 +366,7 @@ b.rv{color:var(--accent);font-weight:700}
   .ath-grid.solo{grid-template-columns:minmax(0,1fr)}
   .ath-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
   .g-side{position:sticky;top:16px}
-  .hero{padding:22px 26px;border-radius:20px}.hero-top{grid-template-columns:minmax(0,1fr) 36px}.hero-av{display:none}.hero h1{text-align:left;font-size:34px}.hero-sub,.hero-month{text-align:left;font-size:14px}.hero-who{justify-content:flex-start}
+  .hero{padding:22px 26px;border-radius:20px}.hero-top{grid-template-columns:36px minmax(0,1fr) 36px}.hero h1{text-align:left;font-size:34px}.hero-sub,.hero-month{text-align:left;font-size:14px}.hero-who{justify-content:flex-start}
   .day{padding:10px 0 9px}
 }
 .mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -673,7 +681,7 @@ function applyTheme(){
 function heroHtml(title,sub,extra,opts){
   var a=(opts&&opts.athlete)||athlete(sel.me);
   var who=ACC.kind==='admin'&&!(opts&&opts.noWho)?'<div class="hero-who"><label for="pick-me">Athlète affiché</label><select id="pick-me" data-change="pick-me">'+athOpts(sel.me)+'</select></div>':'';
-  return '<header class="hero"><div class="hero-top"><span class="avatar sm hero-av" aria-hidden="true">'+esc(initials(a?a.name:''))+'</span><h1>'+title+'</h1>'
+  return '<header class="hero"><div class="hero-top">'+heroAv(a)+'<h1>'+title+'</h1>'
     +((opts&&opts.noTheme)?'<span></span>':'<button type="button" class="icon-btn" data-action="theme-toggle" aria-label="Basculer entre clair et sombre">'+(isDark()?ICONS.sun:ICONS.moon)+'</button>')+'</div>'
     +(sub?'<p class="hero-sub">'+sub+'</p>':'')+who+(extra||'')+'</header>'
 }
@@ -731,7 +739,7 @@ function viewCoachee(){
   var list=mine.filter(function(s){return s.date===dayISO}).sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0)});
   var late=mine.filter(function(s){return !s.done&&s.date<today()&&s.date!==dayISO}).sort(function(x,y){return x.date.localeCompare(y.date)});
   var nxt=upcoming(a.id).filter(function(s){return s.date>dayISO})[0];
-  var sub=esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':'');
+  var sub=(ACC.kind==='admin'||RO)?esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':''):coachLine();
   var h='<div class="ath-shell">'+heroHtml(esc(dayTitle()),sub,weekBlock(a.id));
   h+='<div class="ath-grid'+(late.length?'':' solo')+'"><div class="g-main">';
   if(list.length){h+=list.map(wodCard).join('')}
@@ -973,6 +981,55 @@ function viewMonCoach(){
   var h='<div class="ath-shell">'+heroHtml('Mon coach','')+'<div class="ath-grid"><div class="g-main"><div><a class="link" href="#profil">← Retour à mon profil</a></div>';
   h+=window.__coachCard?coachCardHtml():'<section class="panel"><p class="muted">Aucun coach rattaché pour le moment.</p></section>';
   return h+'</div></div></div>'
+}
+
+var CP={open:false,coaches:null,busy:false};
+function heroAv(a){
+  if(ACC.kind==='admin'||RO)return '<span class="avatar sm hero-av" aria-hidden="true">'+esc(initials(a?a.name:''))+'</span>';
+  var c=window.__coachCard;
+  return '<button type="button" class="avatar sm hero-av hero-av-b" data-action="cpick-open" aria-label="Changer de coach ou de programmation" title="Coach et programmation">'+esc(c?initials(c.name):'+')+'</button>'
+}
+function coachLine(){
+  var c=window.__coachCard,p=window.__myProfile||{};
+  if(!c)return 'Aucun coach rattaché · touchez les initiales pour en choisir un';
+  var pr=(c.programs||[]).find(function(x){return x.id===p.program_id});
+  return esc(c.name||'')+(pr?' - '+esc(pr.title):'')
+}
+function cpickHtml(){
+  if(!CP.open)return '';
+  var c=window.__coachCard,p=window.__myProfile||{},cur=c?c.id:'';
+  var h='<div class="cp-modal" role="dialog" aria-modal="true" aria-label="Coach et programmation"><div class="cp-sheet"><div class="panel-h"><h2>Coach et programmation</h2><button type="button" class="btn-g" data-action="cpick-close">Fermer</button></div>';
+  h+='<h3 class="cp-h3">Mon coach</h3>';
+  if(!CP.coaches)h+='<p class="muted small">Chargement…</p>';
+  else if(!CP.coaches.length)h+='<p class="muted small">Aucun coach disponible pour le moment.</p>';
+  else{
+    h+='<ul class="cp-list">'+CP.coaches.map(function(k){
+      var av=window.MFT_media?window.MFT_media(k.avatar):'',ini=((k.name||'?').trim()[0]||'?').toUpperCase();
+      return '<li><button type="button" class="cp-opt" data-action="cpick-coach" data-id="'+esc(k.id)+'" aria-pressed="'+(k.id===cur)+'"'+(CP.busy?' disabled':'')+'><span class="cp-avatar sm">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</span><span class="cp-t"><b>'+esc(k.name||'')+'</b><small class="muted">'+esc(k.programme||'')+'</small></span>'+(k.id===cur?'<span class="pill ok">Mon coach</span>':'')+'</button></li>'
+    }).join('')+'</ul>';
+    h+='<p class="small muted">Changer de coach remplace votre planning par celui du nouveau coach. Vos records sont conservés.</p>';
+    if(cur)h+='<button type="button" class="btn-g" data-action="cpick-coach" data-id=""'+(CP.busy?' disabled':'')+'>Me détacher de mon coach</button>'
+  }
+  h+='<h3 class="cp-h3">Ma programmation</h3>';
+  if(!c)h+='<p class="muted small">Choisissez d\'abord un coach pour accéder à ses programmations.</p>';
+  else{
+    var pr=c.programs||[];
+    if(!pr.length)h+='<p class="muted small">Ce coach n\'a publié aucune programmation.</p>';
+    else h+='<ul class="cp-list">'+pr.map(function(x){return '<li><button type="button" class="cp-opt" data-action="cpick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===p.program_id)+'"'+(CP.busy?' disabled':'')+'><span class="cp-t"><b>'+esc(x.title)+'</b>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.id===p.program_id?'<span class="pill ok">Ma programmation</span>':'')+'</button></li>'}).join('')+'</ul>'
+      +(p.program_id?'<button type="button" class="btn-g" data-action="cpick-prog" data-id=""'+(CP.busy?' disabled':'')+'>Ne suivre aucune programmation</button>':'');
+  }
+  return h+'</div></div>'
+}
+function cpickAct(act,id){
+  if(act==='cpick-open'){CP.open=true;render(true);if(!CP.coaches)window.MFT_API.listCoaches().then(function(l){CP.coaches=l;render(true)},function(){CP.coaches=[];render(true)});return true}
+  if(act==='cpick-close'){CP.open=false;render(true);return true}
+  if(act==='cpick-coach'||act==='cpick-prog'){
+    if(CP.busy)return true;CP.busy=true;
+    var f=act==='cpick-coach'?window.MFT_API.chooseCoach:window.MFT_API.setProgram;
+    f(id||null).then(function(){CP.busy=false;toast(act==='cpick-coach'?(id?'Coach mis à jour.':'Vous n\'avez plus de coach.'):'Programmation mise à jour.');render(true)},function(){CP.busy=false;toast('Modification impossible.');render(true)});
+    return true
+  }
+  return false
 }
 function viewAsPanel(){
   var ath=sortedAthletes();
@@ -1253,7 +1310,7 @@ function render(force){
   ensureSel(acc);
   var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach';
   var CM=window.__role==='coach'&&(r==='coach'||r==='utilisateurs'||r==='monprofil');document.body.classList.toggle('coach-mode',CM);document.body.classList.toggle('ath-mode',ATH||CM);document.body.classList.toggle('ath-only',ATH&&acc.kind!=='admin');
-  app.innerHTML=(r==='coach'?viewCoach():r==='coache'?viewCoachee():r==='records'?viewRecords():r==='profil'?viewProfil():r==='moncoach'?viewMonCoach():r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():viewSettings())+(ATH?bottomBar(r==='moncoach'?'profil':r):'')+(CM?coachBar(r):'');
+  app.innerHTML=(r==='coach'?viewCoach():r==='coache'?viewCoachee():r==='records'?viewRecords():r==='profil'?viewProfil():r==='moncoach'?viewMonCoach():r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():viewSettings())+(ATH?bottomBar(r==='moncoach'?'profil':r):'')+(CM?coachBar(r):'')+cpickHtml();
   if(r==='records'&&!RO)syncRecordForm();
   if(r==='coach')updatePreviews();
   if(r==='notifications'&&!gmChecked){gmChecked=true;checkGmail().then(function(){render()})}
@@ -1294,6 +1351,7 @@ document.addEventListener('click',function(e){
   if(act==='img-clear'){window.MFT_API.clearCoachImage(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Image retirée.');render(true)},function(){toast('Action impossible.')});return}
   if(act==='copy-link'){var li=document.getElementById('coach-link');if(li){var done=function(){toast('Lien copié.')};try{navigator.clipboard.writeText(li.value).then(done,function(){li.select();toast('Sélectionné : copiez avec Ctrl+C.')})}catch(e){li.select();toast('Sélectionné : copiez avec Ctrl+C.')}}return}
   if(act==='logout'){var lb=document.getElementById('logout-btn');if(lb)lb.click();return}
+  if(cpickAct(act,id))return;
   if(act==='menu-toggle'){menuOpen=!menuOpen;render(true);return}
   if(act==='pick-coach'){sel.coach=id;if(draft&&draft.id)draft=null;render(true)}
   else if(act==='goto-records'){sel.me=id;lsSet('cadence-me',id);if(route()==='records')render(true);else location.hash='#records'}
@@ -1547,6 +1605,9 @@ window.MFT_demoClient=function(role){
       var r=null;
       if(n==='public_coach')r=card(a.cid);
       else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
+      else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
+      else if(n==='choose_coach'){meP.coach_id=a.cid||null;meP.program_id=null}
+      else if(n==='set_program'){meP.program_id=a.prog||null}
       else if(n==='detach_athlete'){var p=prof(a.pid);if(p){p.coach_id=null;p.role='pending'}}
       else if(n==='adopt_athlete'){var p2=prof(a.pid);r=p2?p2.athlete_id:null}
       return Promise.resolve({data:r,error:null})
@@ -1703,6 +1764,12 @@ window.MFT_API={
     if(window.__editCoach&&ME.role==='admin')jobs.push(sb.rpc('public_coach',{cid:window.__editCoach}).then(function(r){window.__editCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',window.__editCoach).maybeSingle().then(function(r){window.__editProfile=r.data||{}},function(){}));
     return Promise.all(jobs)
   },
+  listCoaches:function(){return sb.rpc('list_coaches').then(function(r){if(r.error)fail(r.error);return r.data||[]})},
+  reloadMe:function(){
+    return sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data}).then(function(){return window.MFT_API.refreshCards()}).then(function(){['athletes','sessions','records','members'].forEach(refresh)})
+  },
+  chooseCoach:function(cid){return sb.rpc('choose_coach',{cid:cid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
+  setProgram:function(pid){return sb.rpc('set_program',{prog:pid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).then(function(r){ok(r)})},
   delProgram:function(id){return sb.from('coach_programs').delete().eq('id',id).eq('coach_id',tid()).then(function(r){ok(r)})},
   saveReview:function(cid,rating,comment){return sb.from('coach_reviews').upsert({coach_id:cid,author_id:ME.id,rating:rating,comment:comment,updated_at:new Date().toISOString()},{onConflict:'coach_id,author_id'}).then(function(r){ok(r)})},
