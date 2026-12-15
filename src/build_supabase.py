@@ -221,6 +221,14 @@ shim=open('src/shim_supabase.js',encoding='utf-8').read()
 cfg=open('src/config.js',encoding='utf-8').read()
 s=s.replace('</body>','',1)
 doc='<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>\n'+s+'\n<script>'+cfg+'</script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n<script>'+shim+'</script>\n</body></html>\n'
+# vocabulaire : « coaché » devient « athlète » partout dans l'interface (les identifiants internes sans accent restent inchangés)
+def rename(t):
+    A="\u2019"
+    pairs=[(r"\b([Ll])e coaché\b",lambda m:m.group(1)+A+"athlète"),(r"\bdu coaché\b","de l"+A+"athlète"),(r"\bDu coaché\b","De l"+A+"athlète"),(r"\bau coaché\b","à l"+A+"athlète"),
+           (r"\b([Dd])e coaché\b",lambda m:m.group(1)+A+"athlète"),(r"\bcoachés\b","athlètes"),(r"\bCoachés\b","Athlètes"),(r"\bcoaché\b","athlète"),(r"\bCoaché\b","Athlète"),(r"COACHÉ","ATHLÈTE")]
+    for pat,rep in pairs: t=re.sub(pat,rep,t)
+    return t
+doc=rename(doc)
 open(OUT,'w',encoding='utf-8').write(doc)
 print('built',len(doc))
 

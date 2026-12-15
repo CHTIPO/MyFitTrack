@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>MyFitTrack</title>
-<meta name="claude:search" content="Application de coaching sportif en français. Le coach gère ses coachés, programme des séances et administre les accès. L'athlète voit ses séances sur un bandeau de dates, les note, suit ses records personnels et choisit un thème clair ou sombre. Ressemble à une application mobile d'entraînement.">
+<meta name="claude:search" content="Application de coaching sportif en français. Le coach gère ses athlètes, programme des séances et administre les accès. L'athlète voit ses séances sur un bandeau de dates, les note, suit ses records personnels et choisit un thème clair ou sombre. Ressemble à une application mobile d'entraînement.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +71,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .small{font-size:13px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
-/* Liste des coachés */
+/* Liste des athlètes */
 .roster{display:flex;flex-direction:column;gap:6px}
 .ath{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;
   background:transparent;border:1px solid transparent;border-radius:10px;padding:8px;cursor:pointer}
@@ -496,7 +496,7 @@ function resolveText(text,aid,asOf,round){
 function rt(text,s){return resolveText(text,s.athleteId,s.date<today()?s.date:'9999-12-31',s.round||2.5)}
 function varChips(aid){
   var g=groups(aid);
-  if(!g.length)return '<p class="small muted">Les variables apparaîtront dès que ce coaché aura enregistré un record dans son espace.</p>';
+  if(!g.length)return '<p class="small muted">Les variables apparaîtront dès que ce athlète aura enregistré un record dans son espace.</p>';
   return '<div class="chips">'+g.map(function(x){var n=varNameOf(x.exercise,x.unit);return '<button type="button" class="chip" data-action="ins-var" data-id="'+esc(n)+'"><code>@'+esc(n)+'</code><span>'+esc(fmtVal(x.best.value,x.unit))+'</span></button>'}).join('')+'</div>'
 }
 function updatePreviews(){
@@ -536,13 +536,13 @@ function getDraft(){
 }
 function varsBox(a){
   return '<div class="vars"><div class="panel-h"><span class="eyebrow">Variables de records</span><label class="inline-pct">Pourcentage<input id="pct-input" type="number" inputmode="decimal" min="1" max="200" step="0.5" placeholder="80"></label></div>'+varChips(a.id)
-    +'<p class="small muted">Cliquez une variable pour l\'insérer dans ce bloc, avec le pourcentage saisi, ou écrivez-la : <code>80% @1_RM_BACKSQUAT</code>. La charge est calculée pour chaque coaché et se met à jour avec ses records tant que la séance n\'a pas eu lieu.</p></div>'
+    +'<p class="small muted">Cliquez une variable pour l\'insérer dans ce bloc, avec le pourcentage saisi, ou écrivez-la : <code>80% @1_RM_BACKSQUAT</code>. La charge est calculée pour chaque athlète et se met à jour avec ses records tant que la séance n\'a pas eu lieu.</p></div>'
 }
 function coachCard(s){
   var late=!s.done&&s.date<today(),arm=armed==='session:'+s.id;
   var h='<article class="wod"><div class="wod-h"><h3>'+esc(s.title||'Séance')+'</h3>'+(s.done?'<span class="pill ok">Faite</span>':late?'<span class="pill warn">En retard</span>':'<span class="pill">À faire</span>')+'</div>'+blocksHtml(s);
   if(s.note)h+='<p class="note"><b>Consigne :</b> '+rt(s.note,s).html+'</p>';
-  if(s.done)h+='<p class="small muted">Ressenti du coaché <b class="num">'+esc(s.rpe)+'/10</b>'+(s.feedback?' · « '+esc(s.feedback)+' »':'')+'</p>';
+  if(s.done)h+='<p class="small muted">Ressenti de l’athlète <b class="num">'+esc(s.rpe)+'/10</b>'+(s.feedback?' · « '+esc(s.feedback)+' »':'')+'</p>';
   return h+'<div class="wod-actions"><button type="button" class="btn-o" data-action="edit-session" data-id="'+esc(s.id)+'">Modifier</button><button type="button" class="btn-g'+(arm?' armed':'')+'" data-action="del-session" data-id="'+esc(s.id)+'">'+(arm?'Confirmer ?':'Supprimer')+'</button></div></article>'
 }
 function composer(a){
@@ -569,19 +569,19 @@ function composer(a){
 }
 function viewCoach(){
   var list=sortedAthletes();
-  var roster='<aside class="panel"><div class="panel-h"><h2>Mes coachés</h2><span class="muted small num">'+list.length+'</span></div>';
-  roster+=list.length?'<label>Coaché<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun coaché pour l\'instant. Un coaché apparaît ici dès que vous approuvez son compte dans Utilisateurs.</p>';
+  var roster='<aside class="panel"><div class="panel-h"><h2>Mes athlètes</h2><span class="muted small num">'+list.length+'</span></div>';
+  roster+=list.length?'<label>Athlète<select id="coach-pick" data-change="coach-pick">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.coach?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></label>':'<p class="muted small">Aucun athlète pour l\'instant. Un athlète apparaît ici dès que vous approuvez son compte dans Utilisateurs.</p>';
   roster+='</aside>';
   var a=athlete(sel.coach),detail;
   if(!dayISO)dayISO=today();
   if(!a){
-    detail='<section class="empty"><b>Aucun coaché pour l\'instant</b><span>Approuvez un compte dans le menu Utilisateurs : le coaché apparaîtra ici.</span></section>'
+    detail='<section class="empty"><b>Aucun athlète pour l\'instant</b><span>Approuvez un compte dans le menu Utilisateurs : l’athlète apparaîtra ici.</span></section>'
   }else{
     var sess=sessionsOf(a.id).filter(function(s){return s.date===dayISO}).sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0)});
     var sub=esc(a.sport||'Discipline libre')+(a.goal?' · Objectif : '+esc(a.goal):'')+(a.demo?' · exemple':'');
     detail='<div class="ath-shell wide">'+heroHtml(esc(a.name),sub,weekBlock(a.id),{athlete:a,noWho:true,noTheme:true});
     detail+=sess.length?sess.map(coachCard).join(''):'<section class="empty"><b>Aucune séance ce jour</b><span>Utilisez le formulaire ci-dessous pour programmer le '+esc(fmtLong(dayISO))+'.</span></section>';
-    detail+=composer(a)+'<p class="del-row">'+delBtn('athlete',a.id,'Supprimer ce coaché')+'</p></div>'
+    detail+=composer(a)+'<p class="del-row">'+delBtn('athlete',a.id,'Supprimer ce athlète')+'</p></div>'
   }
   return '<div class="split ath-skin">'+roster+'<div class="col">'+detail+'</div></div>'
 }
@@ -591,7 +591,7 @@ function whoPicker(){
   return '<div class="who"><label for="pick-me" style="flex-direction:row;align-items:center;gap:8px">Vous êtes</label><select id="pick-me" data-change="pick-me">'+list.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel.me?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></div>'
 }
 function noAthletes(){
-  return '<section class="empty"><b>Aucun profil de coaché</b><span>Votre coach doit d\'abord vous ajouter dans l\'espace coach.</span><a class="link" href="#coach">Aller à l\'espace coach</a></section>'
+  return '<section class="empty"><b>Aucun profil d’athlète</b><span>Votre coach doit d\'abord vous ajouter dans l\'espace coach.</span><a class="link" href="#coach">Aller à l\'espace coach</a></section>'
 }
 
 /* ---------- espace athlète (style application mobile) ---------- */
@@ -733,7 +733,7 @@ function viewProfil(){
   h+='<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">Auto suit le réglage de votre appareil.</p></section>';
-  if(ACC.kind!=='admin')h+='<section class="panel"><span class="eyebrow">Votre accès</span><p>'+(RO?'Observateur : vous consultez ce profil en lecture seule.':'Coaché : vous gérez vos séances et vos records.')+'</p></section>';
+  if(ACC.kind!=='admin')h+='<section class="panel"><span class="eyebrow">Votre accès</span><p>'+(RO?'Observateur : vous consultez ce profil en lecture seule.':'Athlète : vous gérez vos séances et vos records.')+'</p></section>';
   h+='<section class="panel"><div class="panel-h"><h2>Compte</h2></div><button type="button" class="btn-o" data-action="logout">Se déconnecter</button></section>';
   return h+'</div>'
 }
@@ -751,7 +751,7 @@ function whoBlock(){
   return '<div class="who"><span class="pill'+(RO?' demo':'')+'">'+(RO?'Lecture seule':'Votre profil')+'</span><b>'+esc(a?a.name:'')+'</b></div>'
 }
 function roleOpts(cur){
-  return [['coache','Coaché'],['observateur','Observateur (lecture seule)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'}).join('')
+  return [['coache','Athlète'],['observateur','Observateur (lecture seule)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'}).join('')
 }
 function athOpts(cur){
   return sortedAthletes().map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')
@@ -786,7 +786,7 @@ function memberRow(m){
     +'<label>Rôle<select data-change="mem-role" data-id="'+esc(m.id)+'">'+roleOpts(m.role)+'</select></label>'
     +'<div>'+delBtn('member',m.id,'Retirer l\'accès')+'</div></li>'
 }
-/* ---------- invitation des coachés ---------- */
+/* ---------- invitation des athlètes ---------- */
 function ensureRequest(){}
 function noneHtml(){return '<section class="auth"><div class="auth-card"><div class="auth-brand">MyFitTrack</div><h1>Compte en attente</h1><p>Votre compte est créé. Votre coach doit l’associer à votre profil avant que vous puissiez accéder à vos séances.</p><p class="small muted">Revenez sur cette page après sa validation.</p></div></section>'}
 function requestRow(r){
@@ -797,7 +797,7 @@ function requestRow(r){
     +'<div class="req-actions">'+'<button type="button" class="btn" data-action="req-ok" data-id="'+esc(r.id)+'">Approuver</button>'+delBtn('request',r.id,'Refuser')+'</div></li>'
 }
 function coachLink(){return location.origin+location.pathname.replace(/admin\/?$/,'')+'?coach='+(myId||'')}
-function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
+function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos athlètes le voit.')+viewAsPanel()+'</div>'}
 function viewMyCoach(){
   var p=window.__myProfile||{};
   var h=adminHead('Mon profil coach','Programme, niveau et contact sont visibles par tous, y compris sur votre lien d\'inscription.');
@@ -819,20 +819,20 @@ function coachCardHtml(){
 }
 function viewAsPanel(){
   var ath=sortedAthletes();
-  var h='<section class="panel"><div class="panel-h"><h2>Changer de vue</h2></div><p class="small muted">Affichez MyFitTrack comme un coaché la voit : séances, records et profil. Vous gardez vos droits d’éditeur et revenez ici avec le menu du haut.</p>';
-  if(!ath.length)return h+'<p class="muted">Ajoutez d’abord un coaché dans l’espace coach.</p></section>';
-  return h+'<div class="row"><label>Coaché à afficher<select id="view-as">'+athOpts(sel.me||sel.coach)+'</select></label></div><button type="button" class="btn" data-action="view-as">Ouvrir l’espace coaché</button></section>'
+  var h='<section class="panel"><div class="panel-h"><h2>Changer de vue</h2></div><p class="small muted">Affichez MyFitTrack comme un athlète la voit : séances, records et profil. Vous gardez vos droits d’éditeur et revenez ici avec le menu du haut.</p>';
+  if(!ath.length)return h+'<p class="muted">Ajoutez d’abord un athlète dans l’espace coach.</p></section>';
+  return h+'<div class="row"><label>Athlète à afficher<select id="view-as">'+athOpts(sel.me||sel.coach)+'</select></label></div><button type="button" class="btn" data-action="view-as">Ouvrir l’espace athlète</button></section>'
 }
 function adminHead(t,sub){return '<div class="col"><div class="hd"><div><span class="eyebrow">'+(window.__role==='admin'?'Administration':'Espace coach')+'</span><h1>'+t+'</h1><p class="muted">'+sub+'</p></div></div>'}
 function viewUsers(){
   if(!usingDb||!user)return '<div class="col"><section class="empty"><b>Utilisateurs indisponibles</b><span>La gestion des accès demande le stockage partagé et l\'identité des personnes. Ouvrez la page depuis son lien Claude, avec votre compte.</span></section></div>';
   var ath=sortedAthletes();
-  var h=adminHead('Utilisateurs','Vos coachés et les demandes d\'inscription.');
-  h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos coachés : ils créent leur compte, puis vous validez leur accès ci-dessous.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';
+  var h=adminHead('Utilisateurs','Vos athlètes et les demandes d\'inscription.');
+  h+='<section class="panel"><div class="panel-h"><h2>Votre lien d\'inscription</h2></div><p class="small muted">Envoyez ce lien à vos athlètes : ils créent leur compte, puis vous validez leur accès ci-dessous.</p><div class="link-row"><input id="coach-link" readonly value="'+esc(coachLink())+'" aria-label="Lien d\'inscription"><button type="button" class="btn-o" data-action="copy-link">Copier</button></div></section>';
   var reqs=S.requests.filter(function(r){return !S.members.some(function(m){return m.id===r.id})}).sort(function(a,b){return (a.at||0)-(b.at||0)});
   var mem=S.members.slice().sort(function(a,b){return (b.addedAt||0)-(a.addedAt||0)});
   h+='<section class="panel"><div class="panel-h"><h2>Gérer les accès</h2><span class="muted small num">'+(reqs.length+mem.length)+' utilisateur'+(reqs.length+mem.length>1?'s':'')+'</span></div>'
-    +'<p class="small muted">Les personnes qui ont ouvert MyFitTrack avec leur compte. Approuver un compte le rattache à vous : le coaché rejoint votre programmation. Vous pouvez changer son rôle ou retirer son accès.</p>';
+    +'<p class="small muted">Les personnes qui ont ouvert MyFitTrack avec leur compte. Approuver un compte le rattache à vous : l’athlète rejoint votre programmation. Vous pouvez changer son rôle ou retirer son accès.</p>';
   h+=(reqs.length||mem.length)?'<ul>'+reqs.map(requestRow).join('')+mem.map(memberRow).join('')+'</ul>':'<p class="muted">Aucun utilisateur pour l\'instant. Les personnes qui créent un compte apparaissent ici.</p>';
   return h+'</section></div>'
 }
@@ -842,7 +842,7 @@ function loadAU(){
   if(AU.loading)return;AU.loading=true;
   window.MFT_API.accounts().then(function(l){AU.list=l;AU.loaded=true;AU.loading=false;AU.msg='';render(true)},function(){AU.loading=false;AU.loaded=true;AU.msg='Chargement des comptes impossible.';render(true)})
 }
-var ROLE_LBL={admin:'Admin',coach:'Coach',coache:'Coaché',observateur:'Observateur',pending:'En attente',refused:'Refusé'};
+var ROLE_LBL={admin:'Admin',coach:'Coach',coache:'Athlète',observateur:'Observateur',pending:'En attente',refused:'Refusé'};
 function auName(p){return ((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email||'Sans nom'}
 function auCoaches(){return AU.list.filter(function(x){return x.role==='coach'})}
 function auCoachOf(p){var c=AU.list.find(function(x){return x.id===p.coach_id});return c?auName(c):''}
@@ -861,7 +861,7 @@ function auRow(p){
       +'<div class="au-act"><button class="btn" type="submit"'+(AU.busy?' disabled':'')+'>Enregistrer</button><button type="button" class="link" data-action="au-cancel">Annuler</button></div></form></li>'
   }
   var line='';
-  if(p.role==='coach')line='<div class="small muted">'+esc(p.programme||'—')+(p.level?' · '+esc(LVL[p.level]||''):'')+' · '+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s)</div><div class="small muted">Contact : '+esc(p.contact||'—')+'</div>';
+  if(p.role==='coach')line='<div class="small muted">'+esc(p.programme||'—')+(p.level?' · '+esc(LVL[p.level]||''):'')+' · '+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' athlète(s)</div><div class="small muted">Contact : '+esc(p.contact||'—')+'</div>';
   else if(p.role==='admin')line='<div class="small muted">Gestion des comptes uniquement</div>';
   else line='<div class="small muted">Rattaché à : <b>'+esc(auCoachOf(p)||'aucun coach')+'</b></div>';
   return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
@@ -871,7 +871,7 @@ function auRow(p){
 }
 function viewAdminUsers(){
   var h='<section class="panel"><div class="panel-h"><h2>Comptes</h2><span class="muted small num">'+AU.list.length+'</span></div>'
-   +'<p class="small muted">Tous les comptes existants. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; la personne devra en choisir un nouveau à la connexion. Supprimer un compte efface aussi ses données : pour un coaché, son profil, ses séances et ses records ; pour un coach, ses coachés repassent en attente. L\'adresse peut ensuite être réutilisée.</p>'
+   +'<p class="small muted">Tous les comptes existants. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; la personne devra en choisir un nouveau à la connexion. Supprimer un compte efface aussi ses données : pour un athlète, son profil, ses séances et ses records ; pour un coach, ses athlètes repassent en attente. L\'adresse peut ensuite être réutilisée.</p>'
    +(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'');
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
   h+=AU.list.length?'<ul class="acct-list">'+AU.list.map(auRow).join('')+'</ul>':'<p class="muted">Aucun compte.</p>';
@@ -881,7 +881,7 @@ function viewAdminCoachs(){
   var cs=AU.loaded?auCoaches():[];
   var h='<section class="panel"><div class="panel-h"><h2>Coachs</h2><span class="muted small num">'+cs.length+'</span></div><p class="small muted">Les coachs inscrits, avec les informations qu\'ils rendent visibles à tous.</p>';
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
-  h+=cs.length?'<ul class="acct-list">'+cs.map(function(p){return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="pill">'+esc(LVL[p.level]||'Niveau ?')+'</span></div><div class="small muted">'+esc(p.programme||'—')+'</div><div class="small muted">Contact : '+esc(p.contact||'—')+'</div><div class="small muted">'+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s) · '+esc(p.email||'')+'</div></div></li>'}).join('')+'</ul>':'<p class="muted">Aucun coach pour le moment.</p>';
+  h+=cs.length?'<ul class="acct-list">'+cs.map(function(p){return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="pill">'+esc(LVL[p.level]||'Niveau ?')+'</span></div><div class="small muted">'+esc(p.programme||'—')+'</div><div class="small muted">Contact : '+esc(p.contact||'—')+'</div><div class="small muted">'+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' athlète(s) · '+esc(p.email||'')+'</div></div></li>'}).join('')+'</ul>':'<p class="muted">Aucun coach pour le moment.</p>';
   return h+'</section>'
 }
 function auCall(action,payload,okMsg){
@@ -898,9 +898,9 @@ function viewSettings(){
   var tabs=[['users','Utilisateurs'],['coachs','Coachs'],['levels','Niveaux d\'accès']];
   var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():'<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
     +'<li><b>Admin</b><span class="pill">Gestion</span><span>Gère les comptes (modifier, réinitialiser, supprimer, rattacher à un coach). Ne programme pas de séances et ne voit pas les données d\'entraînement.</span></li>'
-    +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme, son niveau et un contact visible. Programme les séances de ses coachés et valide leur inscription via son lien.</span></li>'
-    +'<li><b>Coaché</b><span class="pill ok">Son profil</span><span>Rattaché à un coach. Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
-    +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte le profil d\'un coaché en lecture seule, par exemple un parent ou un kiné.</span></li></ul></section>';
+    +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme, son niveau et un contact visible. Programme les séances de ses athlètes et valide leur inscription via son lien.</span></li>'
+    +'<li><b>Athlète</b><span class="pill ok">Son profil</span><span>Rattaché à un coach. Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
+    +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte le profil d\'un athlète en lecture seule, par exemple un parent ou un kiné.</span></li></ul></section>';
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'
 }
@@ -1010,10 +1010,10 @@ function linkMail(a){
 }
 function linkPanel(){
   var ath=sortedAthletes();
-  var h='<section class="panel"><div class="panel-h"><h2>Lien d’accès au coaché</h2></div><p class="small muted">Envoie en un clic un e-mail avec le lien de MyFitTrack et la marche à suivre. Ajoutez aussi l’adresse dans le menu Partager de Claude : sans cela, le lien ne s’ouvre pas.</p>';
-  if(!ath.length)return h+'<p class="muted">Ajoutez d’abord un coaché dans l’espace coach.</p></section>';
-  return h+'<form data-form="link"><div class="row"><label>Adresse e-mail du coaché<input type="email" name="to" id="lk-to" required autocomplete="off" placeholder="prenom@exemple.fr"></label>'
-    +'<label>Profil de coaché<select name="ath" id="lk-ath">'+athOpts(sel.coach)+'</select></label></div>'
+  var h='<section class="panel"><div class="panel-h"><h2>Lien d’accès à l’athlète</h2></div><p class="small muted">Envoie en un clic un e-mail avec le lien de MyFitTrack et la marche à suivre. Ajoutez aussi l’adresse dans le menu Partager de Claude : sans cela, le lien ne s’ouvre pas.</p>';
+  if(!ath.length)return h+'<p class="muted">Ajoutez d’abord un athlète dans l’espace coach.</p></section>';
+  return h+'<form data-form="link"><div class="row"><label>Adresse e-mail de l’athlète<input type="email" name="to" id="lk-to" required autocomplete="off" placeholder="prenom@exemple.fr"></label>'
+    +'<label>Profil d’athlète<select name="ath" id="lk-ath">'+athOpts(sel.coach)+'</select></label></div>'
     +'<p class="err" id="lk-err" role="alert"></p><button class="btn" type="submit"'+(mailBusy||gm.st==='nomcp'?' disabled':'')+'>'+(mailBusy?'Envoi…':'Envoyer le lien d’accès')+'</button></form></section>'
 }
 function mailRow(m){
@@ -1037,7 +1037,7 @@ function viewNotifs(){
 }
 function menuItems(){
   if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès']];
-  return [['Coach','coach','Programmation des séances'],['Utilisateurs','utilisateurs','Demandes et coachés'],['Mon profil coach','monprofil','Programme, niveau, contact'],['Changer de vue','vue','Voir comme un coaché']];
+  return [['Coach','coach','Programmation des séances'],['Utilisateurs','utilisateurs','Demandes et athlètes'],['Mon profil coach','monprofil','Programme, niveau, contact'],['Changer de vue','vue','Voir comme un athlète']];
 }
 var menuOpen=false;
 function menuLabel(r){var m=menuItems().find(function(x){return x[1]===r});return m?m[0]:'Menu'}
@@ -1154,9 +1154,9 @@ document.addEventListener('click',function(e){
     var rr=document.querySelector('[data-req-role="'+id+'"]'),ra=document.querySelector('[data-req-ath="'+id+'"]');
     var rq=S.requests.find(function(x){return x.id===id});if(!rq)return;
     var role=rr&&rr.value==='observateur'?'observateur':'coache',existing=ra&&ra.value?ra.value:'';
-    if(role==='observateur'&&!existing){toast('Choisissez le coaché observé.');return}
+    if(role==='observateur'&&!existing){toast('Choisissez l’athlète observé.');return}
     var link=function(aid){put('members',{id:id,role:role,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){render(true);toast('Accès accordé.')}})};
-    if(existing)link(existing);else{var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};put('athletes',na).then(function(ok0){if(ok0)link(na.id)})}
+    if(existing)link(existing);else{var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Athlète',sport:'',goal:'',createdAt:Date.now()};put('athletes',na).then(function(ok0){if(ok0)link(na.id)})}
   }
   else if(act==='gm-connect'){connectGmail()}
   else if(act==='gm-disconnect'){managePerms('')}
@@ -1174,7 +1174,7 @@ document.addEventListener('click',function(e){
     S.sessions.filter(function(s){return s.athleteId===id}).forEach(function(s){jobs.push(remove('sessions',s.id))});
     S.records.filter(function(r){return r.athleteId===id}).forEach(function(r){jobs.push(remove('records',r.id))});
     S.members.filter(function(m){return m.athleteId===id}).forEach(function(m){jobs.push(remove('members',m.id))});
-    Promise.all(jobs).then(function(){sel.coach=null;render(true);toast('Coaché supprimé.')})
+    Promise.all(jobs).then(function(){sel.coach=null;render(true);toast('Athlète supprimé.')})
   })}
 });
 document.addEventListener('change',function(e){
@@ -1234,7 +1234,7 @@ document.addEventListener('submit',function(e){
     var lto=val('to'),la=athlete(val('ath')),lerr=document.getElementById('lk-err');
     if(lerr)lerr.textContent='';
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lto)){lerr.textContent='Entrez une adresse e-mail valide.';return}
-    if(!la){lerr.textContent='Choisissez un profil de coaché.';return}
+    if(!la){lerr.textContent='Choisissez un profil d’athlète.';return}
     doSend(Object.assign({to:lto},linkMail(la)));
     return
   }
@@ -1418,7 +1418,7 @@ function postSignup(f,b,payload){
 }
 function showSignup(kind){
   var cid=coachParam();kind=kind||(cid?'coachee':'coach');
-  var seg='<div class="seg" role="group" aria-label="Type de compte"><button type="button" data-k="coachee" aria-pressed="'+(kind==='coachee')+'">Je suis coaché</button><button type="button" data-k="coach" aria-pressed="'+(kind==='coach')+'">Je suis coach</button></div>';
+  var seg='<div class="seg" role="group" aria-label="Type de compte"><button type="button" data-k="coachee" aria-pressed="'+(kind==='coachee')+'">Je suis athlète</button><button type="button" data-k="coach" aria-pressed="'+(kind==='coach')+'">Je suis coach</button></div>';
   var ident='<div class="row"><label>Prénom<input name="first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" required maxlength="60" autocomplete="family-name"></label></div>'
    +'<label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>';
   var back='<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>';
@@ -1436,7 +1436,7 @@ function showSignup(kind){
     return
   }
   if(!cid){
-    card('<h1>Créer mon compte</h1>'+seg+'<p>Pour vous inscrire en tant que coaché, utilisez le <b>lien d’inscription de votre coach</b>.</p><p class="small muted">Chaque coach a son propre lien, que vous trouvez auprès de lui.</p>'+back);bindSeg();return
+    card('<h1>Créer mon compte</h1>'+seg+'<p>Pour vous inscrire en tant que athlète, utilisez le <b>lien d’inscription de votre coach</b>.</p><p class="small muted">Chaque coach a son propre lien, que vous trouvez auprès de lui.</p>'+back);bindSeg();return
   }
   card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Chargement du coach…</p>'+back);bindSeg();
   sb.rpc('public_coach',{cid:cid}).then(function(r){
