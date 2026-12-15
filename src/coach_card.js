@@ -34,7 +34,6 @@ window.MFT_coachCard=function(c,opt){
   h+='<div class="cp-body">';
   if(c.bio)h+='<p class="cp-bio">'+esc(c.bio)+'</p>';
   h+=socials(c);
-  if(c.contact)h+='<p class="cp-contact"><b>Contact :</b> '+esc(c.contact)+'</p>';
   var pr=c.programs||[];
   h+='<section class="cp-sec"><h3>Programmations <span class="muted">'+pr.length+'</span></h3>';
   h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';

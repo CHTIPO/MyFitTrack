@@ -178,11 +178,10 @@ function showSignup(kind){
      +'<form id="f-signup">'+ident
      +'<label>Programme proposé<input name="programme" required maxlength="80" placeholder="Course à pied, musculation, CrossFit…"></label>'
      +'<label>Niveau du coach<select name="level" required><option value="" selected disabled>Choisir…</option>'+LVLS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('')+'</select></label>'
-     +'<label>Contact visible par tous<input name="contact" required maxlength="200" placeholder="E-mail ou réseau social"></label>'
      +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
     bindSeg();
     box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
-      postSignup(f,b,{type:'coach',first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),programme:f.programme.value.trim(),level:f.level.value,contact:f.contact.value.trim()})};
+      postSignup(f,b,{type:'coach',first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),programme:f.programme.value.trim(),level:f.level.value})};
     return
   }
   if(!cid){

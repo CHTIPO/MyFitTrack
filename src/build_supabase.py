@@ -67,7 +67,7 @@ function auRow(p){
   var pc=p.role==='admin'||p.role==='coach'?'pill':p.role==='coache'?'pill ok':p.role==='pending'?'pill warn':'pill demo';
   if(AU.edit===p.id){
     var extra='';
-    if(p.role==='coach')extra='<div class="row"><label>Programme proposé<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'"></label><label>Niveau<select name="level" required>'+lvlOpts(p.level)+'</select></label></div><label>Contact visible par tous<input name="contact" required maxlength="200" value="'+esc(p.contact||'')+'"></label>';
+    if(p.role==='coach')extra='<div class="row"><label>Programme proposé<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'"></label><label>Niveau<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>';
     else if(p.role==='coache'||p.role==='observateur'||p.role==='pending')extra='<label>Coach rattaché<select name="coach_id"><option value="">Aucun</option>'+auCoaches().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.coach_id?' selected':'')+'>'+esc(auName(c))+'</option>'}).join('')+'</select></label>';
     return '<li class="acct"><form data-form="au-edit" class="au-form"><input type="hidden" name="id" value="'+esc(p.id)+'">'
       +'<div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
@@ -76,7 +76,7 @@ function auRow(p){
       +'<div class="au-act"><button class="btn" type="submit"'+(AU.busy?' disabled':'')+'>Enregistrer</button><button type="button" class="link" data-action="au-cancel">Annuler</button></div></form></li>'
   }
   var line='';
-  if(p.role==='coach')line='<div class="small muted">'+esc(p.programme||'—')+(p.level?' · '+esc(LVL[p.level]||''):'')+' · '+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s)</div><div class="small muted">Contact : '+esc(p.contact||'—')+'</div>';
+  if(p.role==='coach')line='<div class="small muted">'+esc(p.programme||'—')+(p.level?' · '+esc(LVL[p.level]||''):'')+' · '+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s)</div>';
   else if(p.role==='admin')line='<div class="small muted">Gestion des comptes uniquement</div>';
   else line='<div class="small muted">Rattaché à : <b>'+esc(auCoachOf(p)||'aucun coach')+'</b></div>';
   return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
@@ -96,7 +96,7 @@ function viewAdminCoachs(){
   var cs=AU.loaded?auCoaches():[];
   var h='<section class="panel"><div class="panel-h"><h2>Coachs</h2><span class="muted small num">'+cs.length+'</span></div><p class="small muted">Les coachs inscrits, avec les informations qu\'ils rendent visibles à tous.</p>';
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
-  h+=cs.length?'<ul class="acct-list">'+cs.map(function(p){return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="pill">'+esc(LVL[p.level]||'Niveau ?')+'</span></div><div class="small muted">'+esc(p.programme||'—')+'</div><div class="small muted">Contact : '+esc(p.contact||'—')+'</div><div class="small muted">'+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s) · '+esc(p.email||'')+'</div></div></li>'}).join('')+'</ul>':'<p class="muted">Aucun coach pour le moment.</p>';
+  h+=cs.length?'<ul class="acct-list">'+cs.map(function(p){return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="pill">'+esc(LVL[p.level]||'Niveau ?')+'</span></div><div class="small muted">'+esc(p.programme||'—')+'</div><div class="small muted">'+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s) · '+esc(p.email||'')+'</div></div></li>'}).join('')+'</ul>':'<p class="muted">Aucun coach pour le moment.</p>';
   return h+'</section>'
 }
 function auCall(action,payload,okMsg){
@@ -113,7 +113,7 @@ function viewSettings(){
   var tabs=[['users','Utilisateurs'],['coachs','Coachs'],['levels','Niveaux d\'accès']];
   var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():'<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
     +'<li><b>Admin</b><span class="pill">Gestion</span><span>Gère les comptes (modifier, réinitialiser, supprimer, rattacher à un coach). Ne programme pas de séances et ne voit pas les données d\'entraînement.</span></li>'
-    +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme, son niveau et un contact visible. Programme les séances de ses coachés et valide leur inscription via son lien.</span></li>'
+    +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme et son niveau. Programme les séances de ses coachés et valide leur inscription via son lien.</span></li>'
     +'<li><b>Coaché</b><span class="pill ok">Son profil</span><span>Rattaché à un coach. Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
     +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte le profil d\'un coaché en lecture seule, par exemple un parent ou un kiné.</span></li></ul></section>';
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';

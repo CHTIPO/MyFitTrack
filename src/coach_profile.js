@@ -10,7 +10,6 @@ function viewMyCoach(){
   h+='<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="my-coach" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
     +'<div class="row"><label>Programme proposé (titre du profil)<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'" placeholder="Course à pied, musculation, CrossFit…"></label><label>Niveau du coach<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>'
     +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Parcours, méthode, objectifs…">'+esc(p.bio||'')+'</textarea></label>'
-    +'<label>Contact visible par tous<input name="contact" required maxlength="200" value="'+esc(p.contact||'')+'" placeholder="E-mail ou réseau social"></label>'
     +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
     +'<div class="panel-h"><h2>Boutons vers vos pages</h2></div><p class="small muted">Laissez vide pour ne pas afficher le bouton. Les liens commencent par https://.</p>'
     +'<label>Instagram<input type="url" name="instagram" maxlength="200" value="'+esc(p.instagram||'')+'" placeholder="https://www.instagram.com/votre-compte"></label>'
@@ -24,8 +23,8 @@ function viewMyCoach(){
 }
 function myCoachSave(fd){
   var g=function(k){return String(fd.get(k)||'').trim()};
-  var f={first_name:g('first'),last_name:g('last'),programme:g('programme'),level:g('level'),bio:g('bio').slice(0,500),contact:g('contact'),phone:g('phone')};
-  if(!f.first_name||!f.last_name||!f.programme||!f.level||!f.contact){toast('Nom, prénom, programme, niveau et contact sont obligatoires.');return}
+  var f={first_name:g('first'),last_name:g('last'),programme:g('programme'),level:g('level'),bio:g('bio').slice(0,500),phone:g('phone')};
+  if(!f.first_name||!f.last_name||!f.programme||!f.level){toast('Nom, prénom, programme et niveau sont obligatoires.');return}
   var bad='';
   ['instagram','facebook','linkedin','website'].forEach(function(k){
     var v=g(k);
