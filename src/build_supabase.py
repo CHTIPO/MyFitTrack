@@ -110,20 +110,35 @@ function auSave(fd){
   ['programme','level','contact','coach_id'].forEach(function(k){if(fd.has(k))pl[k]=String(fd.get(k)||'')});
   auCall('update',pl,'Compte mis à jour.')
 }
+var SUP={role:'coach',w:'desktop'};
+var SUP_ROLES={
+  admin:{label:'Admin',pill:'Gestion',sees:['Administration : onglets Athlètes, Coachs et Supervision'],can:['Modifier les informations de tous les comptes','Réinitialiser un mot de passe (envoi d\'un mot de passe temporaire)','Voir le coach de chaque athlète et changer le rattachement','Modifier le profil complet d\'un coach et modérer ses avis','Supprimer un compte'],no:['Séances, records et fiches des athlètes (données d\'entraînement)']},
+  coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, demandes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Approuver ou refuser une demande d\'inscription','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
+  coache:{label:'Athlète',pill:'Son profil',sees:['Mon espace : ses séances','Mes records','Profil : son coach, ses programmations, les avis'],can:['Valider une séance avec son ressenti et un commentaire','Enregistrer ses records','Laisser un avis anonyme sur son coach'],no:['Les autres athlètes','La programmation et la liste des athlètes du coach','L\'identité des auteurs d\'avis']},
+  observateur:{label:'Observateur',pill:'Lecture seule',sees:['Les séances, records et profil de l\'athlète observé'],can:['Consulter uniquement'],no:['Toute modification','Les autres athlètes']}
+};
+function supList(a){return '<ul class="sup-list">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function viewSupervision(){
+  var r=SUP_ROLES[SUP.role],base=location.pathname.replace(/admin\/?(index\.html)?$/,''),src=base+(SUP.role==='admin'?'admin/':'')+'?demo='+SUP.role;
+  var h='<section class="panel"><div class="panel-h"><h2>Supervision</h2></div><p class="small muted">Visualisez ce que voit chaque rôle. L\'aperçu utilise des données fictives : aucune donnée réelle n\'est affichée, rien n\'est enregistré, et vous pouvez tout essayer.</p>'
+    +'<div class="sup-seg" role="group" aria-label="Rôle">'+Object.keys(SUP_ROLES).map(function(k){return '<button type="button" data-action="sup-role" data-id="'+k+'" aria-pressed="'+(SUP.role===k)+'">'+esc(SUP_ROLES[k].label)+'</button>'}).join('')+'</div>'
+    +'<div class="sup-cols"><div><h3>Voit <span class="pill">'+esc(r.pill)+'</span></h3>'+supList(r.sees)+'</div><div><h3>Peut</h3>'+supList(r.can)+'</div><div><h3>Ne voit pas</h3>'+supList(r.no)+'</div></div>'
+    +'<div class="sup-seg" role="group" aria-label="Affichage"><button type="button" data-action="sup-w" data-id="desktop" aria-pressed="'+(SUP.w==='desktop')+'">Ordinateur</button><button type="button" data-action="sup-w" data-id="mobile" aria-pressed="'+(SUP.w==='mobile')+'">Mobile</button></div>'
+    +'<div class="sup-frame '+(SUP.w==='mobile'?'mob':'')+'"><iframe title="Aperçu : '+esc(r.label)+'" src="'+esc(src)+'" loading="lazy"></iframe></div></section>';
+  return h
+}
 function viewSettings(){
-  var h=adminHead('Administration','Comptes, coachs et accès.');
-  var tabs=[['users','Athlètes'],['coachs','Coachs'],['levels','Niveaux d\'accès']];
-  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():'<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
-    +'<li><b>Admin</b><span class="pill">Gestion</span><span>Gère les comptes (modifier, réinitialiser, supprimer, rattacher à un coach). Ne programme pas de séances et ne voit pas les données d\'entraînement.</span></li>'
-    +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme et son niveau. Programme les séances de ses coachés et valide leur inscription via son lien.</span></li>'
-    +'<li><b>Coaché</b><span class="pill ok">Son profil</span><span>Rattaché à un coach. Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
-    +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte le profil d\'un coaché en lecture seule, par exemple un parent ou un kiné.</span></li></ul></section>';
+  var h=adminHead('Administration','Comptes, coachs et supervision.');
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['supervision','Supervision']];
+  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():viewSupervision();
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'
 }
 """
 sub(r"function viewSettings\(\)\{.*?\n\}\n(?=/\* ---------- Gmail)", NEWVIEW)
 lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;if(id==='users')AU.loaded=false;render(true);return}
+  if(act==='sup-role'){SUP.role=id;render(true);return}
+  if(act==='sup-w'){SUP.w=id;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
   if(act==='coach-open'){window.__editCoach=id;window.__editCard=null;window.__editProfile=null;adminTab='coachs';render(true);window.MFT_API.refreshCards().then(function(){render(true)});return}
   if(act==='coach-back'){window.__editCoach=null;AU.loaded=false;render(true);return}
@@ -238,11 +253,15 @@ function prPanel(m){
 }""")
 lit("toast('Accès retiré.')","toast('Athlète retiré.')")
 lit("  if(act==='prog-del'){","  if(act==='mem-pr'){prOpen[id]=!prOpen[id];render(true);return}\n  if(act==='prog-del'){")
-lit(".coach-card{display:flex",""".mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.sup-seg button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.sup-seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.sup-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.sup-cols h3{margin:0 0 6px;font-size:15px}.sup-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%}.sup-frame.mob{width:390px}.sup-frame iframe{display:block;width:100%;height:680px;border:0}
+.demo-bar{background:var(--accent-soft);color:var(--accent);text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
+.mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
 .coach-card{display:flex""")
-shim=open('src/coach_card.js',encoding='utf-8').read()+'\n'+open('src/shim_supabase.js',encoding='utf-8').read()
+shim=open('src/demo_client.js',encoding='utf-8').read()+'\n'+open('src/coach_card.js',encoding='utf-8').read()+'\n'+open('src/shim_supabase.js',encoding='utf-8').read()
 cfg=open('src/config.js',encoding='utf-8').read()
 s=s.replace('</body>','',1)
 doc='<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>\n'+s+'\n<script>'+cfg+'</script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n<script>'+shim+'</script>\n</body></html>\n'

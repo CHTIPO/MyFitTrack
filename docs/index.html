@@ -331,6 +331,10 @@ b.rv{color:var(--accent);font-weight:700}
 .cp-revform{margin-top:6px}.cp-revform h4{margin:0}
 .coach-card.cp{padding:0}
 @media (max-width:520px){.cp-banner{height:100px}}
+.sup-seg{display:flex;gap:6px;flex-wrap:wrap}.sup-seg button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.sup-seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.sup-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.sup-cols h3{margin:0 0 6px;font-size:15px}.sup-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%}.sup-frame.mob{width:390px}.sup-frame iframe{display:block;width:100%;height:680px;border:0}
+.demo-bar{background:var(--accent-soft);color:var(--accent);text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
 .mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
@@ -974,14 +978,27 @@ function auSave(fd){
   ['programme','level','contact','coach_id'].forEach(function(k){if(fd.has(k))pl[k]=String(fd.get(k)||'')});
   auCall('update',pl,'Compte mis à jour.')
 }
+var SUP={role:'coach',w:'desktop'};
+var SUP_ROLES={
+  admin:{label:'Admin',pill:'Gestion',sees:['Administration : onglets Athlètes, Coachs et Supervision'],can:['Modifier les informations de tous les comptes','Réinitialiser un mot de passe (envoi d\'un mot de passe temporaire)','Voir le coach de chaque athlète et changer le rattachement','Modifier le profil complet d\'un coach et modérer ses avis','Supprimer un compte'],no:['Séances, records et fiches des athlètes (données d\'entraînement)']},
+  coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, demandes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Approuver ou refuser une demande d\'inscription','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
+  coache:{label:'Athlète',pill:'Son profil',sees:['Mon espace : ses séances','Mes records','Profil : son coach, ses programmations, les avis'],can:['Valider une séance avec son ressenti et un commentaire','Enregistrer ses records','Laisser un avis anonyme sur son coach'],no:['Les autres athlètes','La programmation et la liste des athlètes du coach','L\'identité des auteurs d\'avis']},
+  observateur:{label:'Observateur',pill:'Lecture seule',sees:['Les séances, records et profil de l\'athlète observé'],can:['Consulter uniquement'],no:['Toute modification','Les autres athlètes']}
+};
+function supList(a){return '<ul class="sup-list">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function viewSupervision(){
+  var r=SUP_ROLES[SUP.role],base=location.pathname.replace(/admin\/?(index\.html)?$/,''),src=base+(SUP.role==='admin'?'admin/':'')+'?demo='+SUP.role;
+  var h='<section class="panel"><div class="panel-h"><h2>Supervision</h2></div><p class="small muted">Visualisez ce que voit chaque rôle. L\'aperçu utilise des données fictives : aucune donnée réelle n\'est affichée, rien n\'est enregistré, et vous pouvez tout essayer.</p>'
+    +'<div class="sup-seg" role="group" aria-label="Rôle">'+Object.keys(SUP_ROLES).map(function(k){return '<button type="button" data-action="sup-role" data-id="'+k+'" aria-pressed="'+(SUP.role===k)+'">'+esc(SUP_ROLES[k].label)+'</button>'}).join('')+'</div>'
+    +'<div class="sup-cols"><div><h3>Voit <span class="pill">'+esc(r.pill)+'</span></h3>'+supList(r.sees)+'</div><div><h3>Peut</h3>'+supList(r.can)+'</div><div><h3>Ne voit pas</h3>'+supList(r.no)+'</div></div>'
+    +'<div class="sup-seg" role="group" aria-label="Affichage"><button type="button" data-action="sup-w" data-id="desktop" aria-pressed="'+(SUP.w==='desktop')+'">Ordinateur</button><button type="button" data-action="sup-w" data-id="mobile" aria-pressed="'+(SUP.w==='mobile')+'">Mobile</button></div>'
+    +'<div class="sup-frame '+(SUP.w==='mobile'?'mob':'')+'"><iframe title="Aperçu : '+esc(r.label)+'" src="'+esc(src)+'" loading="lazy"></iframe></div></section>';
+  return h
+}
 function viewSettings(){
-  var h=adminHead('Administration','Comptes, coachs et accès.');
-  var tabs=[['users','Athlètes'],['coachs','Coachs'],['levels','Niveaux d\'accès']];
-  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():'<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
-    +'<li><b>Admin</b><span class="pill">Gestion</span><span>Gère les comptes (modifier, réinitialiser, supprimer, rattacher à un coach). Ne programme pas de séances et ne voit pas les données d\'entraînement.</span></li>'
-    +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme et son niveau. Programme les séances de ses athlètes et valide leur inscription via son lien.</span></li>'
-    +'<li><b>Athlète</b><span class="pill ok">Son profil</span><span>Rattaché à un coach. Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
-    +'<li><b>Observateur</b><span class="pill demo">Lecture seule</span><span>Consulte le profil d\'un athlète en lecture seule, par exemple un parent ou un kiné.</span></li></ul></section>';
+  var h=adminHead('Administration','Comptes, coachs et supervision.');
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['supervision','Supervision']];
+  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():viewSupervision();
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'
 }
@@ -1186,6 +1203,8 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-action]');if(!b)return;
   var act=b.dataset.action,id=b.dataset.id;
   if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;if(id==='users')AU.loaded=false;render(true);return}
+  if(act==='sup-role'){SUP.role=id;render(true);return}
+  if(act==='sup-w'){SUP.w=id;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
   if(act==='coach-open'){window.__editCoach=id;window.__editCard=null;window.__editProfile=null;adminTab='coachs';render(true);window.MFT_API.refreshCards().then(function(){render(true)});return}
   if(act==='coach-back'){window.__editCoach=null;AU.loaded=false;render(true);return}
@@ -1377,7 +1396,105 @@ window.__boot=boot;
 window.MFT_CONFIG={url:'https://nudszxtexlboxyecojtp.supabase.co',key:'sb_publishable_Qz86DNRvZzxosgsWXYLXHA_HFwj6k_S'};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>/* Carte de profil coach (style profil Steam) : bannière, photo, nom, programmations, avis, boutons de réseaux. Partagée par la page d'inscription et l'application. */
+<script>/* Mode démonstration (?demo=admin|coach|coache|observateur) : le site tourne sur un faux client Supabase en mémoire,
+   avec des données fictives. Aucun accès réseau, aucune donnée réelle, rien n'est enregistré. */
+(function(){
+var m=/[?&]demo=(admin|coach|coache|observateur)\b/.exec(location.search);
+if(!m)return;
+window.MFT_DEMO=m[1];
+function iso(off){var d=new Date(Date.now()+off*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+window.MFT_demoClient=function(role){
+  var IDS={admin:'d-admin',coach:'d-coach',coache:'d-ath1',observateur:'d-obs'},me=IDS[role],now=Date.now(),seq=0;
+  function P(id,f,l,r,x){return Object.assign({id:id,first_name:f,last_name:l,email:f.toLowerCase()+'.'+l.toLowerCase()+'@demo.fr',role:r,athlete_id:null,coach_id:null,phone:'',programme:'',level:'',contact:'',must_change:false,created_at:new Date(now-30*86400000+(seq++)*3600000).toISOString(),avatar_url:'',banner_url:'',bio:'',instagram:'',facebook:'',linkedin:'',website:''},x||{})}
+  var T={
+    profiles:[
+      P('d-admin','Alex','Admin','admin'),
+      P('d-coach','Camille','Durand','coach',{programme:'Préparation physique',level:'confirme',bio:'Coach depuis 8 ans : force, endurance et préparation de compétitions.',instagram:'https://www.instagram.com/camille.coach',website:'https://camille-coach.fr',phone:'06 12 34 56 78'}),
+      P('d-ath1','Léa','Martin','coache',{athlete_id:'a1',coach_id:'d-coach',phone:'06 00 11 22 33'}),
+      P('d-ath2','Tom','Bernard','coache',{athlete_id:'a2',coach_id:'d-coach'}),
+      P('d-obs','Paul','Martin','observateur',{athlete_id:'a1',coach_id:'d-coach'}),
+      P('d-pend','Sarah','Lopez','pending',{coach_id:'d-coach'}),
+      P('d-coach2','Nadia','Roux','coach',{programme:'CrossFit',level:'expert'})
+    ],
+    athletes:[{id:'a1',data:{name:'Léa Martin',sport:'CrossFit',goal:'Premier muscle-up',createdAt:now-20*86400000},coach_id:'d-coach'},{id:'a2',data:{name:'Tom Bernard',sport:'Course à pied',goal:'10 km en moins de 45 min',createdAt:now-15*86400000},coach_id:'d-coach'}],
+    sessions:[
+      {id:'s1',athlete_id:'a1',data:{athleteId:'a1',title:'Force : jambes',date:iso(2),done:false,createdAt:now-86400000,blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide'],note:''},{name:'Force',exercises:['5 x 5 back squat à 80 %','3 x 10 fentes'],note:'Gardez le buste droit, descendez sous la parallèle.'}]}},
+      {id:'s2',athlete_id:'a1',data:{athleteId:'a1',title:'Gymnastique',date:iso(-3),done:true,rpe:7,feedback:'Bonnes sensations sur les tractions.',doneAt:now-3*86400000,createdAt:now-6*86400000,blocks:[{name:'Skills',exercises:['5 x 3 tractions strictes','4 x 20 s de suspension'],note:''}]}},
+      {id:'s3',athlete_id:'a2',data:{athleteId:'a2',title:'Fractionné 6 x 800 m',date:iso(1),done:false,createdAt:now-86400000,blocks:[{name:'Séance',exercises:['15 min d’échauffement','6 x 800 m récup 1 min 30','10 min de retour au calme'],note:''}]}}
+    ],
+    records:[
+      {id:'r1',athlete_id:'a1',data:{athleteId:'a1',exercise:'Back squat',value:80,unit:'kg',date:iso(-40),createdAt:now-40*86400000}},
+      {id:'r2',athlete_id:'a1',data:{athleteId:'a1',exercise:'Back squat',value:92.5,unit:'kg',date:iso(-8),createdAt:now-8*86400000,note:'Avec ceinture'}},
+      {id:'r3',athlete_id:'a1',data:{athleteId:'a1',exercise:'Tractions',value:9,unit:'reps',date:iso(-12),createdAt:now-12*86400000}},
+      {id:'r4',athlete_id:'a2',data:{athleteId:'a2',exercise:'5 km',value:1545,unit:'chrono',date:iso(-10),createdAt:now-10*86400000}}
+    ],
+    coach_programs:[{id:'p1',coach_id:'d-coach',title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
+    coach_reviews:[{id:'v1',coach_id:'d-coach',author_id:'d-ath1',rating:5,comment:'Programmation claire et suivi réactif.',updated_at:new Date(now-5*86400000).toISOString()},{id:'v2',coach_id:'d-coach',author_id:'d-ath2',rating:4,comment:'Très motivant, j’ai gagné 4 minutes sur mon 10 km.',updated_at:new Date(now-9*86400000).toISOString()}],
+    superadmins:[],signup_attempts:[]
+  };
+  function prof(id){return T.profiles.find(function(p){return p.id===id})}
+  function card(cid){
+    var c=prof(cid);if(!c||c.role!=='coach')return null;
+    var rv=T.coach_reviews.filter(function(r){return r.coach_id===cid}).sort(function(a,b){return b.updated_at.localeCompare(a.updated_at)});
+    var avg=rv.length?Math.round(rv.reduce(function(s,r){return s+r.rating},0)/rv.length*10)/10:null;
+    return {id:c.id,name:(c.first_name+' '+c.last_name).trim(),programme:c.programme,level:c.level,contact:c.contact,avatar:'',banner:'',bio:c.bio,instagram:c.instagram,facebook:c.facebook,linkedin:c.linkedin,website:c.website,
+      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level}}),
+      reviews:rv.map(function(r){var a=prof(r.author_id)||{};return {id:r.id,author:role==='admin'?(a.first_name+' '+(a.last_name||'')[0]+'.'):(r.author_id===me?'Vous':'Athlète'),rating:r.rating,comment:r.comment,at:r.updated_at}}),
+      rating_avg:avg,rating_count:rv.length}
+  }
+  function q(t){
+    var st={op:'select',f:[],patch:null,row:null};
+    var o={
+      select:function(){return o},order:function(){return o},limit:function(){return o},or:function(){return o},
+      eq:function(c,v){st.f.push(function(r){return r[c]===v});return o},neq:function(c,v){st.f.push(function(r){return r[c]!==v});return o},
+      in:function(c,v){st.f.push(function(r){return v.indexOf(r[c])>=0});return o},
+      update:function(p){st.op='update';st.patch=p;return o},insert:function(r){st.op='insert';st.row=r;return o},upsert:function(r){st.op='upsert';st.row=r;return o},delete:function(){st.op='delete';return o},
+      maybeSingle:function(){return run(true)},single:function(){return run(true)},then:function(a,b){return run().then(a,b)}
+    };
+    function run(single){
+      var tb=T[t]||(T[t]=[]),rows=tb.filter(function(r){return st.f.every(function(f){return f(r)})});
+      if(st.op==='insert'||st.op==='upsert'){var r=Object.assign({id:'n'+(++seq)+Math.random().toString(36).slice(2,6)},st.row);
+        if(st.op==='upsert'){var ex=tb.find(function(x){return x.coach_id===r.coach_id&&x.author_id===r.author_id});if(ex){Object.assign(ex,r,{id:ex.id});return Promise.resolve({data:null,error:null})}}
+        tb.push(r);return Promise.resolve({data:null,error:null})}
+      if(st.op==='update'){rows.forEach(function(r){Object.assign(r,st.patch)});return Promise.resolve({data:rows.map(function(r){return Object.assign({},r)}),error:null})}
+      if(st.op==='delete'){T[t]=tb.filter(function(r){return rows.indexOf(r)<0});return Promise.resolve({data:null,error:null})}
+      var out=rows.map(function(r){return Object.assign({},r)});
+      return Promise.resolve({data:single?(out[0]||null):out,error:null})
+    }
+    return o
+  }
+  var meP=prof(me);
+  return {
+    from:q,
+    rpc:function(n,a){
+      var r=null;
+      if(n==='public_coach')r=card(a.cid);
+      else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
+      else if(n==='detach_athlete'){var p=prof(a.pid);if(p){p.coach_id=null;p.role='pending'}}
+      else if(n==='adopt_athlete'){var p2=prof(a.pid);r=p2?p2.athlete_id:null}
+      return Promise.resolve({data:r,error:null})
+    },
+    auth:{
+      getSession:function(){return Promise.resolve({data:{session:{user:{id:me,email:meP.email}}}})},
+      onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}},
+      signOut:function(){return Promise.resolve({})},
+      signInWithPassword:function(){return Promise.resolve({error:null})},updateUser:function(){return Promise.resolve({error:null})},
+      resetPasswordForEmail:function(){return Promise.resolve({error:null})},signInWithOAuth:function(){return Promise.resolve({error:null})}
+    },
+    functions:{invoke:function(n,o){
+      var b=(o&&o.body)||{},p=prof(b.id);
+      if(n==='admin-users'&&p){
+        if(b.action==='update')Object.assign(p,{first_name:b.first||p.first_name,last_name:b.last||p.last_name,email:b.email||p.email,phone:b.phone||'',programme:b.programme!==undefined?b.programme:p.programme,level:b.level!==undefined?b.level:p.level},b.coach_id!==undefined?{coach_id:b.coach_id||null}:{});
+        if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
+      }
+      return Promise.resolve({data:{ok:true},error:null})
+    }},
+    storage:{from:function(){return {upload:function(){return Promise.resolve({error:null})},getPublicUrl:function(){return {data:{publicUrl:''}}}}}}
+  }
+};
+})();
+
+/* Carte de profil coach (style profil Steam) : bannière, photo, nom, programmations, avis, boutons de réseaux. Partagée par la page d'inscription et l'application. */
 (function(){
 var LV={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1431,7 +1548,7 @@ window.MFT_media=media;window.MFT_safeUrl=safe;
 (function(){
 'use strict';
 var CFG=window.MFT_CONFIG;
-var sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var sb=window.MFT_DEMO?window.MFT_demoClient(window.MFT_DEMO):window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 function tid(){return window.__editCoach&&ME&&ME.role==='admin'?window.__editCoach:ME.id}
 function setProf(d){if(window.__editCoach&&ME.role==='admin')window.__editProfile=d;else window.__myProfile=d}
 var ME=null,recovery=false,ADMIN=!!window.MFT_ADMIN;
@@ -1679,6 +1796,7 @@ function start(){
 sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){recovery=true;if(box)start()}});
 window.addEventListener('DOMContentLoaded',function(){
   box=document.getElementById('auth');document.body.classList.add('locked');
+  if(window.MFT_DEMO){var bar=document.createElement('div');bar.className='demo-bar';bar.textContent='Démonstration : données fictives, rien n’est enregistré.';document.body.insertBefore(bar,document.body.firstChild)}
   card('<p class="muted">Chargement…</p>');start()
 });
 })();

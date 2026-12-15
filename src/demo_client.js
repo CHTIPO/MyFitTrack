@@ -1,0 +1,97 @@
+/* Mode démonstration (?demo=admin|coach|coache|observateur) : le site tourne sur un faux client Supabase en mémoire,
+   avec des données fictives. Aucun accès réseau, aucune donnée réelle, rien n'est enregistré. */
+(function(){
+var m=/[?&]demo=(admin|coach|coache|observateur)\b/.exec(location.search);
+if(!m)return;
+window.MFT_DEMO=m[1];
+function iso(off){var d=new Date(Date.now()+off*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+window.MFT_demoClient=function(role){
+  var IDS={admin:'d-admin',coach:'d-coach',coache:'d-ath1',observateur:'d-obs'},me=IDS[role],now=Date.now(),seq=0;
+  function P(id,f,l,r,x){return Object.assign({id:id,first_name:f,last_name:l,email:f.toLowerCase()+'.'+l.toLowerCase()+'@demo.fr',role:r,athlete_id:null,coach_id:null,phone:'',programme:'',level:'',contact:'',must_change:false,created_at:new Date(now-30*86400000+(seq++)*3600000).toISOString(),avatar_url:'',banner_url:'',bio:'',instagram:'',facebook:'',linkedin:'',website:''},x||{})}
+  var T={
+    profiles:[
+      P('d-admin','Alex','Admin','admin'),
+      P('d-coach','Camille','Durand','coach',{programme:'Préparation physique',level:'confirme',bio:'Coach depuis 8 ans : force, endurance et préparation de compétitions.',instagram:'https://www.instagram.com/camille.coach',website:'https://camille-coach.fr',phone:'06 12 34 56 78'}),
+      P('d-ath1','Léa','Martin','coache',{athlete_id:'a1',coach_id:'d-coach',phone:'06 00 11 22 33'}),
+      P('d-ath2','Tom','Bernard','coache',{athlete_id:'a2',coach_id:'d-coach'}),
+      P('d-obs','Paul','Martin','observateur',{athlete_id:'a1',coach_id:'d-coach'}),
+      P('d-pend','Sarah','Lopez','pending',{coach_id:'d-coach'}),
+      P('d-coach2','Nadia','Roux','coach',{programme:'CrossFit',level:'expert'})
+    ],
+    athletes:[{id:'a1',data:{name:'Léa Martin',sport:'CrossFit',goal:'Premier muscle-up',createdAt:now-20*86400000},coach_id:'d-coach'},{id:'a2',data:{name:'Tom Bernard',sport:'Course à pied',goal:'10 km en moins de 45 min',createdAt:now-15*86400000},coach_id:'d-coach'}],
+    sessions:[
+      {id:'s1',athlete_id:'a1',data:{athleteId:'a1',title:'Force : jambes',date:iso(2),done:false,createdAt:now-86400000,blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide'],note:''},{name:'Force',exercises:['5 x 5 back squat à 80 %','3 x 10 fentes'],note:'Gardez le buste droit, descendez sous la parallèle.'}]}},
+      {id:'s2',athlete_id:'a1',data:{athleteId:'a1',title:'Gymnastique',date:iso(-3),done:true,rpe:7,feedback:'Bonnes sensations sur les tractions.',doneAt:now-3*86400000,createdAt:now-6*86400000,blocks:[{name:'Skills',exercises:['5 x 3 tractions strictes','4 x 20 s de suspension'],note:''}]}},
+      {id:'s3',athlete_id:'a2',data:{athleteId:'a2',title:'Fractionné 6 x 800 m',date:iso(1),done:false,createdAt:now-86400000,blocks:[{name:'Séance',exercises:['15 min d’échauffement','6 x 800 m récup 1 min 30','10 min de retour au calme'],note:''}]}}
+    ],
+    records:[
+      {id:'r1',athlete_id:'a1',data:{athleteId:'a1',exercise:'Back squat',value:80,unit:'kg',date:iso(-40),createdAt:now-40*86400000}},
+      {id:'r2',athlete_id:'a1',data:{athleteId:'a1',exercise:'Back squat',value:92.5,unit:'kg',date:iso(-8),createdAt:now-8*86400000,note:'Avec ceinture'}},
+      {id:'r3',athlete_id:'a1',data:{athleteId:'a1',exercise:'Tractions',value:9,unit:'reps',date:iso(-12),createdAt:now-12*86400000}},
+      {id:'r4',athlete_id:'a2',data:{athleteId:'a2',exercise:'5 km',value:1545,unit:'chrono',date:iso(-10),createdAt:now-10*86400000}}
+    ],
+    coach_programs:[{id:'p1',coach_id:'d-coach',title:'Force 5x5',description:'3 séances par semaine, barre et haltères.',level:'intermediaire',position:1,created_at:new Date().toISOString()},{id:'p2',coach_id:'d-coach',title:'Préparation 10 km',description:'8 semaines, 4 séances par semaine.',level:'debutant',position:2,created_at:new Date().toISOString()}],
+    coach_reviews:[{id:'v1',coach_id:'d-coach',author_id:'d-ath1',rating:5,comment:'Programmation claire et suivi réactif.',updated_at:new Date(now-5*86400000).toISOString()},{id:'v2',coach_id:'d-coach',author_id:'d-ath2',rating:4,comment:'Très motivant, j’ai gagné 4 minutes sur mon 10 km.',updated_at:new Date(now-9*86400000).toISOString()}],
+    superadmins:[],signup_attempts:[]
+  };
+  function prof(id){return T.profiles.find(function(p){return p.id===id})}
+  function card(cid){
+    var c=prof(cid);if(!c||c.role!=='coach')return null;
+    var rv=T.coach_reviews.filter(function(r){return r.coach_id===cid}).sort(function(a,b){return b.updated_at.localeCompare(a.updated_at)});
+    var avg=rv.length?Math.round(rv.reduce(function(s,r){return s+r.rating},0)/rv.length*10)/10:null;
+    return {id:c.id,name:(c.first_name+' '+c.last_name).trim(),programme:c.programme,level:c.level,contact:c.contact,avatar:'',banner:'',bio:c.bio,instagram:c.instagram,facebook:c.facebook,linkedin:c.linkedin,website:c.website,
+      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level}}),
+      reviews:rv.map(function(r){var a=prof(r.author_id)||{};return {id:r.id,author:role==='admin'?(a.first_name+' '+(a.last_name||'')[0]+'.'):(r.author_id===me?'Vous':'Athlète'),rating:r.rating,comment:r.comment,at:r.updated_at}}),
+      rating_avg:avg,rating_count:rv.length}
+  }
+  function q(t){
+    var st={op:'select',f:[],patch:null,row:null};
+    var o={
+      select:function(){return o},order:function(){return o},limit:function(){return o},or:function(){return o},
+      eq:function(c,v){st.f.push(function(r){return r[c]===v});return o},neq:function(c,v){st.f.push(function(r){return r[c]!==v});return o},
+      in:function(c,v){st.f.push(function(r){return v.indexOf(r[c])>=0});return o},
+      update:function(p){st.op='update';st.patch=p;return o},insert:function(r){st.op='insert';st.row=r;return o},upsert:function(r){st.op='upsert';st.row=r;return o},delete:function(){st.op='delete';return o},
+      maybeSingle:function(){return run(true)},single:function(){return run(true)},then:function(a,b){return run().then(a,b)}
+    };
+    function run(single){
+      var tb=T[t]||(T[t]=[]),rows=tb.filter(function(r){return st.f.every(function(f){return f(r)})});
+      if(st.op==='insert'||st.op==='upsert'){var r=Object.assign({id:'n'+(++seq)+Math.random().toString(36).slice(2,6)},st.row);
+        if(st.op==='upsert'){var ex=tb.find(function(x){return x.coach_id===r.coach_id&&x.author_id===r.author_id});if(ex){Object.assign(ex,r,{id:ex.id});return Promise.resolve({data:null,error:null})}}
+        tb.push(r);return Promise.resolve({data:null,error:null})}
+      if(st.op==='update'){rows.forEach(function(r){Object.assign(r,st.patch)});return Promise.resolve({data:rows.map(function(r){return Object.assign({},r)}),error:null})}
+      if(st.op==='delete'){T[t]=tb.filter(function(r){return rows.indexOf(r)<0});return Promise.resolve({data:null,error:null})}
+      var out=rows.map(function(r){return Object.assign({},r)});
+      return Promise.resolve({data:single?(out[0]||null):out,error:null})
+    }
+    return o
+  }
+  var meP=prof(me);
+  return {
+    from:q,
+    rpc:function(n,a){
+      var r=null;
+      if(n==='public_coach')r=card(a.cid);
+      else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
+      else if(n==='detach_athlete'){var p=prof(a.pid);if(p){p.coach_id=null;p.role='pending'}}
+      else if(n==='adopt_athlete'){var p2=prof(a.pid);r=p2?p2.athlete_id:null}
+      return Promise.resolve({data:r,error:null})
+    },
+    auth:{
+      getSession:function(){return Promise.resolve({data:{session:{user:{id:me,email:meP.email}}}})},
+      onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}},
+      signOut:function(){return Promise.resolve({})},
+      signInWithPassword:function(){return Promise.resolve({error:null})},updateUser:function(){return Promise.resolve({error:null})},
+      resetPasswordForEmail:function(){return Promise.resolve({error:null})},signInWithOAuth:function(){return Promise.resolve({error:null})}
+    },
+    functions:{invoke:function(n,o){
+      var b=(o&&o.body)||{},p=prof(b.id);
+      if(n==='admin-users'&&p){
+        if(b.action==='update')Object.assign(p,{first_name:b.first||p.first_name,last_name:b.last||p.last_name,email:b.email||p.email,phone:b.phone||'',programme:b.programme!==undefined?b.programme:p.programme,level:b.level!==undefined?b.level:p.level},b.coach_id!==undefined?{coach_id:b.coach_id||null}:{});
+        if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
+      }
+      return Promise.resolve({data:{ok:true},error:null})
+    }},
+    storage:{from:function(){return {upload:function(){return Promise.resolve({error:null})},getPublicUrl:function(){return {data:{publicUrl:''}}}}}}
+  }
+};
+})();

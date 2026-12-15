@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var CFG=window.MFT_CONFIG;
-var sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var sb=window.MFT_DEMO?window.MFT_demoClient(window.MFT_DEMO):window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 function tid(){return window.__editCoach&&ME&&ME.role==='admin'?window.__editCoach:ME.id}
 function setProf(d){if(window.__editCoach&&ME.role==='admin')window.__editProfile=d;else window.__myProfile=d}
 var ME=null,recovery=false,ADMIN=!!window.MFT_ADMIN;
@@ -251,6 +251,7 @@ function start(){
 sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){recovery=true;if(box)start()}});
 window.addEventListener('DOMContentLoaded',function(){
   box=document.getElementById('auth');document.body.classList.add('locked');
+  if(window.MFT_DEMO){var bar=document.createElement('div');bar.className='demo-bar';bar.textContent='Démonstration : données fictives, rien n’est enregistré.';document.body.insertBefore(bar,document.body.firstChild)}
   card('<p class="muted">Chargement…</p>');start()
 });
 })();
