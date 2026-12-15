@@ -47,3 +47,10 @@ s=s.replace('</body>','',1)
 doc='<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>\n'+s+'\n<script>'+cfg+'</script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n<script>'+shim+'</script>\n</body></html>\n'
 open(OUT,'w',encoding='utf-8').write(doc)
 print('built',len(doc))
+
+import os
+os.makedirs('docs/admin',exist_ok=True)
+adm=doc.replace('<script>'+cfg+'</script>','<script>window.MFT_ADMIN=true;</script>\n<script>'+cfg+'</script>',1)
+assert adm!=doc
+open('docs/admin/index.html','w',encoding='utf-8').write(adm)
+print('admin built')

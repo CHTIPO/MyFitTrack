@@ -4,7 +4,7 @@
 'use strict';
 var CFG=window.MFT_CONFIG;
 var sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-var ME=null,recovery=false;
+var ME=null,recovery=false,ADMIN=!!window.MFT_ADMIN;
 function fail(e){var x=new Error((e&&e.message)||'Erreur');x.code='error';throw x}
 function ok(r){if(r.error)fail(r.error);return r.data}
 /* ----- base de données ----- */
@@ -84,7 +84,14 @@ function human(e){
   return 'Une erreur est survenue. Réessayez dans un instant.';
 }
 function strong(p){return p.length>=10&&/[A-Za-z]/.test(p)&&/\d/.test(p)}
+function showAdminLogin(note){
+  card('<h1>Administration</h1><p class="muted">Accès réservé au super-administrateur. Connexion avec votre compte Google.</p>'+(note?'<p class="err" role="alert">'+note+'</p>':'')
+   +'<p class="msg err" role="alert"></p><button class="btn" type="button" id="b-google">Continuer avec Google</button>');
+  box.querySelector('#b-google').onclick=function(){var b=this;busy(b,true,'Redirection…');
+    sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error){msg('La connexion Google n’est pas encore activée. Voir le guide dans le dépôt (docs/GOOGLE.md).');busy(b,false,'Continuer avec Google')}})};
+}
 function showLogin(note){
+  if(ADMIN){showAdminLogin(note);return}
   card('<h1>Connexion</h1>'+(note?'<p class="ok-msg">'+note+'</p>':'')
    +'<form id="f-login"><label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="120"></label>'
    +'<label>Mot de passe<input type="password" name="password" required autocomplete="current-password" maxlength="200"></label>'
@@ -151,6 +158,7 @@ function start(){
     sb.from('profiles').select('id,first_name,last_name,email,role').eq('id',s.user.id).maybeSingle().then(function(p){
       if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
       ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
+      if(ADMIN&&ME.role!=='admin'){sb.auth.signOut().then(function(){showAdminLogin('Ce compte n’a pas accès à l’administration.')});return}
       enter()
     },function(){showLogin()})
   })
