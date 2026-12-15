@@ -73,3 +73,45 @@ if(!window.__cpBound){window.__cpBound=true;
     window.MFT_API.uploadCoachImage(t.getAttribute('data-upload'),f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Image enregistrée.');render(true)},function(){toast('Envoi impossible.')})
   })
 }
+function athleteCardHtml(a){
+  var p=window.__myProfile||{},own=window.__role==='coache';
+  var nm=own&&(p.first_name||p.last_name)?((p.first_name||'')+' '+(p.last_name||'')).trim():(a&&a.name)||'';
+  var med=function(u){return window.MFT_media?window.MFT_media(u):''};
+  var ban=own?med(p.banner_url):'',av=own?med(p.avatar_url):'',ini=((nm||'?').trim()[0]||'?').toUpperCase();
+  var h='<article class="cp"><div class="cp-banner">'+(ban?'<img src="'+esc(ban)+'" alt="">':'')+'</div>'
+   +'<div class="cp-head"><div class="cp-avatar">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</div>'
+   +'<div class="cp-id"><h2>'+esc(nm)+'</h2><div class="cp-sub">'+esc((a&&a.sport)||'Athlète')+'</div></div></div><div class="cp-body">';
+  if(own&&p.bio)h+='<p class="cp-bio">'+esc(p.bio)+'</p>';
+  if(a&&a.goal)h+='<p class="note"><b>Objectif :</b> '+esc(a.goal)+'</p>';
+  if(a)h+='<div class="stats"><div><b class="num">'+doneList(a.id).length+'</b><span>séances faites</span></div><div><b class="num">'+upcoming(a.id).length+'</b><span>à venir</span></div><div><b class="num">'+groups(a.id).length+'</b><span>records suivis</span></div></div>';
+  return h+'</div></article>'
+}
+function athleteEditHtml(){
+  if(window.__role!=='coache')return '';
+  var p=window.__myProfile||{};
+  return '<section class="panel"><div class="panel-h"><h2>Photo et bannière</h2></div><div class="row">'
+    +'<label>Photo de profil<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="avatar"></label>'
+    +'<label>Bannière<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="banner"></label></div>'
+    +'<div class="au-act">'+(p.avatar_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="avatar">Retirer la photo</button>':'')+(p.banner_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="banner">Retirer la bannière</button>':'')+'</div>'
+    +'<p class="small muted">JPEG, PNG ou WebP. L\'image est recadrée et réduite automatiquement.</p></section>'
+    +'<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="my-ath" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
+    +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Votre parcours, vos objectifs…">'+esc(p.bio||'')+'</textarea></label>'
+    +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
+    +'<button class="btn" type="submit">Enregistrer</button></form></section>'
+}
+function athSave(fd){
+  var g=function(k){return String(fd.get(k)||'').trim()};
+  var f={first_name:g('first'),last_name:g('last'),bio:g('bio').slice(0,500),phone:g('phone')};
+  if(!f.first_name||!f.last_name){toast('Prénom et nom sont obligatoires.');return}
+  window.MFT_API.saveMyProfile(f).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
+}
+function myCoachPanel(){
+  var c=window.__coachCard;
+  if(!c)return '<section class="panel"><div class="panel-h"><h2>Mon coach</h2></div><p class="muted small">Aucun coach rattaché pour le moment. Utilisez le lien d\'inscription de votre coach pour être rattaché.</p></section>';
+  return '<section class="panel"><div class="panel-h"><h2>Mon coach</h2></div><div class="coach-card"><b>'+esc(c.name||'')+'</b><span class="muted">'+esc(c.programme||'')+'</span></div><p><a class="btn-o" style="display:inline-block;text-decoration:none;text-align:center" href="#moncoach">Voir le profil de mon coach</a></p></section>'
+}
+function viewMonCoach(){
+  var h='<div class="ath-shell">'+heroHtml('Mon coach','')+'<div class="ath-grid"><div class="g-main"><div><a class="link" href="#profil">← Retour à mon profil</a></div>';
+  h+=window.__coachCard?coachCardHtml():'<section class="panel"><p class="muted">Aucun coach rattaché pour le moment.</p></section>';
+  return h+'</div></div></div>'
+}

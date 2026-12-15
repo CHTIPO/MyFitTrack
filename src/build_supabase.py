@@ -191,7 +191,7 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','monprofil','coache','records','profil']):['coache','records','profil'];")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','monprofil','coache','records','profil']):['coache','records','profil','moncoach'];")
 lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
@@ -270,6 +270,11 @@ lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
 .coach-card{display:flex""")
+lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach';")
+lit("r==='profil'?viewProfil():","r==='profil'?viewProfil():r==='moncoach'?viewMonCoach():")
+lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'?'profil':r):'')")
+lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}")
+
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
 """  h+='<div class="ath-grid"><div class="g-main">';
@@ -298,8 +303,9 @@ s=re.sub(r"(h\+='<section class=\"empty\"><b>Aucun record pour '.*?</section>'\n
 lit("""  var h='<div class="ath-shell">'+heroHtml('Profil','');""","""  var h='<div class="ath-shell">'+heroHtml('Profil','')+'<div class="ath-grid"><div class="g-main">';""")
 lit("""</div></section>';
   h+='<section class="panel"><div class="panel-h"><h2>Apparence</h2>""","""</div></section>';
-  h+=coachCardHtml();
-  h+='</div><aside class="g-side"><section class="panel"><div class="panel-h"><h2>Apparence</h2>""")
+  h+='</div><aside class="g-side">'+myCoachPanel()+'<section class="panel"><div class="panel-h"><h2>Apparence</h2>""")
+s=re.sub(r"h\+='<section class=\"panel\"><div class=\"who\">.*?records suivis</span></div></div></section>';",lambda m:"h+=athleteCardHtml(a)+athleteEditHtml();",s,count=1,flags=re.S)
+assert 'athleteCardHtml(a)' in s
 s=re.sub(r"(vous gérez vos séances et vos records\.'\)\+'</p></section>';\n)(.*?)  return h\+'</div>'\n\}",lambda m:m.group(1)+m.group(2)+"  return h+'</aside></div></div>'\n}",s,count=1,flags=re.S)
 lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:14px;min-width:0}.g-main,.g-side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .mini-pr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.mini-pr li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}.mini-pr li:first-child{border-top:0;padding-top:0}.mini-pr b{font-size:18px}
