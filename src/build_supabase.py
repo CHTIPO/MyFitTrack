@@ -85,18 +85,19 @@ function auRow(p){
     +(p.role==='admin'?'':auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
 }
 function viewAdminUsers(){
-  var h='<section class="panel"><div class="panel-h"><h2>Comptes</h2><span class="muted small num">'+AU.list.length+'</span></div>'
-   +'<p class="small muted">Tous les comptes existants. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; la personne devra en choisir un nouveau à la connexion. Supprimer un compte efface aussi ses données : pour un coaché, son profil, ses séances et ses records ; pour un coach, ses coachés repassent en attente. L\'adresse peut ensuite être réutilisée.</p>'
+  var ath=AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'});
+  var h='<section class="panel"><div class="panel-h"><h2>Athlètes</h2><span class="muted small num">'+ath.length+'</span></div>'
+   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail, téléphone) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface aussi ses séances et ses records ; l\'adresse peut ensuite être réutilisée.</p>'
    +(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'');
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
-  h+=AU.list.length?'<ul class="acct-list">'+AU.list.map(auRow).join('')+'</ul>':'<p class="muted">Aucun compte.</p>';
+  h+=ath.length?'<ul class="acct-list">'+ath.map(auRow).join('')+'</ul>':'<p class="muted">Aucun athlète.</p>';
   return h+'<div><button type="button" class="link" data-action="au-refresh">Actualiser</button></div></section>'
 }
 function viewAdminCoachs(){
   var cs=AU.loaded?auCoaches():[];
-  var h='<section class="panel"><div class="panel-h"><h2>Coachs</h2><span class="muted small num">'+cs.length+'</span></div><p class="small muted">Les coachs inscrits, avec les informations qu\'ils rendent visibles à tous.</p>';
+  var h='<section class="panel"><div class="panel-h"><h2>Coachs</h2><span class="muted small num">'+cs.length+'</span></div><p class="small muted">Les coachs inscrits. Vous pouvez modifier leurs informations, réinitialiser leur mot de passe ou supprimer leur compte (leurs athlètes repassent alors en attente).</p>';
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
-  h+=cs.length?'<ul class="acct-list">'+cs.map(function(p){return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="pill">'+esc(LVL[p.level]||'Niveau ?')+'</span></div><div class="small muted">'+esc(p.programme||'—')+'</div><div class="small muted">'+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s) · '+esc(p.email||'')+'</div></div></li>'}).join('')+'</ul>':'<p class="muted">Aucun coach pour le moment.</p>';
+  h+=(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'')+(cs.length?'<ul class="acct-list">'+cs.map(auRow).join('')+'</ul>':'<p class="muted">Aucun coach pour le moment.</p>');
   return h+'</section>'
 }
 function auCall(action,payload,okMsg){
@@ -110,7 +111,7 @@ function auSave(fd){
 }
 function viewSettings(){
   var h=adminHead('Administration','Comptes, coachs et accès.');
-  var tabs=[['users','Utilisateurs'],['coachs','Coachs'],['levels','Niveaux d\'accès']];
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['levels','Niveaux d\'accès']];
   var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():'<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
     +'<li><b>Admin</b><span class="pill">Gestion</span><span>Gère les comptes (modifier, réinitialiser, supprimer, rattacher à un coach). Ne programme pas de séances et ne voit pas les données d\'entraînement.</span></li>'
     +'<li><b>Coach</b><span class="pill">Programmation</span><span>S\'inscrit librement avec son programme et son niveau. Programme les séances de ses coachés et valide leur inscription via son lien.</span></li>'
