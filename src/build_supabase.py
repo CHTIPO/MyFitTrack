@@ -277,23 +277,17 @@ lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){m
 
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
-"""  h+='<div class="ath-grid"><div class="g-main">';
+"""  h+='<div class="ath-grid'+(late.length?'':' solo')+'"><div class="g-main">';
   if(list.length){h+=list.map(wodCard).join('')}
   else{
     h+='<section class="empty"><b>Rien de prévu ce jour</b><span>'+(nxt?'Prochaine séance : '+esc(fmtLong(nxt.date))+' · '+esc(nxt.title):'Votre coach n\\'a pas encore programmé de séance.')+'</span>'
       +(nxt?'<button type="button" class="btn-o" data-action="pick-day" data-id="'+esc(nxt.date)+'">Voir cette séance</button>':'')+'</section>'
   }
-  h+='</div><aside class="g-side">';
+  h+='</div>';
   if(late.length){
-    h+='<section class="panel"><div class="panel-h"><h2>À rattraper</h2><span class="pill warn num">'+late.length+'</span></div><ul class="late">'
+    h+='<aside class="g-side"><section class="panel"><div class="panel-h"><h2>À rattraper</h2><span class="pill warn num">'+late.length+'</span></div><ul class="late">'
       +late.map(function(s){return '<li><button type="button" class="late-b" data-action="pick-day" data-id="'+esc(s.date)+'"><span><b>'+esc(s.title)+'</b><small class="muted">'+esc(fmtLong(s.date))+'</small></span><span class="pill warn">En retard</span></button></li>'}).join('')+'</ul></section>'
   }
-  var soon=upcoming(a.id).filter(function(s){return s.date>dayISO}).slice(0,5);
-  h+='<section class="panel"><div class="panel-h"><h2>À venir</h2><span class="muted small num">'+soon.length+'</span></div>'
-    +(soon.length?'<ul class="late">'+soon.map(function(s){return '<li><button type="button" class="late-b" data-action="pick-day" data-id="'+esc(s.date)+'"><span><b>'+esc(s.title||'Séance')+'</b><small class="muted">'+esc(fmtLong(s.date))+'</small></span></button></li>'}).join('')+'</ul>':'<p class="muted small">Aucune autre séance programmée.</p>')+'</section>';
-  var top=groups(a.id).sort(function(x,y){return y.best.date.localeCompare(x.best.date)}).slice(0,3);
-  h+='<section class="panel"><div class="panel-h"><h2>Derniers records</h2><a class="link" href="#records">Tout voir</a></div>'
-    +(top.length?'<ul class="mini-pr">'+top.map(function(x){return '<li><span>'+esc(x.exercise)+'</span><b class="num">'+esc(fmtVal(x.best.value,x.unit))+'</b></li>'}).join('')+'</ul>':'<p class="muted small">Aucun record enregistré.</p>')+'</section>';
   return h+'</aside></div></div>'
 }""")
 lit("""  var h='<div class="ath-shell">'+heroHtml('Mes records',esc(a.name)+' · '+g.length+' exercice'+(g.length>1?'s':'')+' suivi'+(g.length>1?'s':'')+(RO?' · lecture seule':''));""",
@@ -317,6 +311,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
   .bar{left:0;top:0;bottom:0;transform:none;width:232px;max-width:none;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:4px;border:0;border-right:1px solid var(--line);border-radius:0;padding:78px 12px 16px}
   .bar::before{content:"MyFitTrack";position:absolute;top:22px;left:24px;font-family:var(--font-display);font-weight:700;font-size:26px;letter-spacing:.02em;color:var(--ink)}
   .bar a{flex-direction:row;gap:12px;padding:12px 14px;font-size:15px;border-radius:12px}.bar a[aria-current="page"]{background:var(--ath-soft)}.bar svg{width:22px;height:22px}
+  .ath-grid.solo{grid-template-columns:minmax(0,1fr)}
   .ath-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
   .g-side{position:sticky;top:16px}
   .hero{padding:22px 26px;border-radius:20px}.hero-top{grid-template-columns:minmax(0,1fr) 36px}.hero-av{display:none}.hero h1{text-align:left;font-size:34px}.hero-sub,.hero-month{text-align:left;font-size:14px}.hero-who{justify-content:flex-start}
