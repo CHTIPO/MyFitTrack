@@ -178,3 +178,20 @@ if(!window.__cqBound){window.__cqBound=true;
     CP.q=t.value;clearTimeout(CP.t);CP.t=setTimeout(progLoad,250)
   })
 }
+
+var PUB={q:'',progs:null,t:0};
+function pubResHtml(){
+  if(!PUB.progs)return '<p class="muted">Chargement…</p>';
+  if(!PUB.progs.length)return '<p class="muted">Aucune programmation publique ne correspond.</p>';
+  var LVN={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
+  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'</li>'}).join('')+'</ul>'
+}
+function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
+function viewPublic(){
+  if(!PUB.progs)pubLoad();
+  return adminHead('Programmations publiques','Les programmations publiées par tous les coachs, ouvertes à tous.')
+    +'<section class="panel"><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section></div>'
+}
+if(!window.__pubBound){window.__pubBound=true;
+  document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})
+}
