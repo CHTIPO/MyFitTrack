@@ -333,8 +333,17 @@ b.rv{color:var(--accent);font-weight:700}
 @media (max-width:520px){.cp-banner{height:100px}}
 .sup-seg{display:flex;gap:6px;flex-wrap:wrap}.sup-seg button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.sup-seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .sup-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.sup-cols h3{margin:0 0 6px;font-size:15px}.sup-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
-.sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%}.sup-frame.mob{width:390px}.sup-frame iframe{display:block;width:100%;height:680px;border:0}
+.sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%}.sup-frame.mob{width:390px}.sup-frame.tab{width:820px}.sup-frame iframe{display:block;width:100%;height:clamp(520px,78vh,860px);border:0}
 .demo-bar{background:var(--accent-soft);color:var(--accent);text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
+@media (max-width:620px){.top-r{flex-wrap:nowrap}.top-r .burger{min-width:0}.burger-btn{min-width:0}.burger-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logout{padding:0 10px;font-size:13px}}
+:root{--ath-w:480px}
+@media (min-width:700px){:root{--ath-w:680px}}
+@media (min-width:1100px){:root{--ath-w:860px}}
+.ath-shell:not(.wide){max-width:var(--ath-w)}.bar{max-width:var(--ath-w)}
+@media (min-width:1100px){.ath-shell:not(.wide) .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+@media (max-width:380px){.auth-card{padding:20px}.brand{font-size:26px}.brand small{display:none}.cp-head{padding:0 12px}.cp-body{padding:12px}}
+@media (pointer:coarse){.link,.btn-o,.btn-g,.adm-tabs button,.sup-seg button,.cp-soc,.logout{min-height:44px}.link{padding:10px 6px}.au-act,.mem-act{gap:6px 14px}select,input,textarea{font-size:16px}}
+@media (max-height:480px) and (orientation:landscape){.bar{position:static;transform:none;max-width:none;border-radius:12px;margin-top:12px}body.ath-mode{padding-bottom:16px}}
 .mem{flex-wrap:wrap}.mem-act{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
@@ -991,8 +1000,8 @@ function viewSupervision(){
   var h='<section class="panel"><div class="panel-h"><h2>Supervision</h2></div><p class="small muted">Visualisez ce que voit chaque rôle. L\'aperçu utilise des données fictives : aucune donnée réelle n\'est affichée, rien n\'est enregistré, et vous pouvez tout essayer.</p>'
     +'<div class="sup-seg" role="group" aria-label="Rôle">'+Object.keys(SUP_ROLES).map(function(k){return '<button type="button" data-action="sup-role" data-id="'+k+'" aria-pressed="'+(SUP.role===k)+'">'+esc(SUP_ROLES[k].label)+'</button>'}).join('')+'</div>'
     +'<div class="sup-cols"><div><h3>Voit <span class="pill">'+esc(r.pill)+'</span></h3>'+supList(r.sees)+'</div><div><h3>Peut</h3>'+supList(r.can)+'</div><div><h3>Ne voit pas</h3>'+supList(r.no)+'</div></div>'
-    +'<div class="sup-seg" role="group" aria-label="Affichage"><button type="button" data-action="sup-w" data-id="desktop" aria-pressed="'+(SUP.w==='desktop')+'">Ordinateur</button><button type="button" data-action="sup-w" data-id="mobile" aria-pressed="'+(SUP.w==='mobile')+'">Mobile</button></div>'
-    +'<div class="sup-frame '+(SUP.w==='mobile'?'mob':'')+'"><iframe title="Aperçu : '+esc(r.label)+'" src="'+esc(src)+'" loading="lazy"></iframe></div></section>';
+    +'<div class="sup-seg" role="group" aria-label="Affichage"><button type="button" data-action="sup-w" data-id="desktop" aria-pressed="'+(SUP.w==='desktop')+'">Ordinateur</button><button type="button" data-action="sup-w" data-id="tablet" aria-pressed="'+(SUP.w==='tablet')+'">Tablette</button><button type="button" data-action="sup-w" data-id="mobile" aria-pressed="'+(SUP.w==='mobile')+'">Mobile</button></div>'
+    +'<div class="sup-frame '+(SUP.w==='mobile'?'mob':SUP.w==='tablet'?'tab':'')+'"><iframe title="Aperçu : '+esc(r.label)+'" src="'+esc(src)+'" loading="lazy"></iframe></div></section>';
   return h
 }
 function viewSettings(){
