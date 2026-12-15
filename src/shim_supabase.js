@@ -15,8 +15,9 @@ var DOC=['athletes','sessions','records'];
 function fromRow(r){return Object.assign({},r.data,{id:r.id})}
 function load(c){
   if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
-  if(c==='members')return sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']).then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})});
-  if(c==='requests')return sb.from('profiles').select('id,first_name,last_name,email,created_at').eq('role','pending').then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email}})});
+  if(ME.role==='admin'&&(c==='members'||c==='requests'))return Promise.resolve([]);
+  if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})})}
+  if(c==='requests'){var qr=sb.from('profiles').select('id,first_name,last_name,email,created_at').eq('role','pending');if(ME.role==='coach')qr=qr.eq('coach_id',ME.id);return qr.then(function(r){return ok(r).map(function(p){return {id:p.id,at:Date.parse(p.created_at)||0,firstName:p.first_name,lastName:p.last_name,email:p.email}})})}
   return Promise.resolve([]);
 }
 function write(c,id,v){
@@ -26,7 +27,7 @@ function write(c,id,v){
     if(c!=='athletes')row.athlete_id=data.athleteId;
     return sb.from(c).update(row).eq('id',id).select('id').then(function(r){
       if(ok(r).length)return;
-      row.id=id;return sb.from(c).insert(row).then(ok)
+      row.id=id;if(c==='athletes')row.coach_id=ME.id;return sb.from(c).insert(row).then(ok)
     })
   }
   if(c==='members')return sb.from('profiles').update({role:v.role==='observateur'?'observateur':'coache',athlete_id:v.athleteId||null}).eq('id',id).select('id').then(function(r){if(!ok(r).length)fail({message:'Refusé'})});
@@ -35,7 +36,7 @@ function write(c,id,v){
 function remove(c,id){
   if(DOC.indexOf(c)>=0)return sb.from(c).delete().eq('id',id).then(ok);
   if(c==='members')return sb.from('profiles').update({role:'pending',athlete_id:null}).eq('id',id).then(ok);
-  if(c==='requests')return sb.from('profiles').update({role:'refused'}).eq('id',id).then(ok);
+  if(c==='requests')return sb.from('profiles').update({role:'refused'}).eq('id',id).eq('role','pending').then(ok);
   return Promise.resolve();
 }
 var DB={collection:function(c){return {
@@ -52,10 +53,10 @@ var DB={collection:function(c){return {
   }}
 }}};
 var USER={
-  me:function(){return Promise.resolve({id:ME.id,name:ME.name,canEdit:ME.role==='admin'})},
+  me:function(){return Promise.resolve({id:ME.id,name:ME.name,canEdit:ME.role==='admin'||ME.role==='coach'})},
   id:function(){return Promise.resolve(ME.id)},
-  isOwner:function(){return Promise.resolve(ME.role==='admin')},
-  canEdit:function(){return Promise.resolve(ME.role==='admin')},
+  isOwner:function(){return Promise.resolve(ME.role==='admin'||ME.role==='coach')},
+  canEdit:function(){return Promise.resolve(ME.role==='admin'||ME.role==='coach')},
   profiles:function(ids){
     if(!ids||!ids.length)return Promise.resolve({});
     return sb.from('profiles').select('id,first_name,last_name,email').in('id',ids).then(function(r){var o={};(r.data||[]).forEach(function(p){o[p.id]={name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email||''}});return o},function(){return {}})
@@ -70,7 +71,8 @@ var USER={
 
 /* ----- administration des comptes (lecture directe protégée par RLS ; actions sensibles via la fonction serveur admin-users) ----- */
 window.MFT_API={
-  accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,phone,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
+  saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',ME.id).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});window.__myProfile=d[0];return d[0]})},
+  accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
   call:function(action,payload){
     return sb.functions.invoke('admin-users',{body:Object.assign({action:action},payload)}).then(function(r){
       if(r.error){
@@ -113,23 +115,53 @@ function showLogin(note){
    +'<div class="auth-links"><button type="button" class="link" id="b-forgot">Mot de passe oublié</button><button type="button" class="btn-o" id="b-signup">Créer mon compte</button></div>');
   box.querySelector('#f-login').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Connexion…');
     sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Se connecter')}else start()})};
-  box.querySelector('#b-signup').onclick=showSignup;
+  box.querySelector('#b-signup').onclick=function(){showSignup()};
   box.querySelector('#b-forgot').onclick=showForgot;
 }
-function showSignup(){
-  card('<h1>Créer mon compte</h1><p class="muted">Renseignez votre identité : un mot de passe temporaire vous sera envoyé par e-mail. Vous devrez le remplacer dès votre première connexion.</p>'
-   +'<form id="f-signup"><div class="row"><label>Prénom<input name="first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" required maxlength="60" autocomplete="family-name"></label></div>'
-   +'<label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>'
-   +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'
-   +'<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>');
-  box.querySelector('#b-back').onclick=function(){showLogin()};
-  box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
-    fetch(CFG.url+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify({first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim()})})
-      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
-      .then(function(x){
-        if(!x.ok){msg(x.j.error||'La création a échoué. Réessayez dans un instant.');busy(b,false,'Créer mon compte');return}
-        showLogin('Si cette adresse peut être utilisée, un e-mail contenant un mot de passe temporaire vient de partir. Vérifiez aussi vos courriers indésirables.')
-      },function(){msg('Connexion impossible. Réessayez dans un instant.');busy(b,false,'Créer mon compte')})};
+var LVLS=[['debutant','Débutant'],['intermediaire','Intermédiaire'],['confirme','Confirmé'],['expert','Expert']];
+function coachParam(){var m=/[?&]coach=([0-9a-f-]{36})/i.exec(location.search);return m?m[1]:''}
+function coachCardHtml(c){return '<div class="coach-card"><b>'+esc(c.name||'')+'</b><span>'+esc(c.programme||'')+(c.level?' · '+esc((LVLS.filter(function(l){return l[0]===c.level})[0]||[0,''])[1]):'')+'</span>'+(c.contact?'<span class="small muted">'+esc(c.contact)+'</span>':'')+'</div>'}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
+function postSignup(f,b,payload){
+  fetch(CFG.url+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(payload)})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+    .then(function(x){
+      if(!x.ok){msg(x.j.error||'La création a échoué. Réessayez dans un instant.');busy(b,false,'Créer mon compte');return}
+      showLogin('Si cette adresse peut être utilisée, un e-mail contenant un mot de passe temporaire vient de partir. Vérifiez aussi vos courriers indésirables.')
+    },function(){msg('Connexion impossible. Réessayez dans un instant.');busy(b,false,'Créer mon compte')})
+}
+function showSignup(kind){
+  var cid=coachParam();kind=kind||(cid?'coachee':'coach');
+  var seg='<div class="seg" role="group" aria-label="Type de compte"><button type="button" data-k="coachee" aria-pressed="'+(kind==='coachee')+'">Je suis coaché</button><button type="button" data-k="coach" aria-pressed="'+(kind==='coach')+'">Je suis coach</button></div>';
+  var ident='<div class="row"><label>Prénom<input name="first" required maxlength="60" autocomplete="given-name"></label><label>Nom<input name="last" required maxlength="60" autocomplete="family-name"></label></div>'
+   +'<label>Adresse e-mail<input type="email" name="email" required maxlength="120" autocomplete="email"></label>';
+  var back='<div class="auth-links"><button type="button" class="link" id="b-back">Retour à la connexion</button></div>';
+  function bindSeg(){Array.prototype.forEach.call(box.querySelectorAll('.seg button'),function(x){x.onclick=function(){showSignup(x.dataset.k)}});box.querySelector('#b-back').onclick=function(){showLogin()}}
+  if(kind==='coach'){
+    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Un mot de passe temporaire vous sera envoyé par e-mail. Les informations de profil ci-dessous sont visibles par tous.</p>'
+     +'<form id="f-signup">'+ident
+     +'<label>Programme proposé<input name="programme" required maxlength="80" placeholder="Course à pied, musculation, CrossFit…"></label>'
+     +'<label>Niveau du coach<select name="level" required><option value="" selected disabled>Choisir…</option>'+LVLS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('')+'</select></label>'
+     +'<label>Contact visible par tous<input name="contact" required maxlength="200" placeholder="E-mail ou réseau social"></label>'
+     +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
+    bindSeg();
+    box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
+      postSignup(f,b,{type:'coach',first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim(),programme:f.programme.value.trim(),level:f.level.value,contact:f.contact.value.trim()})};
+    return
+  }
+  if(!cid){
+    card('<h1>Créer mon compte</h1>'+seg+'<p>Pour vous inscrire en tant que coaché, utilisez le <b>lien d’inscription de votre coach</b>.</p><p class="small muted">Chaque coach a son propre lien, que vous trouvez auprès de lui.</p>'+back);bindSeg();return
+  }
+  card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Chargement du coach…</p>'+back);bindSeg();
+  sb.rpc('public_coach',{cid:cid}).then(function(r){
+    var c=r&&r.data;
+    if(!c){card('<h1>Lien invalide</h1><p>Ce lien d’inscription n’est plus valide. Demandez-en un nouveau à votre coach.</p>'+back);box.querySelector('#b-back').onclick=function(){showLogin()};return}
+    card('<h1>Créer mon compte</h1>'+seg+'<p class="muted">Vous rejoignez ce coach. Un mot de passe temporaire vous sera envoyé par e-mail, puis votre coach validera votre accès.</p>'+coachCardHtml(c)
+     +'<form id="f-signup">'+ident+'<p class="msg err" role="alert"></p><button class="btn" type="submit">Créer mon compte</button></form>'+back);
+    bindSeg();
+    box.querySelector('#f-signup').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Création…');
+      postSignup(f,b,{type:'coachee',coach_id:cid,first:f.first.value.trim(),last:f.last.value.trim(),email:f.email.value.trim()})}
+  },function(){card('<h1>Lien invalide</h1><p>Impossible de charger ce coach. Réessayez dans un instant.</p>'+back);box.querySelector('#b-back').onclick=function(){showLogin()}})
 }
 function showForgot(){
   card('<h1>Mot de passe oublié</h1><p class="muted">Saisissez votre adresse e-mail : un lien pour choisir un nouveau mot de passe vous sera envoyé.</p>'
@@ -157,7 +189,11 @@ var entered=false;
 function enter(){
   box.hidden=true;document.body.classList.remove('locked');
   var lb=document.getElementById('logout-btn');if(lb){lb.hidden=false;lb.onclick=logout}
-  if(!entered){entered=true;sb.rpc('get_my_coach').then(function(r){window.__coachName=(r&&r.data)||''},function(){}).then(function(){window.__boot()})}
+  if(!entered){entered=true;window.__role=ME.role;
+    Promise.all([
+      sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null},function(){}),
+      sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){window.__myProfile=r.data||{}},function(){})
+    ]).then(function(){window.__boot()})}
 }
 function start(){
   sb.auth.getSession().then(function(r){

@@ -53,3 +53,9 @@ Voir `deploy/GUIDE.md` (Oracle Cloud Always Free, Caddy + HTTPS, sauvegardes). V
 ## Version GitHub Pages + Supabase (docs/)
 `docs/index.html` est généré par `python3 src/build_supabase.py` (sources : `src/cadence.html`, `src/shim_supabase.js`, `src/config.js`).
 Authentification et base : projet Supabase `myfittrack` (Paris). Les clés de `src/config.js` sont publiques ; les données sont protégées par des règles RLS (migration `myfittrack_schema_v1` dans Supabase). Le premier compte créé devient administrateur. Ne jamais mettre la clé `service_role` dans le dépôt.
+
+## Rôles
+- **Admin** (super-administrateur, Google) : gère les comptes (modifier, réinitialiser, supprimer, rattacher un coaché à un coach). Aucun accès aux données d'entraînement.
+- **Coach** : inscription libre (nom, prénom, programme, niveau, contact public). Programme ses coachés, valide les inscriptions faites via son lien `?coach=<id>`.
+- **Coaché / Observateur** : rattachés à un coach, voient uniquement leur profil.
+Les règles d'accès sont dans la base (RLS) ; migrations Supabase : `myfittrack_schema_v1`, `superadmin_google_only`, `temp_password_flow`, `profiles_phone`, `roles_coach_admin`. Fonctions serveur : `signup`, `admin-users`.
