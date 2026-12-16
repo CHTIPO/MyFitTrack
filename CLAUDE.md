@@ -94,6 +94,7 @@ Cette longue session :
 27. Mobile (≤640px), coach › Athlètes › Mes athlètes : disposition en grille (nom, rôle pleine largeur, boutons « Voir les PR » / « Profil » alignés sur 2 colonnes égales, « Retirer » centré dessous) — CSS ajouté en fin du bloc media de la section « 15 » du build.
 28. Profils coach/athlète plus lisibles : en-tête en grille (avatar chevauchant la bannière, nom/sous-titre/note sous la bannière, plus de texte sur l'image), textes 15px, titres plus grands, espacements — CSS « profils coach / athlète » dans la section 15 du build.
 29. Photo de profil agrandie (128px ordinateur, 104px mobile ≤520px) sur les profils coach/athlète.
+30. Photo de profil à côté du nom/prénom, sans chevaucher la bannière (en-tête sous la bannière, avatar centré verticalement avec le texte).
 17. Retour utilisateur : « le bouton n'existe pas et je ne peux pas l'installer » (capture Chrome Android : Installer grisé, icône G) → bouton Installer toujours visible sur tactile + fenêtre d'aide si l'installation directe n'est pas proposée.
 
 ## 7. Points ouverts / à savoir
