@@ -4,7 +4,19 @@ from PIL import Image, ImageDraw
 BG='#000000';FILL='#8198B3';OUT='#FFFFFF'
 def make(size,padfrac):
     SS=4;S=size*SS;pad=S*padfrac;w=S-2*pad;u=w/100
-    im=Image.new('RGB',(S,S),BG);d=ImageDraw.Draw(im)
+    im=Image.new('RGB',(S,S),BG)
+    # fond stylisé : halo Slate Blue sombre au centre + bandes obliques (même inclinaison que les lettres) + liseré
+    g=Image.radial_gradient('L').resize((S,S),Image.BICUBIC)            # 0 au centre -> 255 aux bords
+    glow=g.point(lambda v:int(max(0,255-v*1.15)*0.30))                    # halo doux
+    im=Image.composite(Image.new('RGB',(S,S),'#2b3a4d'),im,glow)
+    ov=Image.new('L',(S,S),0);od=ImageDraw.Draw(ov);u0=S/100
+    for i in range(-6,15):                                               # bandes obliques fines
+        x=i*13*u0;od.line([(x+0.16*S,0),(x-0.0*S,S)],fill=(46 if i%3==0 else 24),width=int((2.2 if i%3==0 else 1.2)*u0))
+    im=Image.composite(Image.new('RGB',(S,S),FILL),im,ov)
+    fr=Image.new('L',(S,S),0);fd=ImageDraw.Draw(fr);m=pad*0.55
+    if padfrac<0.19:fd.rounded_rectangle([m,m,S-m,S-m],radius=S*0.09,outline=70,width=max(2,int(0.5*u0)))   # fin liseré
+    im=Image.composite(Image.new('RGB',(S,S),FILL),im,fr)
+    d=ImageDraw.Draw(im)
     P=lambda x,y:(pad+x*u,pad+y*u)
     def paint(col,g):
         # g = épaisseur ajoutée autour de chaque forme (contour)
