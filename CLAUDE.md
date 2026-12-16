@@ -120,6 +120,7 @@ Cette longue session :
 52. Chronomètre : couleurs alignées sur la charte (plus d'orange/bleu/violet/vert) : pastilles Slate Blue, Minuteur neutre ; plein écran noir, travail #8198B3, prêt #F2F3F4, repos #929292.
 53. Chronomètre EMOM : l'intervalle se règle en minutes (0–10) + secondes (0–59) au lieu de secondes seules (`tm-min`/`tm-sec`, durée > 0 exigée) ; la valeur est mémorisée en secondes (`emom.iv`).
 54. Retour : l'aperçu Supervision (admin) montrait l'ancien EMOM (secondes seules) = version en cache. Correctifs : iframe Supervision avec paramètre anti-cache `&_=<timestamp>` (fixé par session admin, `window.__supT`) et navigations du SW en `fetch(r,{cache:'no-cache'})` (revalidation du cache HTTP de GitHub Pages, max-age ≈ 10 min). Le nouveau SW s'active seul (skipWaiting + clients.claim).
+55. Chronomètre : champs de réglage en grille fixe à 2 colonnes (`.tm-fields`, `align-items:end`, `.tm-f` calé en bas) → « Nombre de rounds » et « Compte à rebours de départ » (libellé sur 2 lignes) ont leurs cases à la même hauteur, pour tous les modes. Vérifié à 360/390/1000 px (positions des inputs mesurées).
 17. Retour utilisateur : « le bouton n'existe pas et je ne peux pas l'installer » (capture Chrome Android : Installer grisé, icône G) → bouton Installer toujours visible sur tactile + fenêtre d'aide si l'installation directe n'est pas proposée.
 
 ## 7. Points ouverts / à savoir

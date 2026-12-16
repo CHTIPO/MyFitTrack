@@ -381,8 +381,8 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .tm-pill:active{transform:scale(.98)}
 .tm-cfg{display:flex;flex-direction:column;gap:14px;max-width:520px;margin:10px auto;width:100%}
 .tm-badge{align-self:flex-start;font-weight:800;letter-spacing:.05em;padding:8px 18px;border-radius:999px}
-.tm-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tm-f{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+.tm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.tm-f{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:13px;min-width:0}
 .tm-f input{width:100%;font-size:18px}
 .tm-go{font-weight:800;font-size:18px;padding:16px;border-radius:999px;border:0;cursor:pointer}
 html.tm-open,html.tm-open body{overflow:hidden}
