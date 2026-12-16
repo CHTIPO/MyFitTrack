@@ -92,6 +92,7 @@ Cette longue session :
 25. Logo : personnage remplacé par le pictogramme fourni (suspendu, bras en V, torse en trapèze inversé, jambes écartées en V) ; barre et disques inchangés.
 26. Logo : personnage IDENTIQUE à l'image fournie (image réutilisée telle quelle : `src/assets/pictogram_ref.png`, barre du haut retirée, redimensionnée, remplie en Slate Blue + contour blanc par dilatation OpenCV) ; barre et disques inchangés.
 27. Mobile (≤640px), coach › Athlètes › Mes athlètes : disposition en grille (nom, rôle pleine largeur, boutons « Voir les PR » / « Profil » alignés sur 2 colonnes égales, « Retirer » centré dessous) — CSS ajouté en fin du bloc media de la section « 15 » du build.
+28. Profils coach/athlète plus lisibles : en-tête en grille (avatar chevauchant la bannière, nom/sous-titre/note sous la bannière, plus de texte sur l'image), textes 15px, titres plus grands, espacements — CSS « profils coach / athlète » dans la section 15 du build.
 17. Retour utilisateur : « le bouton n'existe pas et je ne peux pas l'installer » (capture Chrome Android : Installer grisé, icône G) → bouton Installer toujours visible sur tactile + fenêtre d'aide si l'installation directe n'est pas proposée.
 
 ## 7. Points ouverts / à savoir

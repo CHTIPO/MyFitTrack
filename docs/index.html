@@ -391,6 +391,25 @@ b.rv{color:var(--accent);font-weight:700}
   .hero{padding:22px 26px;border-radius:20px}.hero-top{grid-template-columns:36px minmax(0,1fr) 36px}.hero h1{text-align:left;font-size:34px}.hero-sub,.hero-month{text-align:left;font-size:14px}.hero-who{justify-content:flex-start}
   .day{padding:10px 0 9px}
 }
+/* profils coach / athlète : en-tête lisible (le texte ne chevauche plus la bannière) */
+.cp-head{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 18px;align-items:start;margin-top:-48px;padding:0 18px}
+.cp-head .cp-avatar{width:96px;height:96px;border:3px solid var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.cp-id{flex:none;padding:56px 0 2px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cp-id h2{font-size:26px;line-height:1.15;margin:0;color:var(--ink)}
+.cp-id .cp-sub{font-size:15px;line-height:1.4;color:var(--muted)}
+.cp-id .cp-rate{font-size:14px;color:var(--muted)}
+.cp-body{padding:18px 18px 22px;gap:18px;font-size:15px;line-height:1.55}
+.cp-bio,.cp-contact{font-size:15px;line-height:1.6;color:var(--ink)}
+.cp-sec{gap:10px;padding-top:16px}.cp-sec h3{font-size:18px}
+.cp-soc{font-size:15px;padding:9px 14px}
+.cp-progs li,.cp-revs li{padding:12px 14px}.cp-progs p{font-size:14px;line-height:1.45}
+.cp .stats{gap:10px}.cp .stats>div{padding:12px 8px}
+@media (max-width:520px){
+.cp-head{grid-template-columns:80px minmax(0,1fr);gap:0 14px;margin-top:-40px;padding:0 14px}
+.cp-head .cp-avatar{width:80px;height:80px;font-size:32px}
+.cp-id{padding-top:48px}.cp-id h2{font-size:22px}
+.cp-body{padding:16px 14px 20px}
+}
 /* liste « Mes athlètes » sur téléphone : nom, rôle, puis boutons alignés */
 @media (max-width:640px){
 .col>.panel .mem{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;align-items:stretch}
