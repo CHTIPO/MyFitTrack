@@ -236,6 +236,7 @@ css=""".logout{height:36px;padding:0 12px;border-radius:10px;border:1px solid va
 body.locked .top-r,body.locked #app{display:none}
 #auth{min-height:80vh;display:grid;place-items:center;padding:24px 0}
 #auth .auth-card form{display:flex;flex-direction:column;gap:12px}
+.auth-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.auth-pair button{width:100%;min-width:0;margin:0;padding:12px 8px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .auth-links{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ok-msg{color:var(--ok);font-size:14px}
 .msg:empty{display:none}

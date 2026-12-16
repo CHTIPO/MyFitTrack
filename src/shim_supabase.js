@@ -201,7 +201,7 @@ function showLogin(note){
    +'<label class="remember"><input type="checkbox" name="remember" id="remember-me"'+(remembered()?' checked':'')+'><span>Se souvenir de moi</span></label>'
    +'<p class="small muted remember-h">Vous reste connecté et retient votre e-mail sur cet appareil. Le mot de passe n\'est jamais enregistré par l\'application : votre navigateur peut le proposer.</p>'
    +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Se connecter</button></form>'
-   +'<div class="auth-links"><button type="button" class="link" id="b-forgot">Mot de passe oublié</button><button type="button" class="btn-o" id="b-signup">Créer mon compte</button></div>');
+   +'<div class="auth-pair"><button type="button" class="btn-o" id="b-forgot">Mot de passe oublié</button><button type="button" class="btn-o" id="b-signup">Créer mon compte</button></div>');
   box.querySelector('#f-login').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Connexion…');
     var rem=!!f.remember.checked,em=f.email.value.trim(),pw=f.password.value;
     lsSet('mft-remember',rem?'1':'0');if(rem)lsSet('mft-email',em);else lsDel('mft-email');
