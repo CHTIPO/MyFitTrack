@@ -329,3 +329,24 @@ RULES.extend([
  (r"^Connecté : ([^·]+)$","Connected: $1"),(r"^dernière synchronisation (.*)$","last sync $1"),
  (r"^1 activité synchronisée\.$","1 activity synced."),(r"^(\d+) activités synchronisées\.$","$1 activities synced."),
 ])
+add([
+ ("Chronomètre","Timer"),("Minuteur","Countdown"),("← Retour","← Back"),("Démarrer","Start"),
+ ("Un maximum de rounds dans le temps imparti.","As many rounds as possible within the time cap."),
+ ("Terminez le travail le plus vite possible.","Finish the work as fast as you can."),
+ ("Un nouveau travail au début de chaque intervalle.","New work at the start of every interval."),
+ ("Alternance de travail et de repos.","Alternating work and rest."),
+ ("Un compte à rebours simple.","A simple countdown."),
+ ("Minutes","Minutes"),("Secondes","Seconds"),
+ ("Temps limite en minutes (0 = aucun)","Time cap in minutes (0 = none)"),
+ ("Intervalle en secondes","Interval in seconds"),("Nombre de rounds","Number of rounds"),
+ ("Travail en secondes","Work in seconds"),("Repos en secondes","Rest in seconds"),
+ ("Compte à rebours de départ en secondes","Start countdown in seconds"),
+ ("Sons et vibrations","Sounds and vibration"),
+ ("Fermer le chronomètre","Close timer"),("Pause","Pause"),("Reprendre","Resume"),
+ ("+1 round","+1 round"),("Terminé","Done"),("Terminé !","Done!"),("Recommencer","Restart"),("Fermer","Close"),
+ ("PRÊT","READY"),("REPOS","REST"),("TRAVAIL","WORK"),
+ ("Choisissez une durée supérieure à zéro.","Choose a duration greater than zero."),
+])
+RULES.extend([
+ (r"^Round (\d+) \/ (\d+)$","Round $1 / $2"),(r"^Rounds : (\d+)$","Rounds: $1"),(r"^Temps : (.*)$","Time: $1"),
+])

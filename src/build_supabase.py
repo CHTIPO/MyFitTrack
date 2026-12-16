@@ -206,7 +206,7 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['coache','records','profil','moncoach','publiques'].concat(SETR);")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['chrono','coache','records','profil','moncoach','publiques'].concat(SETR);")
 lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():SETR.indexOf(r)>=0?viewSet(r):viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
@@ -235,7 +235,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delPro
   if(act==='menu-toggle'){""")
 lit("function viewAsPanel(){","""function coachLink(){return location.origin+location.pathname.replace(/admin\\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
-""" + I18N_JS + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + open("src/settings_menu.js",encoding="utf-8").read() + """function viewAsPanel(){""")
+""" + I18N_JS + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + open("src/settings_menu.js",encoding="utf-8").read() + open("src/timer_view.js",encoding="utf-8").read() + """function viewAsPanel(){""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil
@@ -286,8 +286,8 @@ lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
 .coach-card{display:flex""")
-lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach')||(SETR.indexOf(r)>=0&&window.__role!=='coach');")
-lit("r==='profil'?viewProfil():","r==='profil'?viewProfilRO():r==='moncoach'?viewMonCoach():SETR.indexOf(r)>=0?viewSet(r):")
+lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='chrono'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach')||(SETR.indexOf(r)>=0&&window.__role!=='coach');")
+lit("r==='profil'?viewProfil():","r==='chrono'?viewChrono():r==='profil'?viewProfilRO():r==='moncoach'?viewMonCoach():SETR.indexOf(r)>=0?viewSet(r):")
 lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'||SETR.indexOf(r)>=0?'profil':r):'')")
 lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}\n  if(kind==='set-pwd'){setPwdSave(fd);return}\n  if(kind==='set-del'){setDelSave(fd);return}\n  if(kind==='set-pause'){setPauseSave(fd);return}\n  if(kind==='set-bug'){setFeedbackSave(fd,'bug');return}\n  if(kind==='set-contact'){setFeedbackSave(fd,'contact');return}")
 
@@ -340,7 +340,7 @@ lit("  if(cpickAct(act,id))return;","  if(cpickAct(act,id))return;\n  if(progAct
 lit("  }else if(kind==='athlete'){","  }else if(progForm(kind,f,val)){\n  }else if(kind==='athlete'){")
 lit("PROG_LV_PLACEHOLDER","") if False else None
 
-lit("  var items=[['coache','Séances',ICONS.cal],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar\" aria-label=\"Navigation athlète\">'","  var items=[['coache','Séances',ICONS.cal],['publiques','<span class=\"l-full\">Programmations publiques</span><span class=\"l-short\">Publiques</span>','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"12.200\" r=\"2.100\"/><path d=\"M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200\"/></svg>'],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar bar4\" aria-label=\"Navigation athlète\">'")
+lit("  var items=[['coache','Séances',ICONS.cal],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar\" aria-label=\"Navigation athlète\">'","  var items=[['chrono','Chronomètre','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"13.500\" r=\"7.500\"/><path d=\"M12 13.500V9M9.500 2.500h5\"/></svg>'],['coache','Séances',ICONS.cal],['publiques','<span class=\"l-full\">Programmations publiques</span><span class=\"l-short\">Publiques</span>','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"12.200\" r=\"2.100\"/><path d=\"M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200\"/></svg>'],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar bar4 bar5\" aria-label=\"Navigation athlète\">'")
 
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
@@ -376,7 +376,27 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .cp-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 @media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
 .cp-cur b{white-space:normal}.cp-cur{flex-wrap:wrap}
-.bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar4 a span{font-size:11px}.l-full{display:none}}@media (min-width:900px){.bar.bar4{grid-template-columns:minmax(0,1fr)}.bar4 a{min-width:0;white-space:normal}.l-short{display:none}.bar4 a{padding:12px 10px;gap:10px}.bar4 a span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;font-size:14px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
+.tm-list{display:flex;flex-direction:column;gap:14px;max-width:520px;margin:6px auto;width:100%}
+.tm-pill{border:0;border-radius:999px;color:#fff;font-weight:800;font-size:24px;line-height:1;font-family:inherit;letter-spacing:.04em;padding:26px 20px;cursor:pointer;width:100%;text-transform:uppercase;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tm-pill:active{transform:scale(.98)}
+.tm-cfg{display:flex;flex-direction:column;gap:14px;max-width:520px;margin:10px auto;width:100%}
+.tm-badge{align-self:flex-start;color:#fff;font-weight:800;letter-spacing:.05em;padding:8px 18px;border-radius:999px}
+.tm-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tm-f{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+.tm-f input{width:100%;font-size:18px}
+.tm-go{color:#fff;font-weight:800;font-size:18px;padding:16px;border-radius:999px;border:0;cursor:pointer}
+html.tm-open,html.tm-open body{overflow:hidden}
+.tm-run{--tm:#E98A1D;position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.tm-top{display:flex;justify-content:space-between;align-items:center;font-size:18px;letter-spacing:.08em}
+.tm-x{background:#242424;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
+.tm-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:0}
+.tm-phase{font-size:28px;font-weight:800;letter-spacing:.12em;color:var(--tm);min-height:34px}
+.tm-time{font-size:min(26vw,200px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--tm)}
+.tm-sub{font-size:22px;min-height:28px;color:#F2F3F4}
+.tm-ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.tm-ctl button,.tm-plus,.tm-fin{background:#242424;color:#fff;border:0;border-radius:999px;font-size:18px;font-weight:700;padding:14px 28px;cursor:pointer}
+.tm-plus,.tm-fin{background:var(--tm)}
+.bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar5{grid-template-columns:repeat(5,minmax(0,1fr))}.bar5 a span{font-size:10px}.bar4 a span{font-size:11px}.l-full{display:none}}@media (min-width:900px){.bar.bar4{grid-template-columns:minmax(0,1fr)}.bar4 a{min-width:0;white-space:normal}.l-short{display:none}.bar4 a{padding:12px 10px;gap:10px}.bar4 a span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;font-size:14px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
 .cp-det{margin-top:8px;width:100%}.cp-det summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}.cp-sess{display:flex;flex-direction:column;gap:10px;margin-top:8px}.cp-sess .wod{margin:0;box-shadow:none}.cp-full{flex:1 1 100%;min-width:0}
 .pd-sess{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.pd-blk{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .prog-view .wod-h .pill,.prog-view .wk .num,.prog-view .wk-bar{display:none}
