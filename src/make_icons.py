@@ -12,29 +12,33 @@ def make(size,padfrac):
             q=[P(*t) for t in pts];r=(wd/2+g)*u
             d.line(q,fill=col,width=int(2*r),joint='curve')
             for x,y in q:d.ellipse([x-r,y-r,x+r,y+r],fill=col)
-        def rect(x0,y0,x1,y1,r=0.7):
-            a=P(x0-g,y0-g);b=P(x1+g,y1+g);d.rounded_rectangle([*a,*b],radius=(r+g)*u,fill=col)
+        def rect(x0,y0,x1,y1,r=0):
+            a=P(x0-g,y0-g);b=P(x1+g,y1+g);d.rounded_rectangle([*a,*b],radius=(r+g)*u if g else r*u,fill=col)
         def poly(pts):
             q=[P(*t) for t in pts];d.polygon(q,fill=col)
             line(pts+[pts[0]],0)   # arrondit le pourtour (et épaissit de g)
         def disc(cx,cy,rad):
             x,y=P(cx,cy);r=(rad+g)*u;d.ellipse([x-r,y-r,x+r,y+r],fill=col)
-        # barre
-        rect(5,12.2,95,16.8,0.6)
-        # disques rectangulaires (grands puis petits, de chaque côté)
-        rect(12,3,19,26);rect(81,3,88,26)
-        rect(20,7,25,22);rect(75,7,80,22)
-        rect(7,10,11,19,0.5);rect(89,10,93,19,0.5)   # arrêts de disques
+        def tap(p0,w0,p1,w1):
+            # membre effilé : largeur w0 en p0, w1 en p1
+            import math
+            dx,dy=p1[0]-p0[0],p1[1]-p0[1];L=math.hypot(dx,dy);nx,ny=-dy/L,dx/L
+            poly([(p0[0]+nx*w0/2,p0[1]+ny*w0/2),(p1[0]+nx*w1/2,p1[1]+ny*w1/2),(p1[0]-nx*w1/2,p1[1]-ny*w1/2),(p0[0]-nx*w0/2,p0[1]-ny*w0/2)])
+        # barre fine
+        rect(3,15.1,97,16.9,0)
+        # piles de disques rectangulaires (angles vifs), de plus en plus petits vers l'intérieur
+        for sx in (1,-1):
+            X=lambda x:50+sx*(x-50)
+            for (xa,xb,ya,yb) in [(10,14.2,2,30),(15.1,19.1,5,27),(20,23.8,8.5,23.5)]:
+                x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
         # tête et cou
-        disc(50,30.5,6.6);line([(50,36),(50,43)],4.2)
-        # bras (prise large)
-        line([(42,44),(31,14.5)],5.2);line([(58,44),(69,14.5)],5.2)
-        # buste (épaules larges, taille fine)
-        poly([(40,43),(60,43),(56.5,66),(43.5,66)])
-        # bassin + jambes en squat profond
-        line([(45,66),(31.5,77.5),(38,92.5)],7);line([(55,66),(68.5,77.5),(62,92.5)],7)
-        # pieds
-        rect(30,92,45,95.5,1.2);rect(55,92,70,95.5,1.2)
+        disc(50,30.5,6.8);tap((50,35),5,(50,43),7)
+        # bras en V, effilés vers les mains
+        tap((39.5,44),7,(31,16),3.6);tap((60.5,44),7,(69,16),3.6)
+        # buste en trapèze, épaules larges, taille fine
+        poly([(36.5,43),(63.5,43),(58.5,64),(41.5,64)])
+        # jambes droites écartées (V inversé), effilées vers les chevilles
+        tap((46,62),9,(36,94),4.6);tap((54,62),9,(64,94),4.6)
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
