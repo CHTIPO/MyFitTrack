@@ -102,6 +102,7 @@ Cette longue session :
 34. Logo : personnage retiré, remplacé par les initiales « MFT » stylisées (lettres italiques à angles vifs dessinées en polygones dans `make_icons.py`) sous la barre à disques rectangulaires ; mêmes couleurs (Slate Blue sur noir) + contour blanc fin. `src/assets/pictogram_ref.png` n'est plus utilisé (plus de dépendance numpy/opencv).
 35. Logo : barre d'haltère et disques retirés ; seules les initiales « MFT » stylisées restent, centrées (Slate Blue sur noir, contour blanc fin).
 36. Logo : fond stylisé (halo Slate Blue sombre au centre, fines bandes obliques de même inclinaison que les lettres, liseré arrondi — liseré absent sur l'icône maskable) ; lettres MFT inchangées.
+37. Logo plus visible : fond plus contrasté (halo, bandes et liseré plus clairs), contour blanc plus épais, lettres plus grandes (marges réduites : 8,5 % / 10 % / maskable 17 %).
 17. Retour utilisateur : « le bouton n'existe pas et je ne peux pas l'installer » (capture Chrome Android : Installer grisé, icône G) → bouton Installer toujours visible sur tactile + fenêtre d'aide si l'installation directe n'est pas proposée.
 
 ## 7. Points ouverts / à savoir

@@ -7,14 +7,14 @@ def make(size,padfrac):
     im=Image.new('RGB',(S,S),BG)
     # fond stylisé : halo Slate Blue sombre au centre + bandes obliques (même inclinaison que les lettres) + liseré
     g=Image.radial_gradient('L').resize((S,S),Image.BICUBIC)            # 0 au centre -> 255 aux bords
-    glow=g.point(lambda v:int(max(0,255-v*1.15)*0.30))                    # halo doux
-    im=Image.composite(Image.new('RGB',(S,S),'#2b3a4d'),im,glow)
+    glow=g.point(lambda v:int(max(0,255-v*1.15)*0.55))                    # halo doux
+    im=Image.composite(Image.new('RGB',(S,S),'#34475e'),im,glow)
     ov=Image.new('L',(S,S),0);od=ImageDraw.Draw(ov);u0=S/100
     for i in range(-6,15):                                               # bandes obliques fines
-        x=i*13*u0;od.line([(x+0.16*S,0),(x-0.0*S,S)],fill=(46 if i%3==0 else 24),width=int((2.2 if i%3==0 else 1.2)*u0))
+        x=i*13*u0;od.line([(x+0.16*S,0),(x-0.0*S,S)],fill=(90 if i%3==0 else 48),width=int((2.2 if i%3==0 else 1.2)*u0))
     im=Image.composite(Image.new('RGB',(S,S),FILL),im,ov)
-    fr=Image.new('L',(S,S),0);fd=ImageDraw.Draw(fr);m=pad*0.55
-    if padfrac<0.19:fd.rounded_rectangle([m,m,S-m,S-m],radius=S*0.09,outline=70,width=max(2,int(0.5*u0)))   # fin liseré
+    fr=Image.new('L',(S,S),0);fd=ImageDraw.Draw(fr);m=S*0.035
+    if padfrac<0.15:fd.rounded_rectangle([m,m,S-m,S-m],radius=S*0.09,outline=120,width=max(2,int(0.5*u0)))   # fin liseré
     im=Image.composite(Image.new('RGB',(S,S),FILL),im,fr)
     d=ImageDraw.Draw(im)
     P=lambda x,y:(pad+x*u,pad+y*u)
@@ -44,9 +44,9 @@ def make(size,padfrac):
         letter([(10,86),(10,38),(20,38),(25,58),(30,38),(40,38),(40,86),(31,86),(31,62),(28,72),(22,72),(19,62),(19,86)])   # M
         letter([(45,86),(45,38),(67,38),(67,46),(54,46),(54,58),(64,58),(64,66),(54,66),(54,86)])                              # F
         letter([(70,38),(94,38),(94,46),(86,46),(86,86),(77,86),(77,46),(70,46)])                                               # T
-    paint(OUT,0.85)   # contour blanc fin
+    paint(OUT,1.5)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
-for n,sz,p in [('icon-192',192,0.125),('icon-512',512,0.125),('icon-maskable-512',512,0.2),('apple-touch-icon',180,0.15)]:
+for n,sz,p in [('icon-192',192,0.085),('icon-512',512,0.085),('icon-maskable-512',512,0.17),('apple-touch-icon',180,0.1)]:
     make(sz,p).save(f'docs/icons/{n}.png')
 print('ok')
