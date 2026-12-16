@@ -32,14 +32,18 @@ def make(size,padfrac):
             X=lambda x:50+sx*(x-50)
             for (xa,xb,ya,yb) in [(9,12.6,9,23),(13.5,17.5,5.5,26.5),(18.4,23.2,2,30)]:
                 x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
-        # tête et cou
-        disc(50,30.5,7);tap((50,35),5.5,(50,44),8)
-        # bras en V, effilés vers les mains
-        tap((40.5,45),8,(31,16.5),4.4);tap((59.5,45),8,(69,16.5),4.4)
-        # buste en trapèze, épaules larges, taille fine
-        poly([(38,44.5),(62,44.5),(57.5,63),(42.5,63)],5)
-        # jambes droites écartées (V inversé), effilées vers les chevilles
-        tap((46.5,62),9.5,(37,92.5),5.4);tap((53.5,62),9.5,(63,92.5),5.4)
+        # --- personnage : squelette de capsules effilées, proportions naturelles ---
+        disc(50,29,6.6)                                   # tête
+        tap((50,34),4.6,(50,42),6.4)                      # cou
+        tap((50,44),17,(50,60),10.5)                      # thorax -> taille
+        tap((50,60),10.5,(50,67),12)                      # bassin
+        for sx in (1,-1):
+            M=lambda x:50+sx*(x-50)
+            tap((M(41),44),6,(M(34.5),30),5)              # épaule -> coude (légèrement écarté)
+            tap((M(34.5),30),5,(M(31),16.5),3.8)          # coude -> main sur la barre
+            tap((M(45.5),65),9,(M(41.5),80),6.4)          # cuisse
+            tap((M(41.5),80),6.4,(M(37.5),93),4.4)        # mollet
+            tap((M(37.5),93.2),4.4,(M(33),95.4),3.4)      # pied
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
