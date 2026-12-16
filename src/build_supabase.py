@@ -404,6 +404,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .cp-body{padding:16px 14px 20px}
 }
 /* roue crantée + menu latéral de réglages */
+.user-app #logout-btn,.user-app #theme-btn,.user-app .hero-top [data-action="theme-toggle"]{display:none!important}
 .gear-btn{flex:none}.hd .gear-btn{margin-left:auto}
 .hd:has(>.gear-btn){flex-wrap:nowrap;align-items:flex-start}.hd:has(>.gear-btn)>div{flex:1;min-width:0}
 #set-drawer{position:fixed;inset:0;z-index:300}#set-drawer[hidden]{display:none}

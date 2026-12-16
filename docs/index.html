@@ -411,6 +411,7 @@ b.rv{color:var(--accent);font-weight:700}
 .cp-body{padding:16px 14px 20px}
 }
 /* roue crantée + menu latéral de réglages */
+.user-app #logout-btn,.user-app #theme-btn,.user-app .hero-top [data-action="theme-toggle"]{display:none!important}
 .gear-btn{flex:none}.hd .gear-btn{margin-left:auto}
 .hd:has(>.gear-btn){flex-wrap:nowrap;align-items:flex-start}.hd:has(>.gear-btn)>div{flex:1;min-width:0}
 #set-drawer{position:fixed;inset:0;z-index:300}#set-drawer[hidden]{display:none}
@@ -1350,6 +1351,8 @@ if(!window.__recBound){window.__recBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='rec-q')return;REC.q=t.value;var a=athlete(sel.me),el=document.getElementById('rec-list');if(a&&el)el.innerHTML=recListHtml(a.id);document.querySelectorAll('.rc-tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(!REC.q&&b.dataset.id===REC.tab))})})
 }
 /* ---------- Réglages : roue crantée + menu latéral (profil coach / athlète) ---------- */
+/* Déconnexion et thème : uniquement depuis la roue crantée (hors page /admin) */
+if(!window.MFT_ADMIN)document.documentElement.classList.add('user-app');
 var SETR=['modifier','mdp','options','apropos','cgu','supprimer'];
 var GEAR_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 function gearBtn(){return '<button type="button" class="icon-btn gear-btn" data-action="set-open" aria-label="Réglages" aria-haspopup="dialog">'+GEAR_SVG+'</button>'}
