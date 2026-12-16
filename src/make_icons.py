@@ -1,5 +1,5 @@
 # Génère les icônes PWA (docs/icons). À relancer seulement si le logo change.
-# Logo « MFT » stylisé sous une barre de force à disques rectangulaires, Slate Blue sur noir, fin contour blanc. Dessin supersamplé x4 (bords lisses).
+# Logo « MFT » stylisé seul, Slate Blue sur noir, fin contour blanc. Dessin supersamplé x4 (bords lisses).
 from PIL import Image, ImageDraw
 BG='#000000';FILL='#8198B3';OUT='#FFFFFF'
 def make(size,padfrac):
@@ -25,16 +25,9 @@ def make(size,padfrac):
             dx,dy=p1[0]-p0[0],p1[1]-p0[1];L=math.hypot(dx,dy);nx,ny=-dy/L,dx/L
             poly([(p0[0]+nx*w0/2,p0[1]+ny*w0/2),(p1[0]+nx*w1/2,p1[1]+ny*w1/2),(p1[0]-nx*w1/2,p1[1]-ny*w1/2),(p0[0]-nx*w0/2,p0[1]-ny*w0/2)])
             disc(p0[0],p0[1],w0/2);disc(p1[0],p1[1],w1/2)
-        # barre fine
-        rect(3,15.1,97,16.9,0)
-        # piles de disques rectangulaires (angles vifs), de plus en plus petits vers l'intérieur
-        for sx in (1,-1):
-            X=lambda x:50+sx*(x-50)
-            for (xa,xb,ya,yb) in [(9,12.6,9,23),(13.5,17.5,5.5,26.5),(18.4,23.2,2,30)]:
-                x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
         # --- initiales « MFT » stylisées (italique, angles vifs), sous la barre ---
         K=0.16;Y1=86
-        Sk=lambda x,y:(x+(Y1-y)*K-6,y)
+        Sk=lambda x,y:(x+(Y1-y)*K-6,y-12)
         def letter(pts):poly([Sk(x,y) for x,y in pts],0)
         letter([(10,86),(10,38),(20,38),(25,58),(30,38),(40,38),(40,86),(31,86),(31,62),(28,72),(22,72),(19,62),(19,86)])   # M
         letter([(45,86),(45,38),(67,38),(67,46),(54,46),(54,58),(64,58),(64,66),(54,66),(54,86)])                              # F
