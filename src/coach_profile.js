@@ -20,7 +20,6 @@ function coachEditor(adm){
     +'<label>LinkedIn<input type="url" name="linkedin" maxlength="200" value="'+esc(p.linkedin||'')+'" placeholder="https://www.linkedin.com/in/votre-profil"></label>'
     +'<label>Lien personnalisé<input type="url" name="website" maxlength="300" value="'+esc(p.website||'')+'" placeholder="https://votre-site.fr"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>';
-  h+=progBuilderHtml();
   return h+'</div>'
 }
 function myCoachSave(fd){
@@ -76,8 +75,9 @@ function pdAct(act,id){
   if(act==='pd-sdel'){PD.sessions.splice(+id,1);render(true);return true}
   if(act==='pd-badd'){var x=PD.sessions[+id];if(x){if(x.blocks.length>=8){toast('8 blocs maximum.');return true}x.blocks.push({name:'',ex:''})}render(true);return true}
   if(act==='pd-bdel'){var q=String(id).split('.'),y=PD.sessions[+q[0]];if(y){y.blocks.splice(+q[1],1);if(!y.blocks.length)y.blocks.push({name:'',ex:''})}render(true);return true}
-  if(act==='pd-cancel'){pdReset();render(true);return true}
-  if(act==='prog-edit'){
+  if(act==='pd-cancel'||act==='pd-new'){pdReset();render(true);return true}
+  if(act==='prog-edit'){return true}
+  if(act==='prog-edit-old'){
     var card=window.__editCoach?window.__editCard:window.__myCard,pr=card&&(card.programs||[]).find(function(z){return z.id===id});
     if(pr){PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})};render(true);setTimeout(function(){var e=document.getElementById('pd-panel');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
     return true
@@ -89,7 +89,7 @@ function progAdd(){
   var ss=PD.sessions.map(function(x){return {title:String(x.title||'').trim().slice(0,80),blocks:x.blocks.map(function(b){return {name:String(b.name||'').trim().slice(0,60),exercises:String(b.ex||'').split('\n').map(function(l){return l.trim().slice(0,200)}).filter(Boolean).slice(0,40),note:''}}).filter(function(b){return b.name||b.exercises.length})}}).filter(function(x){return x.title||x.blocks.length});
   if(ss.some(function(x){return !x.blocks.some(function(b){return b.exercises.length})})){toast('Chaque séance doit contenir au moins un exercice.');return}
   var p={title:t.slice(0,80),description:String(PD.description||'').trim().slice(0,300),level:String(PD.level||''),sessions:ss},id=PD.id;
-  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');pdReset();render(true)},function(){toast('Enregistrement impossible.')})
+  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');if(id)pdLoad(id);else pdReset();render(true)},function(){toast('Enregistrement impossible.')})
 }
 function reviewSave(fd){
   var c=window.__coachCard;if(!c)return;
@@ -231,17 +231,31 @@ function pubResHtml(){
   return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
 }
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
+function myPrograms(){var c=window.__myCard;return (c&&c.programs)||[]}
+function pdLoad(id){
+  var pr=myPrograms().find(function(z){return z.id===id});
+  if(!pr){pdReset();return}
+  PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})}
+}
 function viewPublic(){
   if(!PUB.progs)pubLoad();
-  return adminHead('Programmations publiques','Les programmations publiées par tous les coachs, ouvertes à tous.')
-    +'<section class="panel"><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section></div>'
+  var mine=myPrograms();
+  if(PD.id&&!mine.some(function(z){return z.id===PD.id}))pdReset();
+  var side='<aside class="panel"><div class="panel-h"><h2>Mes programmations</h2><span class="muted small num">'+mine.length+'</span></div>'
+    +'<label>Programmation<select id="pg-pick"><option value="">Nouvelle programmation</option>'+mine.map(function(z){return '<option value="'+esc(z.id)+'"'+(z.id===PD.id?' selected':'')+'>'+esc(z.title)+'</option>'}).join('')+'</select></label>'
+    +'<button type="button" class="btn-o" data-action="pd-new">+ Créer une nouvelle programmation</button></aside>';
+  var main='<div class="col">'+progBuilderHtml()
+    +(PD.id?'<p class="del-row"><button type="button" class="btn-g" data-action="prog-del" data-id="'+esc(PD.id)+'">Supprimer cette programmation</button></p>':'')
+    +'<section class="panel"><div class="panel-h"><h2>Programmations de tous les coachs</h2></div><p class="small muted">Ouvertes à tous, sans être rattaché au coach qui les a créées.</p>'
+    +'<label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section></div>';
+  return '<div class="col"><div class="hd"><div><span class="eyebrow">Espace coach</span><h1>Programmations publiques</h1><p class="muted">Composez vos programmations : elles sont ouvertes à tous.</p></div></div><div class="split ath-skin">'+side+main+'</div></div>'
 }
 if(!window.__pubBound){window.__pubBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})
 }
 
 if(!window.__pdBound){window.__pdBound=true;
-  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
+  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;if(t.id==='pg-pick'&&e.type==='change'){pdLoad(t.value);render(true);return}var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
   document.addEventListener('input',h);document.addEventListener('change',h)
 }
 function pubRes2(){return ''}

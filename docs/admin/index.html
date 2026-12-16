@@ -352,7 +352,7 @@ b.rv{color:var(--accent);font-weight:700}
 .cp-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 @media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
 .cp-cur b{white-space:normal}.cp-cur{flex-wrap:wrap}
-.bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar4 a span{font-size:11px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
+.bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar4 a span{font-size:11px}.l-full{display:none}}@media (min-width:900px){.bar.bar4{grid-template-columns:minmax(0,1fr)}.bar4 a{min-width:0;white-space:normal}.l-short{display:none}.bar4 a{padding:12px 10px;gap:10px}.bar4 a span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;font-size:14px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
 .cp-det{margin-top:8px;width:100%}.cp-det summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}.cp-sess{display:flex;flex-direction:column;gap:10px;margin-top:8px}.cp-sess .wod{margin:0;box-shadow:none}.cp-full{flex:1 1 100%;min-width:0}
 .pd-sess{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.pd-blk{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .cp-pub{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
@@ -717,7 +717,7 @@ function bottomBar(r){
 }
 function coachBar(r){
   var people='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500"/><circle cx="17" cy="9" r="2.800"/><path d="M17 14.300c2.300.2 4 1.800 4.600 4.700"/></svg>';
-  var items=[['coach','Programmation',ICONS.cal],['utilisateurs','Athlètes',people],['publiques','Publiques',ICONS.cup],['monprofil','Mon profil',ICONS.user]];
+  var items=[['coach','Programmation',ICONS.cal],['utilisateurs','Athlètes',people],['publiques','<span class="l-full">Programmations publiques</span><span class="l-short">Publiques</span>',ICONS.cup],['monprofil','Mon profil',ICONS.user]];
   return '<nav class="bar bar4" aria-label="Navigation coach">'+items.map(function(i){return '<a href="#'+i[0]+'"'+(r===i[0]?' aria-current="page"':'')+'>'+i[2]+'<span>'+i[1]+'</span></a>'}).join('')+'</nav>'
 }
 function wodCard(s){
@@ -891,7 +891,6 @@ function coachEditor(adm){
     +'<label>LinkedIn<input type="url" name="linkedin" maxlength="200" value="'+esc(p.linkedin||'')+'" placeholder="https://www.linkedin.com/in/votre-profil"></label>'
     +'<label>Lien personnalisé<input type="url" name="website" maxlength="300" value="'+esc(p.website||'')+'" placeholder="https://votre-site.fr"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>';
-  h+=progBuilderHtml();
   return h+'</div>'
 }
 function myCoachSave(fd){
@@ -947,8 +946,9 @@ function pdAct(act,id){
   if(act==='pd-sdel'){PD.sessions.splice(+id,1);render(true);return true}
   if(act==='pd-badd'){var x=PD.sessions[+id];if(x){if(x.blocks.length>=8){toast('8 blocs maximum.');return true}x.blocks.push({name:'',ex:''})}render(true);return true}
   if(act==='pd-bdel'){var q=String(id).split('.'),y=PD.sessions[+q[0]];if(y){y.blocks.splice(+q[1],1);if(!y.blocks.length)y.blocks.push({name:'',ex:''})}render(true);return true}
-  if(act==='pd-cancel'){pdReset();render(true);return true}
-  if(act==='prog-edit'){
+  if(act==='pd-cancel'||act==='pd-new'){pdReset();render(true);return true}
+  if(act==='prog-edit'){return true}
+  if(act==='prog-edit-old'){
     var card=window.__editCoach?window.__editCard:window.__myCard,pr=card&&(card.programs||[]).find(function(z){return z.id===id});
     if(pr){PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})};render(true);setTimeout(function(){var e=document.getElementById('pd-panel');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
     return true
@@ -960,7 +960,7 @@ function progAdd(){
   var ss=PD.sessions.map(function(x){return {title:String(x.title||'').trim().slice(0,80),blocks:x.blocks.map(function(b){return {name:String(b.name||'').trim().slice(0,60),exercises:String(b.ex||'').split('\n').map(function(l){return l.trim().slice(0,200)}).filter(Boolean).slice(0,40),note:''}}).filter(function(b){return b.name||b.exercises.length})}}).filter(function(x){return x.title||x.blocks.length});
   if(ss.some(function(x){return !x.blocks.some(function(b){return b.exercises.length})})){toast('Chaque séance doit contenir au moins un exercice.');return}
   var p={title:t.slice(0,80),description:String(PD.description||'').trim().slice(0,300),level:String(PD.level||''),sessions:ss},id=PD.id;
-  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');pdReset();render(true)},function(){toast('Enregistrement impossible.')})
+  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');if(id)pdLoad(id);else pdReset();render(true)},function(){toast('Enregistrement impossible.')})
 }
 function reviewSave(fd){
   var c=window.__coachCard;if(!c)return;
@@ -1102,17 +1102,31 @@ function pubResHtml(){
   return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
 }
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
+function myPrograms(){var c=window.__myCard;return (c&&c.programs)||[]}
+function pdLoad(id){
+  var pr=myPrograms().find(function(z){return z.id===id});
+  if(!pr){pdReset();return}
+  PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})}
+}
 function viewPublic(){
   if(!PUB.progs)pubLoad();
-  return adminHead('Programmations publiques','Les programmations publiées par tous les coachs, ouvertes à tous.')
-    +'<section class="panel"><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section></div>'
+  var mine=myPrograms();
+  if(PD.id&&!mine.some(function(z){return z.id===PD.id}))pdReset();
+  var side='<aside class="panel"><div class="panel-h"><h2>Mes programmations</h2><span class="muted small num">'+mine.length+'</span></div>'
+    +'<label>Programmation<select id="pg-pick"><option value="">Nouvelle programmation</option>'+mine.map(function(z){return '<option value="'+esc(z.id)+'"'+(z.id===PD.id?' selected':'')+'>'+esc(z.title)+'</option>'}).join('')+'</select></label>'
+    +'<button type="button" class="btn-o" data-action="pd-new">+ Créer une nouvelle programmation</button></aside>';
+  var main='<div class="col">'+progBuilderHtml()
+    +(PD.id?'<p class="del-row"><button type="button" class="btn-g" data-action="prog-del" data-id="'+esc(PD.id)+'">Supprimer cette programmation</button></p>':'')
+    +'<section class="panel"><div class="panel-h"><h2>Programmations de tous les coachs</h2></div><p class="small muted">Ouvertes à tous, sans être rattaché au coach qui les a créées.</p>'
+    +'<label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section></div>';
+  return '<div class="col"><div class="hd"><div><span class="eyebrow">Espace coach</span><h1>Programmations publiques</h1><p class="muted">Composez vos programmations : elles sont ouvertes à tous.</p></div></div><div class="split ath-skin">'+side+main+'</div></div>'
 }
 if(!window.__pubBound){window.__pubBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})
 }
 
 if(!window.__pdBound){window.__pdBound=true;
-  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
+  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;if(t.id==='pg-pick'&&e.type==='change'){pdLoad(t.value);render(true);return}var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
   document.addEventListener('input',h);document.addEventListener('change',h)
 }
 function pubRes2(){return ''}
@@ -1768,7 +1782,7 @@ window.MFT_coachCard=function(c,opt){
   h+=socials(c);
   var pr=c.programs||[];
   h+='<section class="cp-sec"><h3>Programmations <span class="muted">'+pr.length+'</span></h3>';
-  h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+sessionsHtml(p.sessions)+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-edit" data-id="'+esc(p.id)+'">Modifier</button><button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';
+  h+=pr.length?'<ul class="cp-progs">'+pr.map(function(p){return '<li><div><b>'+esc(p.title)+'</b>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+sessionsHtml(p.sessions)+'</div>'+(p.level?'<span class="pill">'+esc(LV[p.level]||'')+'</span>':'')+(opt.editPrograms?'<button type="button" class="btn-o cp-del" data-action="prog-del" data-id="'+esc(p.id)+'">Supprimer</button>':'')+'</li>'}).join('')+'</ul>':'<p class="muted">Aucune programmation publiée.</p>';
   h+='</section>';
   var rv=c.reviews||[];
   h+='<section class="cp-sec"><h3>Avis <span class="muted">'+(c.rating_count||0)+'</span></h3>';
