@@ -351,3 +351,5 @@ RULES.extend([
  (r"^Round (\d+) \/ (\d+)$","Round $1 / $2"),(r"^Rounds : (\d+)$","Rounds: $1"),(r"^Temps : (.*)$","Time: $1"),
 ])
 add([("Intervalle : minutes","Interval: minutes"),("Intervalle : secondes","Interval: seconds")])
+RULES.extend([(r"^VMA estimée : (.+?)(?: \(VO2 max ÷ 3,5\))?$","Estimated MAS: $1")])
+add([("VMA estimée :","Estimated MAS:"),("(VO2 max ÷ 3,5)","(VO2 max ÷ 3.5)")])

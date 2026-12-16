@@ -36,6 +36,9 @@ function recTabs(aid){
   if(extra.length)tabs.push({t:'Autres',cats:[{c:'Mes mouvements',col:REC_COL[5],rows:extra}]});
   return tabs
 }
+function recIsVo2(u){return u==='ml/kg/min'}
+function recVma(v){var n=Number(v);if(!isFinite(n)||n<=0)return '';return (Math.round(n/3.5*10)/10).toFixed(1).replace('.',',')+' km/h'}
+function recVmaHtml(v){var t=recVma(v);return '<p class="small rc-vma" id="rec-vma">'+(t?'VMA estimée : <b>'+esc(t)+'</b> <span class="muted">(VO2 max ÷ 3,5)</span>':'')+'</p>'}
 function recRowHtml(r,aid){
   var key=r.n+'|'+r.u,op=REC.open===key,g=r.g;
   var h='<li class="rc-row'+(op?' open':'')+'"><button type="button" class="rc-head" data-action="rec-open" data-id="'+esc(key)+'" aria-expanded="'+op+'"><span class="rc-n">'+esc(r.n)+'</span><span class="rc-v">'+(g?esc(fmtVal(g.best.value,g.unit)):'')+'</span></button>';
@@ -43,9 +46,9 @@ function recRowHtml(r,aid){
     h+='<div class="rc-body">';
     if(g){
       var dt=deltaText(g);
-      h+='<p class="small muted">Record du '+esc(fmtLong(g.best.date))+(dt?' · <span class="delta">'+dt+'</span>':'')+'</p>'+spark(g.list,g.unit)
+      h+='<p class="small muted">Record du '+esc(fmtLong(g.best.date))+(dt?' · <span class="delta">'+dt+'</span>':'')+'</p>'+(recIsVo2(g.unit)?recVmaHtml(g.best.value):'')+spark(g.list,g.unit)
         +'<ul class="hist">'+g.list.slice().reverse().map(function(x){return '<li><span class="when small muted">'+esc(fmtLong(x.date))+'</span><span>'+(x.note?'<span class="muted small">'+esc(x.note)+'</span>':'')+'</span><span class="v">'+esc(fmtVal(x.value,x.unit))+'</span>'+(RO?'<span></span>':delBtn('record',x.id))+'</li>'}).join('')+'</ul>'
-    }else h+='<p class="small muted">Aucune performance enregistrée.</p>';
+    }else h+='<p class="small muted">Aucune performance enregistrée.</p>'+(recIsVo2(r.u)?recVmaHtml(0):'');
     if(!RO)h+='<form data-form="record" class="rc-form"><input type="hidden" name="ex" value="'+esc(key)+'"><div class="row"><label>Performance<span class="valrow"><input name="value" id="rec-val" required inputmode="decimal" autocomplete="off" placeholder="'+(r.u==='chrono'?'24:35':r.u==='reps'?'12':r.u==='m'?'5,40':r.u==='ml/kg/min'?'52':'100')+'"><span class="u">'+(r.u==='chrono'?'mm:ss':esc(r.u))+'</span></span></label><label>Date<input type="date" name="date" value="'+today()+'" max="'+today()+'" required></label></div><label>Note<input name="note" maxlength="140" placeholder="Ceinture, barre guidée…"></label><p class="err" id="rec-err" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form>';
     h+='</div>'
   }
@@ -90,5 +93,5 @@ function recAct(act,id){
   return false
 }
 if(!window.__recBound){window.__recBound=true;
-  document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='rec-q')return;REC.q=t.value;var a=athlete(sel.me),el=document.getElementById('rec-list');if(a&&el)el.innerHTML=recListHtml(a.id);document.querySelectorAll('.rc-tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(!REC.q&&b.dataset.id===REC.tab))})})
+  document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='rec-val'){var f=t.form,x=f&&f.querySelector('input[name=ex]'),m=document.getElementById('rec-vma');if(x&&m&&/\|ml\/kg\/min$/.test(x.value)){var tx=recVma(parseFloat(String(t.value).replace(',','.')));m.innerHTML=tx?'VMA estimée : <b>'+esc(tx)+'</b> <span class="muted">(VO2 max ÷ 3,5)</span>':''}}if(!t||t.id!=='rec-q')return;REC.q=t.value;var a=athlete(sel.me),el=document.getElementById('rec-list');if(a&&el)el.innerHTML=recListHtml(a.id);document.querySelectorAll('.rc-tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(!REC.q&&b.dataset.id===REC.tab))})})
 }
