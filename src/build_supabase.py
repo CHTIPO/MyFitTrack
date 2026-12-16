@@ -399,8 +399,8 @@ def rename(t):
     for pat,rep in pairs: t=re.sub(pat,rep,t)
     return t
 doc=rename(doc)
-import hashlib,shutil
-build=hashlib.sha1(doc.encode('utf-8')).hexdigest()[:10]
+import hashlib,shutil,os
+build=hashlib.sha1(doc.encode('utf-8')+b''.join(open('docs/icons/'+n,'rb').read() for n in sorted(os.listdir('docs/icons')))).hexdigest()[:10]
 PWA_HEAD=('<link rel="manifest" href="manifest.webmanifest">'
  '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f4">'
  '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MyFitTrack"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
