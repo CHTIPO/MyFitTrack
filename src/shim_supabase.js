@@ -61,7 +61,7 @@ var USER={
   canEdit:function(){return Promise.resolve(ME.role==='admin'||ME.role==='coach')},
   profiles:function(ids){
     if(!ids||!ids.length)return Promise.resolve({});
-    return sb.from('profiles').select('id,first_name,last_name,email').in('id',ids).then(function(r){var o={};(r.data||[]).forEach(function(p){o[p.id]={name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email||''}});return o},function(){return {}})
+    return sb.from('profiles').select('id,first_name,last_name,email,avatar_url').in('id',ids).then(function(r){var o={};(r.data||[]).forEach(function(p){o[p.id]={name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email||'',avatar:p.avatar_url||''}});return o},function(){return {}})
   },
   search:function(q){
     if(ME.role!=='admin')return Promise.resolve([]);
@@ -87,6 +87,9 @@ window.MFT_API={
     return sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data}).then(function(){return window.MFT_API.refreshCards()}).then(function(){['athletes','sessions','records','members'].forEach(refresh)})
   },
   chooseCoach:function(cid){return sb.rpc('choose_coach',{cid:cid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
+  programFollowers:function(){return sb.rpc('coach_program_followers').then(function(r){if(r.error)fail(r.error);return r.data||[]})},
+  removeFollower:function(pid,uid){return sb.rpc('remove_program_follower',{prog:pid,uid:uid}).then(function(r){if(r.error)fail(r.error)})},
+  athleteProfile:function(uid){return sb.rpc('athlete_profile',{uid:uid}).then(function(r){if(r.error)fail(r.error);return r.data||null})},
   followProgram:function(pid,on){return sb.rpc('follow_program',{prog:pid,follow:!!on}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   setProgram:function(pid){return sb.rpc('set_program',{prog:pid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   refreshCollections:function(){['athletes','sessions'].forEach(refresh);return Promise.resolve()},

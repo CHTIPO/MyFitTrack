@@ -191,8 +191,8 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','coache','records','profil']):['coache','records','profil','moncoach','publiques'];")
-lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():viewSettings()")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil']):['coache','records','profil','moncoach','publiques'];")
+lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
 """  var h=adminHead('Athlètes','Vos athlètes et votre lien d\\'inscription.');
@@ -252,7 +252,7 @@ function prPanel(m){
   return '<div class="mem-pr">'+(g.length?'<ul>'+g.map(function(x){return '<li><b>'+esc(x.exercise)+'</b><span class="v">'+esc(fmtVal(x.best.value,x.unit))+'</span><span class="small muted">'+esc(fmtLong(x.best.date))+'</span></li>'}).join('')+'</ul>':'<p class="muted small">Aucun record enregistré pour l\\'instant.</p>')+'</div>'
 }""")
 lit("toast('Accès retiré.')","toast('Athlète retiré.')")
-lit("  if(act==='prog-del'){","  if(act==='mem-pr'){prOpen[id]=!prOpen[id];render(true);return}\n  if(act==='prog-del'){")
+lit("  if(act==='prog-del'){","  if(progAct(act,id,b))return;\n  if(act==='prog-del'){")
 lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.sup-seg button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.sup-seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .sup-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.sup-cols h3{margin:0 0 6px;font-size:15px}.sup-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%}.sup-frame.mob{width:390px}.sup-frame.tab{width:820px}.sup-frame iframe{display:block;width:100%;height:clamp(520px,78vh,860px);border:0}
@@ -277,8 +277,8 @@ lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){m
 
 # 16. Coach : même navigation que l'athlète (barre en bas / menu latéral)
 lit("    tabs.hidden=false;tabs.className='burger';","    if(window.__role==='coach'){tabs.hidden=true;tabs.innerHTML='';return}\n    tabs.hidden=false;tabs.className='burger';")
-lit("document.body.classList.toggle('ath-mode',ATH);","var CM=window.__role==='coach'&&(r==='coach'||r==='utilisateurs'||r==='publiques'||r==='monprofil');document.body.classList.toggle('coach-mode',CM);document.body.classList.toggle('ath-mode',ATH||CM);")
-lit("+(ATH?bottomBar(r==='moncoach'?'profil':r):'')","+(ATH?bottomBar(r==='moncoach'?'profil':r):'')+(CM?coachBar(r):'')")
+lit("document.body.classList.toggle('ath-mode',ATH);","var CM=window.__role==='coach'&&(r==='coach'||r==='utilisateurs'||r==='publiques'||r==='monprofil'||r==='prs'||r==='athprofil');document.body.classList.toggle('coach-mode',CM);document.body.classList.toggle('ath-mode',ATH||CM);")
+lit("+(ATH?bottomBar(r==='moncoach'?'profil':r):'')","+(ATH?bottomBar(r==='moncoach'?'profil':r):'')+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':r):'')")
 lit("document.body.classList.remove('ath-mode','ath-only');","document.body.classList.remove('ath-mode','ath-only','coach-mode');")
 lit("function wodCard(s){","""function coachBar(r){
   var people='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500"/><circle cx="17" cy="9" r="2.800"/><path d="M17 14.300c2.300.2 4 1.800 4.600 4.700"/></svg>';
@@ -290,8 +290,14 @@ function wodCard(s){""")
 # 17. Athlète : initiales du coach, coach - programmation, choix du coach / de la programmation
 lit("<header class=\"hero\"><div class=\"hero-top\"><span class=\"avatar sm hero-av\" aria-hidden=\"true\">'+esc(initials(a?a.name:''))+'</span>","<header class=\"hero\"><div class=\"hero-top\">'+heroAv(a)+'")
 lit("  var sub=esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':'');\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,","  var sub=(ACC.kind==='admin'||RO)?esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':''):coachLine();\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,")
-lit("+(CM?coachBar(r):'')","+(CM?coachBar(r):'')+cpickHtml()")
+lit("+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':r):'')","+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':r):'')+cpickHtml()")
 lit("  if(act==='menu-toggle'){","  if(cpickAct(act,id))return;\n  if(pdAct(act,id))return;\n  if(act==='menu-toggle'){")
+
+lit("function viewUsers(){\n  if(!usingDb","function viewUsersList(){\n  if(!usingDb")
+lit("mem.map(memberRow).join('')","mem.map(typeof memberRowC==='function'?memberRowC:memberRow).join('')")
+lit("names[id]={name:p.name||'',guest:!!p.guest}","if(!names[id])window.__nmNew=1;names[id]={name:p.name||'',guest:!!p.guest,avatar:p.avatar||''}")
+lit("if(n)el.textContent=n.name||'Personne non identifiée'});","if(n)el.textContent=n.name||'Personne non identifiée'});\n    if(window.__nmNew){window.__nmNew=0;if(window.__role==='coach'&&(location.hash||'')==='#utilisateurs')render(true)}")
+lit(".mem{flex-wrap:wrap}",".mem-id{display:flex;align-items:center;gap:10px;min-width:0}.mem-id b{overflow-wrap:anywhere}.cp-avatar.sm{width:40px;height:40px;border-width:1px;border-radius:50%;font-size:16px;flex:none;overflow:hidden}.cp-avatar.sm img{width:100%;height:100%;object-fit:cover}\n.ut-progs,.ut-fol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ut-prog{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:6px}.ut-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:8px;cursor:pointer;min-width:0}.ut-head .cp-t{flex:1;min-width:0}.ut-fol{padding:4px 8px 8px}.ut-empty{padding:0 10px 8px}.ut-menu .roster{display:flex;flex-direction:column;gap:6px}.ut-menu .ath{display:block;width:100%;text-align:left}.ut-menu .ath b{display:block;white-space:normal}.ut-fol .mem{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 4px}.ut-fol .mem .mem-act{margin-left:auto}\n.mem{flex-wrap:wrap}")
 
 # 18. Programmations publiques = même interface que Programmation (une programmation est un "athlète" de type programme)
 lit("function sortedAthletes(){return S.athletes.slice()","function sortedAthletes(){return S.athletes.filter(function(a){return !a.program}).slice()")
