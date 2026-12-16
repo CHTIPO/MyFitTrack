@@ -233,6 +233,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delPro
   if(act==='img-clear'){window.MFT_API.clearCoachImage(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Image retirée.');render(true)},function(){toast('Action impossible.')});return}
   if(act==='copy-link'){var li=document.getElementById('coach-link');if(li){var done=function(){toast('Lien copié.')};try{navigator.clipboard.writeText(li.value).then(done,function(){li.select();toast('Sélectionné : copiez avec Ctrl+C.')})}catch(e){li.select();toast('Sélectionné : copiez avec Ctrl+C.')}}return}
   if(act==='menu-toggle'){""")
+lit("function varChips(aid){","function varChips(aid){return recVarChips(aid)}\nfunction varChipsOld(aid){")
 lit("function viewAsPanel(){","""function coachLink(){return location.origin+location.pathname.replace(/admin\\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
 """ + I18N_JS + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + open("src/settings_menu.js",encoding="utf-8").read() + open("src/timer_view.js",encoding="utf-8").read() + """function viewAsPanel(){""")
@@ -376,6 +377,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .cp-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 @media (min-width:700px){.cp-modal{align-items:center}.cp-sheet{border-radius:18px;max-height:84vh}}
 .cp-cur b{white-space:normal}.cp-cur{flex-wrap:wrap}
+.vc-det{margin:10px 0}.vc-det summary{cursor:pointer;font-weight:600;padding:6px 0}.vc-t{margin:10px 0 4px}.chip.vc-none{opacity:.6}.chip code{font-size:12px}.rc-varline{margin:6px 0}.rc-varline code{background:var(--surface-2);padding:2px 6px;border-radius:6px}
 .tm-list{display:flex;flex-direction:column;gap:14px;max-width:520px;margin:6px auto;width:100%}
 .tm-pill{border:0;border-radius:999px;font-weight:800;font-size:24px;line-height:1;font-family:inherit;letter-spacing:.04em;padding:26px 20px;cursor:pointer;width:100%;text-transform:uppercase;border:1px solid var(--line)}
 .tm-pill:active{transform:scale(.98)}

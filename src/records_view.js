@@ -36,6 +36,29 @@ function recTabs(aid){
   if(extra.length)tabs.push({t:'Autres',cats:[{c:'Mes mouvements',col:REC_COL[5],rows:extra}]});
   return tabs
 }
+/* ---------- variables de séance pour chaque exercice Lift / Gym (@1_RM_… / @PR_…) ---------- */
+function recVarList(){
+  var out=[];
+  REC_CAT.forEach(function(T){if(T.t!=='Lift'&&T.t!=='Gym')return;T.cats.forEach(function(C){C.i.forEach(function(it){var e=recSplit(it,C.u);out.push({tab:T.t,cat:C.c,ex:e.n,u:e.u,name:varNameOf(e.n,e.u)})})})});
+  return out
+}
+var REC_VARSET=null;
+function recVarSet(){if(!REC_VARSET){REC_VARSET={};recVarList().forEach(function(v){REC_VARSET[v.name]=1})}return REC_VARSET}
+function recVarChips(aid){
+  var g=groups(aid),have={};
+  g.forEach(function(x){have[varNameOf(x.exercise,x.unit)]=x});
+  var chip=function(name,val){return '<button type="button" class="chip'+(val?'':' vc-none')+'" data-action="ins-var" data-id="'+esc(name)+'"><code>@'+esc(name)+'</code><span>'+(val?esc(val):'—')+'</span></button>'};
+  var mine=g.map(function(x){return chip(varNameOf(x.exercise,x.unit),fmtVal(x.best.value,x.unit))}).join('');
+  var h=mine?'<p class="small muted vc-t">Mes records</p><div class="chips">'+mine+'</div>':'<p class="small muted">Aucun record enregistré pour le moment : toutes les variables ci-dessous sont disponibles et prendront leur valeur dès qu\'un record sera saisi.</p>';
+  var list=recVarList(),tabs=['Lift','Gym'];
+  tabs.forEach(function(t){
+    var cats={},order=[];
+    list.filter(function(v){return v.tab===t}).forEach(function(v){if(!cats[v.cat]){cats[v.cat]=[];order.push(v.cat)}cats[v.cat].push(v)});
+    h+='<details class="vc-det"><summary>Toutes les variables '+t+'</summary>'+order.map(function(c){return '<p class="small muted vc-t">'+esc(c)+'</p><div class="chips">'+cats[c].map(function(v){var x=have[v.name];return chip(v.name,x?fmtVal(x.best.value,x.unit):'')}).join('')+'</div>'}).join('')+'</details>'
+  });
+  var known=recVarSet(),others=g.filter(function(x){return !known[varNameOf(x.exercise,x.unit)]});
+  return h+(others.length?'<p class="small muted vc-t">Autres exercices (cardio, benchmarks, perso)</p><div class="chips">'+others.map(function(x){return chip(varNameOf(x.exercise,x.unit),fmtVal(x.best.value,x.unit))}).join('')+'</div>':'')
+}
 function recIsVo2(u){return u==='ml/kg/min'}
 function recVma(v){var n=Number(v);if(!isFinite(n)||n<=0)return '';return (Math.round(n/3.5*10)/10).toFixed(1).replace('.',',')+' km/h'}
 function recVmaHtml(v){var t=recVma(v);return '<p class="small rc-vma" id="rec-vma">'+(t?'VMA estimée : <b>'+esc(t)+'</b> <span class="muted">(VO2 max ÷ 3,5)</span>':'')+'</p>'}
@@ -44,6 +67,7 @@ function recRowHtml(r,aid){
   var h='<li class="rc-row'+(op?' open':'')+'"><button type="button" class="rc-head" data-action="rec-open" data-id="'+esc(key)+'" aria-expanded="'+op+'"><span class="rc-n">'+esc(r.n)+'</span><span class="rc-v">'+(g?esc(fmtVal(g.best.value,g.unit)):'')+'</span></button>';
   if(op){
     h+='<div class="rc-body">';
+    var vn=varNameOf(r.n,r.u);if(recVarSet()[vn])h+='<p class="small rc-varline">Variable de séance : <code>@'+esc(vn)+'</code></p>';
     if(g){
       var dt=deltaText(g);
       h+='<p class="small muted">Record du '+esc(fmtLong(g.best.date))+(dt?' · <span class="delta">'+dt+'</span>':'')+'</p>'+(recIsVo2(g.unit)?recVmaHtml(g.best.value):'')+spark(g.list,g.unit)

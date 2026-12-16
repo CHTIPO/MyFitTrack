@@ -353,3 +353,6 @@ RULES.extend([
 add([("Intervalle : minutes","Interval: minutes"),("Intervalle : secondes","Interval: seconds")])
 RULES.extend([(r"^VMA estimée : (.+?)(?: \(VO2 max ÷ 3,5\))?$","Estimated MAS: $1")])
 add([("VMA estimée :","Estimated MAS:"),("(VO2 max ÷ 3,5)","(VO2 max ÷ 3.5)")])
+add([("Variable de séance :","Session variable:"),("Mes records","My records"),("Toutes les variables Lift","All Lift variables"),("Toutes les variables Gym","All Gym variables"),
+ ("Autres exercices (cardio, benchmarks, perso)","Other exercises (cardio, benchmarks, custom)"),
+ ("Aucun record enregistré pour le moment : toutes les variables ci-dessous sont disponibles et prendront leur valeur dès qu'un record sera saisi.","No record yet: all variables below are available and will take their value as soon as a record is entered.")])
