@@ -448,6 +448,9 @@ function bestRecord(aid,vname,asOf){
   recs.forEach(function(r){if(low?r.value<best.value:r.value>best.value)best=r});
   return best
 }
+/* @VMA : VMA (km/h) = meilleure VO2 max (Records › Cardio › Run) ÷ 3,5 ; avec un pourcentage → allure en min/km */
+function vmaOf(aid,asOf){var r=aid?bestRecord(aid,'PR_VO2MAX',asOf||'9999-12-31'):null;return r&&r.value>0?Math.round(r.value/3.5*10)/10:null}
+function vmaPace(kmh){var t=Math.round(3600/kmh),m=Math.floor(t/60),sec=t%60;return m+':'+(sec<10?'0':'')+sec+' /km'}
 function resolveText(text,aid,asOf,round){
   text=String(text==null?'':text);
   var out='',last=0,missing=[],m;
@@ -455,6 +458,19 @@ function resolveText(text,aid,asOf,round){
   while((m=VAR_RE.exec(text))){
     out+=esc(text.slice(last,m.index));
     var pct=m[1]?parseFloat(m[1].replace(',','.')):null,name=m[2].toUpperCase();
+    if(name==='VMA'){
+      var vma=vmaOf(aid,asOf),isP=!aid||!!(athlete(aid)||{}).program;
+      if(vma==null){
+        if(isP)out+='<span class="rv prog" title="Calculé pour chaque athlète à partir de son propre record">'+esc(pct!=null?'Allure à '+fmtNum(pct,'')+' % de la VMA':'VMA')+'</span>';
+        else{missing.push(name);var cV=typeof isCoachRole==='function'&&isCoachRole();out+=cV?'<span class="rv miss" title="Aucun record de VO2 max trouvé : la VMA est calculée à partir de la VO2 max (Records › Cardio › Run)">'+esc(m[0])+'</span>':'<span class="rv pend">'+esc(m[0])+'</span>'}
+      }else if(pct!=null&&pct>0){
+        var sp=vma*pct/100;
+        out+='<b class="rv">'+esc(vmaPace(sp))+'</b> <span class="rv-note">('+esc(fmtNum(pct,''))+' % de la VMA · '+esc(sp.toFixed(1).replace('.',','))+' km/h)</span>'
+      }else{
+        out+='<b class="rv">'+esc(vma.toFixed(1).replace('.',','))+' km/h</b> <span class="rv-note">(VMA · '+esc(vmaPace(vma))+')</span>'
+      }
+      last=m.index+m[0].length;continue
+    }
     var rec=bestRecord(aid,name,asOf),isProg=!aid||!!(athlete(aid)||{}).program;
     if(!rec&&isProg){
       out+='<span class="rv prog" title="Calculé pour chaque athlète à partir de son propre record">'+esc(progVarLabel(pct,name))+'</span>'

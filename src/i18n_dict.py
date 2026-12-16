@@ -358,3 +358,8 @@ add([("Variable de séance :","Session variable:"),("Mes records","My records"),
  ("Aucun record enregistré pour le moment : toutes les variables ci-dessous sont disponibles et prendront leur valeur dès qu'un record sera saisi.","No record yet: all variables below are available and will take their value as soon as a record is entered.")])
 RULES.extend([(r"^([\d,]+) % de 1 RM (.+)$","$1% of 1RM $2"),(r"^([\d,]+) % de record (.+)$","$1% of $2 record"),(r"^1 RM (.+)$","1RM $1")])
 add([("(record manquant)","(record missing)")])
+add([("Variable Cardio : VMA","Cardio variable: MAS"),
+ ("Allure de course : 80% @VMA donne l'allure à 80 % de la VMA (VMA = VO2 max ÷ 3,5)","Running pace: 80% @VMA gives the pace at 80% of MAS (MAS = VO2 max ÷ 3.5)"),
+ ("Aucun record de VO2 max trouvé : la VMA est calculée à partir de la VO2 max (Records › Cardio › Run)","No VO2 max record found: MAS is computed from VO2 max (Records › Cardio › Run)"),
+ ("VMA","MAS")])
+RULES.extend([(r"^Allure à ([\d,]+) % de la VMA$","Pace at $1% of MAS"),(r"^\(([\d,]+) % de la VMA · ([\d,]+) km\/h\)$","($1% of MAS · $2 km/h)"),(r"^\(VMA · (.+)\)$","(MAS · $1)")])

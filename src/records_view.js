@@ -50,6 +50,8 @@ function recVarChips(aid){
   var chip=function(name,val){return '<button type="button" class="chip'+(val?'':' vc-none')+'" data-action="ins-var" data-id="'+esc(name)+'"><code>@'+esc(name)+'</code><span>'+(val?esc(val):'—')+'</span></button>'};
   var mine=g.map(function(x){return chip(varNameOf(x.exercise,x.unit),fmtVal(x.best.value,x.unit))}).join('');
   var h=mine?'<p class="small muted vc-t">Mes records</p><div class="chips">'+mine+'</div>':'<p class="small muted">Aucun record enregistré pour le moment : toutes les variables ci-dessous sont disponibles et prendront leur valeur dès qu\'un record sera saisi.</p>';
+  var vv=vmaOf(aid,'9999-12-31');
+  h+='<details class="vc-det"><summary>Variable Cardio : VMA</summary><p class="small muted vc-t">Allure de course : <code>80% @VMA</code> donne l\'allure à 80 % de la VMA (VMA = VO2 max ÷ 3,5)</p><div class="chips">'+chip('VMA',vv!=null?vv.toFixed(1).replace('.',',')+' km/h':'')+'</div></details>';
   var list=recVarList(),tabs=['Lift','Gym'];
   tabs.forEach(function(t){
     var cats={},order=[];
@@ -61,6 +63,7 @@ function recVarChips(aid){
 }
 /* Variables dans les programmations publiques : libellé lisible (sans record) ou calcul avec les records de l'athlète connecté */
 function progVarLabel(pct,name){
+  if(name==='VMA')return pct!=null?'Allure à '+fmtNum(pct,'')+' % de la VMA':'VMA';
   var v=recVarList().filter(function(x){return x.name===name})[0];
   if(!v){return (pct!=null?fmtNum(pct,'')+' % de ':'')+'@'+name}
   return (pct!=null?fmtNum(pct,'')+' % de ':'')+(v.u==='kg'?'1 RM ':'record ')+v.ex
