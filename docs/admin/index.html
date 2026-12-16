@@ -333,7 +333,7 @@ b.rv{color:var(--accent);font-weight:700}
 @media (max-width:520px){.cp-banner{height:100px}}
 .sup-seg{display:flex;gap:6px;flex-wrap:wrap}.sup-seg button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.sup-seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .sup-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.sup-cols h3{margin:0 0 6px;font-size:15px}.sup-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
-.sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%}.sup-frame.mob{width:390px}.sup-frame.tab{width:820px}.sup-frame iframe{display:block;width:100%;height:clamp(520px,78vh,860px);border:0}
+.sup-frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);margin:0 auto;width:100%;max-width:100%;position:relative}.sup-frame iframe{display:block;border:0;width:100%;height:clamp(520px,78vh,860px);transform-origin:0 0}
 .demo-bar{background:var(--accent-soft);color:var(--accent);text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
 @media (max-width:620px){.top-r{flex-wrap:nowrap}.top-r .burger{min-width:0}.burger-btn{min-width:0}.burger-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logout{padding:0 10px;font-size:13px}}
 :root{--ath-w:480px}
@@ -1798,9 +1798,20 @@ function viewSupervision(){
     +'<div class="sup-seg" role="group" aria-label="Rôle">'+Object.keys(SUP_ROLES).map(function(k){return '<button type="button" data-action="sup-role" data-id="'+k+'" aria-pressed="'+(SUP.role===k)+'">'+esc(SUP_ROLES[k].label)+'</button>'}).join('')+'</div>'
     +'<div class="sup-cols"><div><h3>Voit <span class="pill">'+esc(r.pill)+'</span></h3>'+supList(r.sees)+'</div><div><h3>Peut</h3>'+supList(r.can)+'</div><div><h3>Ne voit pas</h3>'+supList(r.no)+'</div></div>'
     +'<div class="sup-seg" role="group" aria-label="Affichage"><button type="button" data-action="sup-w" data-id="desktop" aria-pressed="'+(SUP.w==='desktop')+'">Ordinateur</button><button type="button" data-action="sup-w" data-id="tablet" aria-pressed="'+(SUP.w==='tablet')+'">Tablette</button><button type="button" data-action="sup-w" data-id="mobile" aria-pressed="'+(SUP.w==='mobile')+'">Mobile</button></div>'
-    +'<div class="sup-frame '+(SUP.w==='mobile'?'mob':SUP.w==='tablet'?'tab':'')+'"><iframe title="Aperçu : '+esc(r.label)+'" src="'+esc(src)+'" loading="lazy"></iframe></div></section>';
+    +'<div class="sup-frame" data-w="'+(SUP.w==='mobile'?390:SUP.w==='tablet'?820:1280)+'"><iframe title="Aperçu : '+esc(r.label)+'" src="'+esc(src)+'" loading="lazy"></iframe></div></section>';
+  setTimeout(supFit,0);
   return h
 }
+/* L'aperçu est rendu à sa vraie largeur (ordinateur 1280, tablette 820, mobile 390) puis réduit pour tenir dans la page : il affiche ainsi la même mise en page que le site. */
+function supFit(){
+  var f=document.querySelector('.sup-frame'),i=f&&f.querySelector('iframe');if(!f||!i)return;
+  var w=+f.getAttribute('data-w')||1280,H=Math.max(520,Math.min(860,Math.round(innerHeight*0.78)));
+  f.style.width='100%';var avail=f.clientWidth;if(!avail)return;
+  var k=Math.min(1,avail/w);
+  f.style.width=(Math.round(w*k)+2)+'px';f.style.height=(H+2)+'px';
+  i.style.width=w+'px';i.style.height=Math.round(H/k)+'px';i.style.transform=k<1?'scale('+k+')':'none'
+}
+if(!window.__supFitBound){window.__supFitBound=true;window.addEventListener('resize',function(){supFit()})}
 function viewSettings(){
   var h=adminHead('Administration','Comptes, coachs et supervision.');
   var tabs=[['users','Athlètes'],['coachs','Coachs'],['feedback','Tickets'],['supervision','Supervision']];
