@@ -30,6 +30,7 @@ if(!window.__setBound){window.__setBound=true;
     if(k==='logout'){var lb=document.getElementById('logout-btn');if(lb)lb.click();return}
     location.hash='#'+k
   },true);
+  document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='tk-status-f'){FB.st=['new','taken','resolved'].indexOf(t.value)>=0?t.value:'all';render(true)}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=document.getElementById('set-drawer');if(d&&!d.hidden)setDrawer(false)}});
   window.addEventListener('hashchange',function(){setDrawer(false)})
 }
@@ -91,7 +92,7 @@ function viewSet(r){
 }
 
 /* ---------- Options : langue, mode pause, synchronisation, bug, contact ---------- */
-var FB={list:null,loading:false,tab:'bug',open:{}};
+var FB={list:null,loading:false,tab:'bug',open:{},st:'all'};
 var TK={list:null,loading:false,f:'open',open:{}};
 var TK_ST={new:'New',taken:'Pris en charge',resolved:'Résolu'};
 function pauseSection(){
@@ -168,9 +169,10 @@ function viewFeedbackAdmin(){
   var h='<section class="panel"><div class="panel-h"><h2>Tickets</h2></div><p class="small muted">Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l\'utilisateur reçoit une confirmation, puis une notification à chaque réponse et à la résolution.</p>';
   if(!FB.list)return h+'<p class="muted">Chargement…</p></section>';
   var cnt=function(k){return FB.list.filter(function(f){return f.kind===k&&f.status!=='resolved'}).length};
-  h+='<div class="seg seg2" role="group" aria-label="Tickets">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="tk-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>';
-  var rows=FB.list.filter(function(f){return f.kind===FB.tab}).sort(function(a,b){return (a.status==='resolved')-(b.status==='resolved')||(b.ticket||0)-(a.ticket||0)});
-  if(!rows.length)return h+'<p class="muted">'+(FB.tab==='bug'?'Aucun bug signalé pour le moment.':'Aucune demande de support pour le moment.')+'</p></section>';
+  h+='<div class="tk-bar"><div class="seg seg2" role="group" aria-label="Tickets">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="tk-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>'
+    +'<select id="tk-status-f" class="tk-filter" aria-label="Filtrer par état">'+[['all','Tous les états'],['new','New'],['taken','Pris en charge'],['resolved','Résolu']].map(function(o){return '<option value="'+o[0]+'"'+(FB.st===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>';
+  var rows=FB.list.filter(function(f){return f.kind===FB.tab&&(FB.st==='all'||f.status===FB.st)}).sort(function(a,b){return (a.status==='resolved')-(b.status==='resolved')||(b.ticket||0)-(a.ticket||0)});
+  if(!rows.length)return h+'<p class="muted">'+(FB.st!=='all'?'Aucun ticket avec cet état.':FB.tab==='bug'?'Aucun bug signalé pour le moment.':'Aucune demande de support pour le moment.')+'</p></section>';
   h+='<ul class="fb-list">'+rows.map(function(f){
     var op=!!FB.open[f.id],mail=f.mail_admin===true?'Notification envoyée':f.mail_admin===false?'Notification non envoyée':'',mu=f.mail_user===true?'Confirmation envoyée':f.mail_user===false?'Confirmation non envoyée':'';
     var r='<li class="fb'+(f.status==='resolved'?' done':'')+'"><button type="button" class="tk-head" data-action="tk-toggle" data-id="'+esc(f.id)+'" aria-expanded="'+op+'"><span class="ut-caret">'+(op?'▾':'▸')+'</span><b>'+esc(tkRef(f))+'</b>'+tkPill(f.status)+'<span class="muted small">'+esc(tkWhen(f.created_at))+'</span></button>';

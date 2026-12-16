@@ -298,3 +298,5 @@ add([
 ("Votre réponse","Your reply"),("Écrivez votre message…","Write your message…"),("Envoyer ma réponse","Send my reply"),
 ("Réponse envoyée. L'administrateur a été notifié par e-mail.","Reply sent. The administrator has been notified by email."),
 ])
+
+add([("Tous les états","All statuses"),("Filtrer par état","Filter by status"),("Aucun ticket avec cet état.","No ticket with this status.")])

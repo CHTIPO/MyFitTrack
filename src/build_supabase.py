@@ -412,6 +412,8 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .auth-lang{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--muted)}.auth-lang [aria-current="true"]{font-weight:700;text-decoration:none;color:var(--ink)}
 .au-form label.chk{flex-direction:row;align-items:flex-start;gap:10px}.au-form label.chk input{margin-top:3px;flex:none}
 .seg.seg2{grid-template-columns:repeat(2,1fr)}
+.tk-bar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.tk-bar .seg{flex:1 1 280px;width:auto;min-width:0;margin:0}
+.tk-filter{flex:0 0 auto;width:auto;min-width:170px;font:inherit;font-weight:600;padding:0 14px;min-height:51px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
 .tk-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0}
 .tk-head b{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 .tk-thread{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:10px}
