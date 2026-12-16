@@ -36,14 +36,14 @@ def make(size,padfrac):
         disc(50,29,6.6)                                   # tête
         tap((50,34),4.6,(50,42),6.4)                      # cou
         tap((50,44),17,(50,60),10.5)                      # thorax -> taille
-        tap((50,60),10.5,(50,67),12)                      # bassin
+        tap((50,60),10.5,(50,68),10.5)                    # bassin (même largeur que la taille)
         for sx in (1,-1):
             M=lambda x:50+sx*(x-50)
             tap((M(41),44),6,(M(34.5),30),5)              # épaule -> coude (légèrement écarté)
             tap((M(34.5),30),5,(M(31),16.5),3.8)          # coude -> main sur la barre
-            tap((M(45.5),65),9,(M(41.5),80),6.4)          # cuisse
-            tap((M(41.5),80),6.4,(M(37.5),93),4.4)        # mollet
-            tap((M(37.5),93.2),4.4,(M(33),95.4),3.4)      # pied
+            tap((M(45.5),67),8.2,(M(42.5),81),6.2)        # cuisse
+            tap((M(42.5),81),6.2,(M(39.5),93),4.6)        # mollet
+            tap((M(39.5),93.2),4.6,(M(35.5),95.4),3.6)    # pied
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)

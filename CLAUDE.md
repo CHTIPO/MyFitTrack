@@ -88,6 +88,7 @@ Cette longue session :
 21. Logo redessiné d'après l'image de référence fournie (pictogramme haltérophile) : disques strictement rectangulaires (angles vifs), mêmes couleurs + contour blanc.
 22. Logo : disques classés du plus gros (intérieur) au plus petit (extérieur) ; personnage arrondi (membres effilés, extrémités et buste arrondis).
 23. Logo : silhouette plus naturelle (proportions, coudes, genoux, pieds).
+24. Logo : bas du corps homogène (bassin de même largeur que la taille, cuisses/mollets/pieds en une seule ligne continue).
 17. Retour utilisateur : « le bouton n'existe pas et je ne peux pas l'installer » (capture Chrome Android : Installer grisé, icône G) → bouton Installer toujours visible sur tactile + fenêtre d'aide si l'installation directe n'est pas proposée.
 
 ## 7. Points ouverts / à savoir
