@@ -461,7 +461,7 @@ function resolveText(text,aid,asOf,round){
     }else if(!rec){
       missing.push(name);
       var coachV=typeof isCoachRole==='function'&&isCoachRole();
-      out+=coachV?'<span class="rv miss" title="Aucun record trouvé pour cette variable">'+esc(m[0])+'</span>':'<span class="rv pend" title="Aucun record enregistré pour cet exercice : ajoutez-le dans Records pour voir la charge calculée">'+esc(m[0])+'</span>'
+      out+=coachV?'<span class="rv miss" title="Aucun record trouvé pour cette variable">'+esc(m[0])+'</span>':'<span class="rv pend">'+esc(m[0])+'</span>'
     }else if(pct!=null&&rec.unit!=='chrono'){
       var v=rec.value*pct/100;
       if(rec.unit==='kg')v=Math.round(v/round)*round;else if(rec.unit==='reps')v=Math.round(v);else v=Math.round(v*100)/100;
