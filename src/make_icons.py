@@ -14,9 +14,9 @@ def make(size,padfrac):
             for x,y in q:d.ellipse([x-r,y-r,x+r,y+r],fill=col)
         def rect(x0,y0,x1,y1,r=0):
             a=P(x0-g,y0-g);b=P(x1+g,y1+g);d.rounded_rectangle([*a,*b],radius=(r+g)*u if g else r*u,fill=col)
-        def poly(pts):
+        def poly(pts,rd=0):
             q=[P(*t) for t in pts];d.polygon(q,fill=col)
-            line(pts+[pts[0]],0)   # arrondit le pourtour (et épaissit de g)
+            line(pts+[pts[0]],rd)   # rd = arrondi du pourtour (et épaissit de g)
         def disc(cx,cy,rad):
             x,y=P(cx,cy);r=(rad+g)*u;d.ellipse([x-r,y-r,x+r,y+r],fill=col)
         def tap(p0,w0,p1,w1):
@@ -24,21 +24,22 @@ def make(size,padfrac):
             import math
             dx,dy=p1[0]-p0[0],p1[1]-p0[1];L=math.hypot(dx,dy);nx,ny=-dy/L,dx/L
             poly([(p0[0]+nx*w0/2,p0[1]+ny*w0/2),(p1[0]+nx*w1/2,p1[1]+ny*w1/2),(p1[0]-nx*w1/2,p1[1]-ny*w1/2),(p0[0]-nx*w0/2,p0[1]-ny*w0/2)])
+            disc(p0[0],p0[1],w0/2);disc(p1[0],p1[1],w1/2)
         # barre fine
         rect(3,15.1,97,16.9,0)
         # piles de disques rectangulaires (angles vifs), de plus en plus petits vers l'intérieur
         for sx in (1,-1):
             X=lambda x:50+sx*(x-50)
-            for (xa,xb,ya,yb) in [(10,14.2,2,30),(15.1,19.1,5,27),(20,23.8,8.5,23.5)]:
+            for (xa,xb,ya,yb) in [(9,12.6,9,23),(13.5,17.5,5.5,26.5),(18.4,23.2,2,30)]:
                 x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
         # tête et cou
-        disc(50,30.5,6.8);tap((50,35),5,(50,43),7)
+        disc(50,30.5,7);tap((50,35),5.5,(50,44),8)
         # bras en V, effilés vers les mains
-        tap((39.5,44),7,(31,16),3.6);tap((60.5,44),7,(69,16),3.6)
+        tap((40.5,45),8,(31,16.5),4.4);tap((59.5,45),8,(69,16.5),4.4)
         # buste en trapèze, épaules larges, taille fine
-        poly([(36.5,43),(63.5,43),(58.5,64),(41.5,64)])
+        poly([(38,44.5),(62,44.5),(57.5,63),(42.5,63)],5)
         # jambes droites écartées (V inversé), effilées vers les chevilles
-        tap((46,62),9,(36,94),4.6);tap((54,62),9,(64,94),4.6)
+        tap((46.5,62),9.5,(37,92.5),5.4);tap((53.5,62),9.5,(63,92.5),5.4)
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
