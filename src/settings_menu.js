@@ -129,7 +129,7 @@ function optionsHtml(){
   return '<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">Auto suit le réglage de votre appareil.</p></section>'
-    +'<section class="panel"><div class="panel-h"><h2>Langue</h2></div><div class="seg" role="group" aria-label="Langue">'
+    +'<section class="panel"><div class="panel-h"><h2>Langue</h2></div><div class="seg seg2" role="group" aria-label="Langue">'
     +[['fr','Français'],['en','English']].map(function(o){return '<button type="button" data-action="lang-set" data-id="'+o[0]+'" lang="'+o[0]+'" aria-pressed="'+(L===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.</p></section>'
     +pauseSection()+syncSection()+helpSection()
