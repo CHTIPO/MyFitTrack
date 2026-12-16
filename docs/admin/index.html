@@ -348,6 +348,9 @@ b.rv{color:var(--accent);font-weight:700}
 @media (max-height:480px) and (orientation:landscape){.bar{position:static;transform:none;max-width:none;border-radius:12px;margin-top:12px}body.ath-mode{padding-bottom:16px}}
 .mem-id{display:flex;align-items:center;gap:10px;min-width:0}.mem-id b{overflow-wrap:anywhere}.cp-avatar.sm{width:40px;height:40px;border-width:1px;border-radius:50%;font-size:16px;flex:none;overflow:hidden}.cp-avatar.sm img{width:100%;height:100%;object-fit:cover}
 .ut-progs,.ut-fol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ut-prog{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:6px}.ut-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:8px;cursor:pointer;min-width:0}.ut-head .cp-t{flex:1;min-width:0}.ut-fol{padding:4px 8px 8px}.ut-empty{padding:0 10px 8px}.ut-menu .roster{display:flex;flex-direction:column;gap:6px}.ut-menu .ath{display:block;width:100%;text-align:left}.ut-menu .ath b{display:block;white-space:normal}.ut-fol .mem{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 4px}.ut-fol .mem .mem-act{margin-left:auto}
+/* Options : menu à gauche sur tous les écrans */
+.split.opt-split{grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.split.opt-split{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:10px}.opt-split>.ut-menu{padding:12px 8px;position:sticky;top:8px}.opt-split>.ut-menu .panel-h h2{font-size:16px}.opt-split>.ut-menu .ath{padding:10px 8px}.opt-split>.ut-menu .ath b{font-size:13px;overflow-wrap:anywhere;hyphens:auto}.opt-split>.col>.panel{padding:14px 12px}.opt-split .seg button{padding-left:4px;padding-right:4px;font-size:13px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rc-panel{display:flex;flex-direction:column;gap:12px}.rc-search input{width:100%}
 .rc-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.rc-tabs::-webkit-scrollbar,.rc-chips::-webkit-scrollbar{display:none}
@@ -1697,7 +1700,7 @@ function optionsHtml(){
     +'<section class="panel"><div class="panel-h"><h2>Langue</h2></div><div class="seg seg2" role="group" aria-label="Langue">'
     +[['fr','Français'],['en','English']].map(function(o){return '<button type="button" data-action="lang-set" data-id="'+o[0]+'" lang="'+o[0]+'" aria-pressed="'+(L===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.</p></section>';
-  return '<div class="split ath-skin">'+side+'<div class="col">'+main+'</div></div>'
+  return '<div class="split ath-skin opt-split">'+side+'<div class="col">'+main+'</div></div>'
 }
 function setPauseSave(fd){
   if(SETST.busy)return;

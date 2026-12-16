@@ -179,7 +179,7 @@ function optionsHtml(){
     +'<section class="panel"><div class="panel-h"><h2>Langue</h2></div><div class="seg seg2" role="group" aria-label="Langue">'
     +[['fr','Français'],['en','English']].map(function(o){return '<button type="button" data-action="lang-set" data-id="'+o[0]+'" lang="'+o[0]+'" aria-pressed="'+(L===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.</p></section>';
-  return '<div class="split ath-skin">'+side+'<div class="col">'+main+'</div></div>'
+  return '<div class="split ath-skin opt-split">'+side+'<div class="col">'+main+'</div></div>'
 }
 function setPauseSave(fd){
   if(SETST.busy)return;
