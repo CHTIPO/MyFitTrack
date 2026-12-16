@@ -1,11 +1,11 @@
 /* ---------- Chronomètre (espace athlète) : AMRAP, FOR TIME, EMOM, TABATA, Minuteur ---------- */
 var TM={mode:null,run:null};
 var TM_MODES={
-  amrap:{name:'AMRAP',color:'#E98A1D',desc:'Un maximum de rounds dans le temps imparti.'},
-  fortime:{name:'FOR TIME',color:'#5573FF',desc:'Terminez le travail le plus vite possible.'},
-  emom:{name:'EMOM',color:'#9B1FE0',desc:'Un nouveau travail au début de chaque intervalle.'},
-  tabata:{name:'TABATA',color:'#17B88A',desc:'Alternance de travail et de repos.'},
-  minuteur:{name:'Minuteur',color:'#40454d',desc:'Un compte à rebours simple.'}
+  amrap:{name:'AMRAP',color:'var(--accent)',fg:'var(--accent-ink)',run:'#8198B3',desc:'Un maximum de rounds dans le temps imparti.'},
+  fortime:{name:'FOR TIME',color:'var(--accent)',fg:'var(--accent-ink)',run:'#8198B3',desc:'Terminez le travail le plus vite possible.'},
+  emom:{name:'EMOM',color:'var(--accent)',fg:'var(--accent-ink)',run:'#8198B3',desc:'Un nouveau travail au début de chaque intervalle.'},
+  tabata:{name:'TABATA',color:'var(--accent)',fg:'var(--accent-ink)',run:'#8198B3',desc:'Alternance de travail et de repos.'},
+  minuteur:{name:'Minuteur',color:'var(--surface-2)',fg:'var(--ink)',run:'#F2F3F4',desc:'Un compte à rebours simple.'}
 };
 var TM_DEF={ready:10,sound:true,amrap:{min:12,sec:0},fortime:{cap:0},emom:{iv:60,rounds:10},tabata:{work:20,rest:10,rounds:8},minuteur:{min:5,sec:0}};
 function tmCfg(){
@@ -22,7 +22,7 @@ function tmFld(id,label,val,max){return '<label class="tm-f">'+label+'<input id=
 function viewChrono(){
   var h;
   if(!TM.mode){
-    h='<div class="tm-list">'+['amrap','fortime','emom','tabata','minuteur'].map(function(k){var m=TM_MODES[k];return '<button type="button" class="tm-pill" style="background:'+m.color+'" data-action="tm-pick" data-id="'+k+'">'+m.name+'</button>'}).join('')+'</div>';
+    h='<div class="tm-list">'+['amrap','fortime','emom','tabata','minuteur'].map(function(k){var m=TM_MODES[k];return '<button type="button" class="tm-pill" style="background:'+m.color+';color:'+m.fg+'" data-action="tm-pick" data-id="'+k+'">'+m.name+'</button>'}).join('')+'</div>';
   }else{
     var k=TM.mode,m=TM_MODES[k],c=tmCfg(),f='';
     if(k==='amrap')f=tmFld('tm-min','Minutes',c.amrap.min,180)+tmFld('tm-sec','Secondes',c.amrap.sec,59);
@@ -31,10 +31,10 @@ function viewChrono(){
     else if(k==='emom')f=tmFld('tm-iv','Intervalle en secondes',c.emom.iv,600)+tmFld('tm-rounds','Nombre de rounds',c.emom.rounds,99);
     else f=tmFld('tm-work','Travail en secondes',c.tabata.work,600)+tmFld('tm-rest','Repos en secondes',c.tabata.rest,600)+tmFld('tm-rounds','Nombre de rounds',c.tabata.rounds,99);
     h='<div><a class="link" href="#chrono" data-action="tm-back">← Retour</a></div>'
-      +'<section class="panel tm-cfg"><div class="tm-badge" style="background:'+m.color+'">'+m.name+'</div><p class="muted">'+m.desc+'</p>'
+      +'<section class="panel tm-cfg"><div class="tm-badge" style="background:'+m.color+';color:'+m.fg+'">'+m.name+'</div><p class="muted">'+m.desc+'</p>'
       +'<div class="tm-fields">'+f+tmFld('tm-ready','Compte à rebours de départ en secondes',c.ready,30)+'</div>'
       +'<label class="remember"><input type="checkbox" id="tm-sound"'+(c.sound?' checked':'')+'><span>Sons et vibrations</span></label>'
-      +'<button type="button" class="btn tm-go" style="background:'+m.color+'" data-action="tm-start">Démarrer</button></section>';
+      +'<button type="button" class="btn tm-go" style="background:'+m.color+';color:'+m.fg+'" data-action="tm-start">Démarrer</button></section>';
   }
   return '<div class="ath-shell">'+heroHtml('Chronomètre','',null,{noTheme:true})+'<div class="ath-grid solo"><div class="g-main">'+h+'</div></div></div>'
 }
@@ -65,7 +65,7 @@ function tmClose(){
 function tmFinish(R,total){
   if(R.done)return;R.done=true;clearInterval(R.iv);tmBeep(R,true);
   var pl=R.el.querySelector('.tm-panel'),mode=R.mode;
-  R.el.style.setProperty('--tm',TM_MODES[mode].color);
+  R.el.style.setProperty('--tm',TM_MODES[mode].run);
   var line=mode==='fortime'?'Temps : '+tmFmt(total):mode==='amrap'?'Rounds : '+R.rounds:mode==='emom'||mode==='tabata'?'Rounds : '+(R.cfg[mode].rounds):'';
   R.el.querySelector('.tm-time').textContent=mode==='fortime'?tmFmt(total):'00:00';
   R.el.querySelector('.tm-phase').textContent='Terminé !';
@@ -81,7 +81,7 @@ function tmTick(){
   if(i!==R.idx){if(R.idx>=0)tmBeep(R,true);R.idx=i;R.lastKey=''}
   var key=i+':'+Math.ceil(left);
   if(seg.k!=='up'&&left<=3&&left>0&&key!==R.lastKey){R.lastKey=key;tmBeep(R,false)}
-  var col=seg.k==='ready'?'#E98A1D':seg.k==='rest'?'#5573FF':TM_MODES[mode].color;
+  var col=seg.k==='ready'?'#F2F3F4':seg.k==='rest'?'#929292':TM_MODES[mode].run;
   R.el.style.setProperty('--tm',col);
   R.el.querySelector('.tm-time').textContent=seg.k==='up'?tmFmt(inSeg):tmFmt(Math.ceil(left));
   R.el.querySelector('.tm-phase').textContent=seg.k==='ready'?'PRÊT':seg.k==='rest'?'REPOS':(mode==='emom'||mode==='tabata')?'TRAVAIL':'';
