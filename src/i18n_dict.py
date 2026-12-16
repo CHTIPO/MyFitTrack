@@ -303,3 +303,29 @@ add([("Tous les états","All statuses"),("Filtrer par état","Filter by status")
 
 add([("Se souvenir de moi","Remember me"),
 ("Vous reste connecté et retient votre e-mail sur cet appareil. Le mot de passe n'est jamais enregistré par l'application : votre navigateur peut le proposer.","Keeps you signed in and remembers your email on this device. The app never stores your password: your browser may offer to save it.")])
+add([
+("Liez vos applications pour importer vos activités. Seules vos activités sont lues (aucune publication), et vous pouvez vous déconnecter à tout moment.","Link your apps to import your activities. Only your activities are read (nothing is published) and you can disconnect at any time."),
+("Importer vos activités de course, vélo et natation.","Import your running, cycling and swimming activities."),
+("Connecter","Connect"),("Synchroniser","Sync"),("Déconnecter","Disconnect"),("Indisponible","Unavailable"),("pas encore synchronisé","not synced yet"),
+("Garmin ne donne accès à son API qu'aux entreprises agréées : la connexion directe n'est pas possible pour le moment.","Garmin only gives API access to approved companies: a direct connection is not possible for now."),
+("Apple Santé n'est lisible que par une application iPhone native : impossible depuis une application web.","Apple Health can only be read by a native iPhone app: not possible from a web app."),
+("Health Connect n'est lisible que par une application Android native : impossible depuis une application web.","Health Connect can only be read by a native Android app: not possible from a web app."),
+("Astuce : Garmin Connect et l'Apple Watch peuvent envoyer leurs activités vers Strava, qui les transmet ensuite ici.","Tip: Garmin Connect and Apple Watch can send their activities to Strava, which then passes them on here."),
+("Dernières activités importées","Latest imported activities"),
+("Aucune activité importée pour le moment. Touchez « Synchroniser ».","No imported activity yet. Tap “Sync”."),
+("Strava connecté.","Strava connected."),("Strava connecté. Touchez « Synchroniser » pour importer vos activités.","Strava connected. Tap “Sync” to import your activities."),
+("Strava déconnecté. Les activités importées ont été supprimées.","Strava disconnected. Imported activities have been deleted."),
+("Strava n'est pas encore configuré sur le serveur.","Strava is not configured on the server yet."),
+("Connexion Strava annulée.","Strava connection cancelled."),("Aucune nouvelle activité.","No new activity."),
+("Action impossible pour le moment.","Action not possible right now."),
+("Autorisation expirée ou invalide, recommencez.","Authorization expired or invalid, please try again."),
+("Autorisez l'accès à vos activités pour que la synchronisation fonctionne.","Allow access to your activities so syncing can work."),
+("Strava a refusé la connexion.","Strava refused the connection."),("Strava n'est pas connecté.","Strava is not connected."),
+("La connexion Strava a expiré, reconnectez-vous.","The Strava connection expired, please reconnect."),
+("Strava limite les requêtes, réessayez dans quelques minutes.","Strava is rate-limiting requests, try again in a few minutes."),
+("Strava est indisponible pour le moment.","Strava is unavailable right now."),("Enregistrement impossible.","Could not save."),
+])
+RULES.extend([
+ (r"^Connecté : ([^·]+)$","Connected: $1"),(r"^dernière synchronisation (.*)$","last sync $1"),
+ (r"^1 activité synchronisée\.$","1 activity synced."),(r"^(\d+) activités synchronisées\.$","$1 activities synced."),
+])

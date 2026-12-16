@@ -83,6 +83,10 @@ var USER={
 };
 
 /* ----- administration des comptes (lecture directe protégée par RLS ; actions sensibles via la fonction serveur admin-users) ----- */
+/* Retour OAuth Strava : on garde les paramètres le temps que l'app démarre, puis on nettoie l'URL */
+try{var qs=new URLSearchParams(location.search);if(qs.get('state')&&(qs.get('code')||qs.get('error'))&&/^[0-9a-f-]{36}\.\d+\./.test(qs.get('state'))){
+  sessionStorage.setItem('mft-strava-cb',JSON.stringify({code:qs.get('code')||'',state:qs.get('state'),scope:qs.get('scope')||'',error:qs.get('error')||''}));
+  history.replaceState(null,'',location.pathname+(location.hash||''))}}catch(e){}
 window.MFT_API={
   adoptAthlete:function(pid){return sb.rpc('adopt_athlete',{pid:pid}).then(function(r){if(r.error)fail(r.error);return r.data||null})},
   refreshCards:function(){
@@ -147,6 +151,16 @@ window.MFT_API={
     })
   },
   adminFeedback:function(){return sb.rpc('admin_feedback').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
+  integrations:function(){return sb.rpc('my_integrations').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
+  activities:function(n){return sb.rpc('my_activities',{lim:n||8}).then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
+  stravaCall:function(body){
+    return sb.functions.invoke('strava',{body:body}).then(function(r){
+      if(!r.error&&r.data&&!r.data.error)return r.data;
+      var c=r.error&&r.error.context;
+      var rd=(c&&typeof c.json==='function')?c.json().then(function(j){return j||{}},function(){return {}}):Promise.resolve(r.data||{});
+      return rd.then(function(j){var e=new Error(j.message||j.error||'Action impossible pour le moment.');e.code=j.error;e.reconnect=!!j.reconnect;throw e})
+    })
+  },
   myTickets:function(){return sb.rpc('my_tickets').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
   ticketAction:function(action,id,message){
     return sb.functions.invoke('feedback',{body:{action:action,id:id,message:message||''}}).then(function(r){

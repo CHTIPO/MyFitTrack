@@ -87,6 +87,8 @@ window.MFT_demoClient=function(role){
       else if(n==='athlete_profile'){var pq=prof(a.uid)||{};r={id:a.uid,name:((pq.first_name||'')+' '+(pq.last_name||'')).trim()||'Léa Martin',avatar:'',banner:'',bio:'Passionnée de CrossFit.',sport:'CrossFit',goal:'Premier muscle-up',pause_status:pq.pause_status||null,pause_note:pq.pause_note||'',pause_until:pq.pause_until||null}}
       else if(n==='set_my_pause'){var st=a.st||null;if(meP.role==='coach'&&st)st='indisponible';meP.pause_status=st;meP.pause_note=st?String(a.note||'').slice(0,200):'';meP.pause_until=st?(a.until||null):null}
       else if(n==='send_feedback'){T.feedback=T.feedback||[];if(String(a.msg||'').trim().length<5)return Promise.resolve({data:null,error:{message:'Message trop court'}});T.feedback.unshift({id:'f'+(++seq),kind:a.k,role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:a.subj||'',message:a.msg,page:a.pg||'',ua:a.agent||'',lang:a.lng||'fr',status:'new',created_at:new Date().toISOString()})}
+      else if(n==='my_integrations')r=T.integ?[JSON.parse(JSON.stringify(T.integ))]:[]
+      else if(n==='my_activities')r=(T.acts||[]).slice(0,(a&&a.lim)||8)
       else if(n==='my_tickets')r=(T.feedback||[]).filter(function(f){return f.user_id===me}).map(function(f){return JSON.parse(JSON.stringify(f))})
       else if(n==='admin_feedback')r=meP.role==='admin'?(T.feedback||[]):null
       else if(n==='admin_feedback_done'){(T.feedback||[]).forEach(function(f){if(f.id===a.fid)f.status=a.done?'done':'new'})}
@@ -112,6 +114,14 @@ window.MFT_demoClient=function(role){
       if(n==='admin-users'&&p){
         if(b.action==='update')Object.assign(p,{first_name:b.first||p.first_name,last_name:b.last||p.last_name,email:b.email||p.email,phone:b.phone||'',programme:b.programme!==undefined?b.programme:p.programme,level:b.level!==undefined?b.level:p.level},b.coach_id!==undefined?{coach_id:b.coach_id||null}:{});
         if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
+      }
+      if(n==='strava'){
+        var SE=function(m){return Promise.resolve({data:{error:m},error:null})};
+        if(b.action==='start'){T.integ={provider:'strava',name:'Compte Strava (démo)',connected_at:new Date().toISOString(),last_sync:null};return Promise.resolve({data:{connected:true},error:null})}
+        if(!T.integ)return SE('Strava n\'est pas connecté.');
+        if(b.action==='sync'){var d=Date.now();T.acts=[{ext_id:'1',type:'Run',name:'Footing du matin',start_date:new Date(d-864e5).toISOString(),distance_m:8420,moving_s:2760,avg_hr:148},{ext_id:'2',type:'Ride',name:'Sortie vélo',start_date:new Date(d-3*864e5).toISOString(),distance_m:32100,moving_s:5400,avg_hr:132},{ext_id:'3',type:'Swim',name:'Natation 1 500 m',start_date:new Date(d-5*864e5).toISOString(),distance_m:1500,moving_s:2100,avg_hr:null}];T.integ.last_sync=new Date().toISOString();return Promise.resolve({data:{ok:true,imported:3},error:null})}
+        if(b.action==='disconnect'){T.integ=null;if(b.purge)T.acts=[];return Promise.resolve({data:{ok:true},error:null})}
+        return SE('Action invalide.')
       }
       if(n==='feedback'){
         if(b.action&&b.action!=='create'){
