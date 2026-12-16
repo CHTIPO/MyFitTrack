@@ -481,7 +481,7 @@ build=hashlib.sha1(doc.encode('utf-8')+b''.join(open('docs/icons/'+n,'rb').read(
 PWA_HEAD=('<link rel="manifest" href="manifest.webmanifest">'
  '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f4">'
  '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MyFitTrack"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
- '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
+ '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" sizes="512x512" href="icons/apple-touch-icon.png">'
  '<script>(function(){var dp=null,b=function(){return document.getElementById("install-btn")};'
  'var standalone=function(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true};'
  'var touch=function(){return window.matchMedia&&matchMedia("(pointer: coarse)").matches};'

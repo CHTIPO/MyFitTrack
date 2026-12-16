@@ -1,7 +1,7 @@
 # Génère les icônes PWA (docs/icons). À relancer seulement si le logo change.
-# Logo « MFT » stylisé seul, Slate Blue sur noir, fin contour blanc. Dessin supersamplé x4 (bords lisses).
+# Logo « MFT » stylisé seul, Slate Blue sur noir, sans bordure blanche. Haute résolution (jusqu'à 1024 px), supersamplé x4 (bords lisses).
 from PIL import Image, ImageDraw
-BG='#000000';FILL='#8198B3';OUT='#FFFFFF'
+BG='#000000';FILL='#8198B3';OUT='#050a10'
 def make(size,padfrac):
     SS=4;S=size*SS;pad=S*padfrac;w=S-2*pad;u=w/100
     im=Image.new('RGB',(S,S),BG)
@@ -44,9 +44,9 @@ def make(size,padfrac):
         letter([(10,86),(10,38),(20,38),(25,58),(30,38),(40,38),(40,86),(31,86),(31,62),(28,72),(22,72),(19,62),(19,86)])   # M
         letter([(45,86),(45,38),(67,38),(67,46),(54,46),(54,58),(64,58),(64,66),(54,66),(54,86)])                              # F
         letter([(70,38),(94,38),(94,46),(86,46),(86,86),(77,86),(77,46),(70,46)])                                               # T
-    paint(OUT,1.5)   # contour blanc fin
+    # aucune bordure autour des lettres
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
-for n,sz,p in [('icon-192',192,0.085),('icon-512',512,0.085),('icon-maskable-512',512,0.17),('apple-touch-icon',180,0.1)]:
+for n,sz,p in [('icon-192',192,0.085),('icon-512',512,0.085),('icon-1024',1024,0.085),('icon-maskable-512',512,0.17),('icon-maskable-1024',1024,0.17),('apple-touch-icon',512,0.1)]:
     make(sz,p).save(f'docs/icons/{n}.png')
 print('ok')
