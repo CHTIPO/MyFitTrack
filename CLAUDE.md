@@ -40,6 +40,8 @@
 - **Routes** : athlète `coache`, `records`, `profil`, `moncoach`, `publiques` ; coach `coach`, `utilisateurs`, `publiques`, `monprofil`, `prs`, `athprofil` (`body.coach-mode` + `ath-mode`). Barre coach `bar bar4` : Programmation, Programmations publiques (icône calendrier + bonhomme, libellé court « Publiques » sur mobile), Athlètes, Mon profil. Barre athlète aussi `bar4` : Séances, Programmations publiques, Records, Profil.
 - **Palette définitive** : mode sombre = fond #000000, cartes #151515, surélevé #242424, accent Slate Blue #8198B3, texte #F2F3F4, secondaire #929292. Mode clair adapté : fond #f2f3f4, surface #fff, surface-2 #e6e8ea, encre #151515, muted #5f6368, accent #4a627f, accent-soft #dde4ec, hero #151515.
 
+- **PWA** (mobile/tablette, aussi installable sur ordinateur) : `src/pwa/manifest.webmanifest` et `src/pwa/sw.js` sont copiés dans `docs/` par le build (`sw.js` reçoit un hash de build → met à jour le cache). Icônes générées par `python3 src/make_icons.py` → `docs/icons/` (haltère Slate Blue sur noir). Les balises (manifest, theme-color clair/sombre, apple-touch-icon, enregistrement du SW, bouton « Installer l'app » `#install-btn` via `beforeinstallprompt`) sont injectées dans `docs/index.html` après la meta `claude:viewport-fit-sides` (variable `PWA_HEAD` du build). **Pas** de manifeste ni de SW pour `/admin/` (le SW ignore `/admin/`). SW : navigation réseau d'abord avec repli sur le cache, statiques stale-while-revalidate, jamais d'interception des appels Supabase (autre origine). Sur iPhone/iPad : installation manuelle via Partager → « Sur l'écran d'accueil » (pas de bouton).
+
 ## 4. Base Supabase
 - Tables : `profiles` (…, coach_id, athlete_id, program_id, avatar_url, banner_url, bio, réseaux…), `athletes(id text, data jsonb, updated_at, coach_id)`, `sessions(id, athlete_id, data jsonb, updated_at)`, `records`, `coach_programs(id, coach_id, title, description, level, position, created_at, sessions jsonb (obsolète), athlete_id text)`, `coach_reviews`, `superadmins`, `signup_attempts`, **`program_follows(user_id, program_id, created_at)`** (RLS activée, accès via fonctions security definer). Bucket storage `coach-media`.
 - **Programmation = pseudo-athlète** : un trigger sur `coach_programs` crée une ligne `athletes` `p_<uuid sans tirets>` (`data.program=true`, `name`=titre, `goal`=description/objectif, `progId`) ; update synchronise nom/objectif ; delete supprime sessions + ligne. Les séances d'une programmation sont dans `sessions` (athlete_id = pseudo-athlète). Le client filtre `a.program` hors des listes d'athlètes (`sortedAthletes`).
@@ -78,7 +80,8 @@ Cette longue session :
 12. Page Records refaite (onglets, catalogue complet, couleurs, recherche) — commit d08908f.
 13. Gym limité aux mouvements de salle puis cohérence du Lift — commit 834f9b2.
 14. Gym = poids du corps ou lesté uniquement — commit 1ad7b23.
-15. (Cette demande) Création de ce fichier `CLAUDE.md` comme mémoire : le lire au démarrage, le mettre à jour à chaque demande.
+15. Création de ce fichier `CLAUDE.md` comme mémoire : le lire au démarrage, le mettre à jour à chaque demande — commit 1db1bec.
+16. Transformation en PWA (mobile et tablette) : manifeste, service worker, icônes, bouton Installer.
 
 ## 7. Points ouverts / à savoir
 - Tout a été testé en **mode démo uniquement** ; pas de test réel contre Supabase (lectures/écritures, upload d'images, e-mails de l'Edge Function, appareils réels). À signaler à l'utilisateur à chaque livraison.

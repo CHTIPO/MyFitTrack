@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>MyFitTrack</title>
 <meta name="claude:search" content="Application de coaching sportif en français. Le coach gère ses athlètes, programme des séances et administre les accès. L'athlète voit ses séances sur un bandeau de dates, les note, suit ses records personnels et choisit un thème clair ou sombre. Ressemble à une application mobile d'entraînement.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:viewport-fit-sides" content="cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MyFitTrack"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><script>(function(){var dp=null,b=function(){return document.getElementById("install-btn")};window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;var x=b();if(x)x.hidden=false;});window.addEventListener("appinstalled",function(){dp=null;var x=b();if(x)x.hidden=true;});document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="install-btn"&&dp){dp.prompt();dp.userChoice.then(function(){dp=null;t.hidden=true},function(){});}});if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(_){}})}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -411,7 +411,7 @@ body.locked .top-r,body.locked #app{display:none}
 <div class="wrap">
   <header class="top">
     <div class="brand">MyFitTrack <small>carnet de coaching</small></div>
-    <div class="top-r"><nav class="tabs" id="tabs" aria-label="Espaces" hidden></nav><button type="button" class="logout" id="logout-btn" hidden>Se déconnecter</button><button type="button" class="icon-btn" id="theme-btn" data-action="theme-toggle" aria-label="Basculer entre clair et sombre"></button></div>
+    <div class="top-r"><nav class="tabs" id="tabs" aria-label="Espaces" hidden></nav><button type="button" class="logout" id="install-btn" hidden>Installer l'app</button><button type="button" class="logout" id="logout-btn" hidden>Se déconnecter</button><button type="button" class="icon-btn" id="theme-btn" data-action="theme-toggle" aria-label="Basculer entre clair et sombre"></button></div>
   </header>
   <div id="auth"></div><main id="app" aria-live="polite"></main>
 </div>

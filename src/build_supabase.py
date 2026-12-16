@@ -385,6 +385,8 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
   .day{padding:10px 0 9px}
 }
 .mem{flex-wrap:wrap}""")
+# 19. PWA : bouton d'installation (Android/Chrome) ; manifeste, service worker et icônes injectés plus bas
+lit('<button type="button" class="logout" id="logout-btn" hidden>','<button type="button" class="logout" id="install-btn" hidden>Installer l\'app</button><button type="button" class="logout" id="logout-btn" hidden>')
 shim=open('src/demo_client.js',encoding='utf-8').read()+'\n'+open('src/coach_card.js',encoding='utf-8').read()+'\n'+open('src/shim_supabase.js',encoding='utf-8').read()
 cfg=open('src/config.js',encoding='utf-8').read()
 s=s.replace('</body>','',1)
@@ -397,12 +399,30 @@ def rename(t):
     for pat,rep in pairs: t=re.sub(pat,rep,t)
     return t
 doc=rename(doc)
+import hashlib,shutil
+build=hashlib.sha1(doc.encode('utf-8')).hexdigest()[:10]
+PWA_HEAD=('<link rel="manifest" href="manifest.webmanifest">'
+ '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f4">'
+ '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MyFitTrack"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
+ '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
+ '<script>(function(){var dp=null,b=function(){return document.getElementById("install-btn")};'
+ 'window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;var x=b();if(x)x.hidden=false;});'
+ 'window.addEventListener("appinstalled",function(){dp=null;var x=b();if(x)x.hidden=true;});'
+ 'document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="install-btn"&&dp){dp.prompt();dp.userChoice.then(function(){dp=null;t.hidden=true},function(){});}});'
+ 'if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(_){}})}'
+ '})();</script>')
+anchor='<meta name="claude:viewport-fit-sides" content="cover">'
+assert doc.count(anchor)==1
+doc=doc.replace(anchor,anchor+PWA_HEAD,1)
 open(OUT,'w',encoding='utf-8').write(doc)
+shutil.copy('src/pwa/manifest.webmanifest','docs/manifest.webmanifest')
+open('docs/sw.js','w',encoding='utf-8').write(open('src/pwa/sw.js',encoding='utf-8').read().replace('__BUILD__',build))
 print('built',len(doc))
 
 import os
 os.makedirs('docs/admin',exist_ok=True)
 adm=doc.replace('<script>'+cfg+'</script>','<script>window.MFT_ADMIN=true;</script>\n<script>'+cfg+'</script>',1)
 assert adm!=doc
+adm=adm.replace(PWA_HEAD,'',1)
 open('docs/admin/index.html','w',encoding='utf-8').write(adm)
 print('admin built')
