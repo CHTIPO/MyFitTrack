@@ -6,7 +6,7 @@ self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin||u.pathname.indexOf('/admin/')>=0)return;
   if(r.mode==='navigate'){
-    e.respondWith(fetch(r).then(function(res){var cp=res.clone();caches.open(V).then(function(c){c.put('./',cp)});return res},function(){return caches.match('./').then(function(m){return m||new Response('Hors ligne',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})})}));
+    e.respondWith(fetch(r,{cache:'no-cache'}).then(function(res){var cp=res.clone();caches.open(V).then(function(c){c.put('./',cp)});return res},function(){return caches.match('./').then(function(m){return m||new Response('Hors ligne',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})})}));
     return
   }
   e.respondWith(caches.match(r).then(function(m){

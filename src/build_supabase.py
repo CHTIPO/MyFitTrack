@@ -123,7 +123,7 @@ var SUP_ROLES={
 };
 function supList(a){return '<ul class="sup-list">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
 function viewSupervision(){
-  var r=SUP_ROLES[SUP.role],base=location.pathname.replace(/admin\/?(index\.html)?$/,''),src=base+(SUP.role==='admin'?'admin/':'')+'?demo='+SUP.role;
+  var r=SUP_ROLES[SUP.role],base=location.pathname.replace(/admin\/?(index\.html)?$/,''),src=base+(SUP.role==='admin'?'admin/':'')+'?demo='+SUP.role+'&_='+(window.__supT||(window.__supT=Date.now()));
   var h='<section class="panel"><div class="panel-h"><h2>Supervision</h2></div><p class="small muted">Visualisez ce que voit chaque rôle. L\'aperçu utilise des données fictives : aucune donnée réelle n\'est affichée, rien n\'est enregistré, et vous pouvez tout essayer.</p>'
     +'<div class="sup-seg" role="group" aria-label="Rôle">'+Object.keys(SUP_ROLES).map(function(k){return '<button type="button" data-action="sup-role" data-id="'+k+'" aria-pressed="'+(SUP.role===k)+'">'+esc(SUP_ROLES[k].label)+'</button>'}).join('')+'</div>'
     +'<div class="sup-cols"><div><h3>Voit <span class="pill">'+esc(r.pill)+'</span></h3>'+supList(r.sees)+'</div><div><h3>Peut</h3>'+supList(r.can)+'</div><div><h3>Ne voit pas</h3>'+supList(r.no)+'</div></div>'
