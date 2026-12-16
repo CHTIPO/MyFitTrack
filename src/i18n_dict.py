@@ -266,3 +266,4 @@ RULES.extend([
  (r"^Ticket (BUG|SUPPORT) - (\d+) créé\.$","Ticket $1 - $2 created."),
  (r"^\(sans titre\)$","(untitled)"),
 ])
+add([("Tickets","Tickets")])

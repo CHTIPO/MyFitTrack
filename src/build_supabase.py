@@ -133,7 +133,7 @@ function viewSupervision(){
 }
 function viewSettings(){
   var h=adminHead('Administration','Comptes, coachs et supervision.');
-  var tabs=[['users','Athlètes'],['coachs','Coachs'],['feedback','Retours'],['supervision','Supervision']];
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['feedback','Tickets'],['supervision','Supervision']];
   var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():adminTab==='feedback'?viewFeedbackAdmin():viewSupervision();
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'

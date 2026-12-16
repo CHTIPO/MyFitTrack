@@ -153,10 +153,10 @@ function setFeedbackSave(fd,kind){
 }
 function viewFeedbackAdmin(){
   if(!FB.list&&!FB.loading){FB.loading=true;window.MFT_API.adminFeedback().then(function(l){FB.list=l;FB.loading=false;render(true)},function(){FB.list=[];FB.loading=false;render(true)})}
-  var h='<section class="panel"><div class="panel-h"><h2>Retours</h2></div><p class="small muted">Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l\'utilisateur reçoit une confirmation.</p>';
+  var h='<section class="panel"><div class="panel-h"><h2>Tickets</h2></div><p class="small muted">Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l\'utilisateur reçoit une confirmation.</p>';
   if(!FB.list)return h+'<p class="muted">Chargement…</p></section>';
   var cnt=function(k){return FB.list.filter(function(f){return f.kind===k&&f.status!=='done'}).length};
-  h+='<div class="seg seg2" role="group" aria-label="Retours">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="fb-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>';
+  h+='<div class="seg seg2" role="group" aria-label="Tickets">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="fb-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>';
   var rows=FB.list.filter(function(f){return f.kind===FB.tab}).sort(function(a,b){return (a.status==='done')-(b.status==='done')||(b.ticket||0)-(a.ticket||0)});
   var lab=FB.tab==='bug'?'BUG':'SUPPORT';
   if(!rows.length)return h+'<p class="muted">'+(FB.tab==='bug'?'Aucun bug signalé pour le moment.':'Aucune demande de support pour le moment.')+'</p></section>';
