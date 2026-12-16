@@ -411,6 +411,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .user-app #logout-btn,.user-app #theme-btn,.user-app .hero-top [data-action="theme-toggle"]{display:none!important}
 .auth-lang{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--muted)}.auth-lang [aria-current="true"]{font-weight:700;text-decoration:none;color:var(--ink)}
 .au-form label.chk{flex-direction:row;align-items:flex-start;gap:10px}.au-form label.chk input{margin-top:3px;flex:none}
+.seg.lang-seg{display:flex;width:fit-content;max-width:100%;margin:0 auto 12px}.seg.lang-seg button{flex:1 1 0;min-width:140px;text-align:center;justify-content:center}
 .pause-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
 .sync-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .sync-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
