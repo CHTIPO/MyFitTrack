@@ -121,6 +121,7 @@ window.MFT_demoClient=function(role){
           if(b.action==='reply'){if(!adm)return E('Action non autorisée.');if(!txt)return E('Écrivez un message.');push('admin','reply',txt)}
           else if(b.action==='taken'){if(!adm)return E('Action non autorisée.');if(tk.status==='resolved')return E('Ticket déjà résolu.');tk.status='taken'}
           else if(b.action==='resolve'){if(!adm)return E('Action non autorisée.');if(txt.length<3)return E('Renseignez la solution pour résoudre le ticket.');tk.status='resolved';tk.solution=txt;push('admin','solution',txt)}
+          else if(b.action==='userreply'){if(tk.user_id!==me)return E('Action non autorisée.');if(tk.status==='resolved')return E('Ticket déjà résolu.');if(txt.length<3)return E('Message trop court.');push('user','reply',txt)}
           else if(b.action==='reopen'){if(tk.user_id!==me||tk.status!=='resolved')return E('Ce ticket ne peut pas être rouvert.');if(txt.length<3)return E('Message trop court.');tk.status='new';push('user','reopen',txt)}
           return Promise.resolve({data:{ok:true,mail:null,status:tk.status},error:null})
         }

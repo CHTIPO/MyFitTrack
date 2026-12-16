@@ -293,3 +293,8 @@ add([
 RULES.extend([
  (r"^(\d+) ouverts?$","$1 open"),(r"^Ouverts \((\d+)\)$","Open ($1)"),(r"^Fermés \((\d+)\)$","Closed ($1)"),
 ])
+
+add([
+("Votre réponse","Your reply"),("Écrivez votre message…","Write your message…"),("Envoyer ma réponse","Send my reply"),
+("Réponse envoyée. L'administrateur a été notifié par e-mail.","Reply sent. The administrator has been notified by email."),
+])

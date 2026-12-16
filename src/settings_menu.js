@@ -205,6 +205,7 @@ function myTicketsHtml(){
     var r='<li class="fb'+(f.status==='resolved'?' done':'')+'"><button type="button" class="tk-head" data-action="tk-utoggle" data-id="'+esc(f.id)+'" aria-expanded="'+op+'"><span class="ut-caret">'+(op?'▾':'▸')+'</span><b>'+esc(tkRef(f))+'</b>'+tkPill(f.status)+'<span class="muted small">'+esc(tkWhen(f.created_at))+'</span></button>';
     if(op){
       r+=tkThread(f,false);
+      if(f.status!=='resolved')r+='<div class="tk-form"><label>Votre réponse<textarea id="tk-u-'+esc(f.id)+'" maxlength="3000" rows="3" placeholder="Écrivez votre message…"></textarea></label><button type="button" class="btn" data-action="tk-ureply" data-id="'+esc(f.id)+'">Envoyer ma réponse</button><p class="small muted">L\'administrateur est notifié par e-mail.</p></div>';
       if(f.status==='resolved')r+='<div class="tk-form"><label>Le problème persiste ? Expliquez pourquoi vous rouvrez ce ticket<textarea id="tk-o-'+esc(f.id)+'" maxlength="3000" rows="3"></textarea></label><button type="button" class="btn" data-action="tk-reopen" data-id="'+esc(f.id)+'">Rouvrir le ticket</button><p class="small muted">L\'administrateur est notifié par e-mail.</p></div>'
     }
     return r+'</li>'
@@ -220,6 +221,7 @@ function tkAct(act,id){
   var val=function(p){var e=document.getElementById(p+id);return e?String(e.value||'').trim():''};
   var call,msg='',ok;
   if(act==='tk-reply'){msg=val('tk-r-');if(!msg){toast('Écrivez un message.');return}call='reply';ok=function(m){return m===true?'Réponse envoyée. L\'utilisateur a été notifié par e-mail.':m===false?'Réponse enregistrée. L\'e-mail de notification n\'a pas pu être envoyé.':'Réponse enregistrée.'}}
+  else if(act==='tk-ureply'){msg=val('tk-u-');if(msg.length<3){toast('Écrivez un message.');return}call='userreply';ok=function(m){return m===true?'Réponse envoyée. L\'administrateur a été notifié par e-mail.':m===false?'Réponse enregistrée. L\'e-mail de notification n\'a pas pu être envoyé.':'Réponse enregistrée.'}}
   else if(act==='tk-taken'){call='taken';ok=function(){return 'Ticket pris en charge.'}}
   else if(act==='tk-resolve'){msg=val('tk-s-');if(msg.length<3){toast('Renseignez la solution pour résoudre le ticket.');return}call='resolve';ok=function(m){return m===true?'Ticket résolu. La solution a été envoyée par e-mail à l\'utilisateur.':m===false?'Ticket résolu. L\'e-mail n\'a pas pu être envoyé.':'Ticket résolu.'}}
   else if(act==='tk-reopen'){msg=val('tk-o-');if(msg.length<3){toast('Expliquez pourquoi vous rouvrez le ticket.');return}call='reopen';ok=function(m){return m===true?'Ticket rouvert. L\'administrateur a été notifié par e-mail.':m===false?'Ticket rouvert. L\'e-mail de notification n\'a pas pu être envoyé.':'Ticket rouvert.'}}
