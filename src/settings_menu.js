@@ -22,6 +22,8 @@ if(!window.__setBound){window.__setBound=true;
     if(o){e.stopPropagation();setDrawer(true);return}
     var lg=e.target.closest&&e.target.closest('[data-action="lang-set"]');
     if(lg){e.stopPropagation();var nl=lg.getAttribute('data-id')==='en'?'en':'fr';if(nl!==window.MFT_LANG){try{localStorage.setItem('mft-lang',nl)}catch(x){}location.reload()}return}
+    var ft=e.target.closest&&e.target.closest('[data-action="fb-tab"]');
+    if(ft){e.stopPropagation();FB.tab=ft.getAttribute('data-id')==='contact'?'contact':'bug';render(true);return}
     if(e.target.closest&&e.target.closest('[data-action="fb-refresh"]')){e.stopPropagation();FB.list=null;render(true);return}
     var fd=e.target.closest&&e.target.closest('[data-action="fb-done"]');
     if(fd){e.stopPropagation();var fid=fd.getAttribute('data-id'),on=fd.getAttribute('data-done')==='1';window.MFT_API.feedbackDone(fid,on).then(function(){FB.list.forEach(function(f){if(f.id===fid)f.status=on?'done':'new'});render(true)},function(er){toast((er&&er.message)||'Modification impossible.')});return}
@@ -91,7 +93,7 @@ function viewSet(r){
 }
 
 /* ---------- Options : langue, mode pause, synchronisation, bug, contact ---------- */
-var FB={list:null,loading:false};
+var FB={list:null,loading:false,tab:'bug'};
 function pauseSection(){
   var p=window.__myProfile||{},coach=isCoachRole(),st=p.pause_status||'';
   if(!coach&&window.__role!=='coache')return '';
@@ -113,13 +115,13 @@ function syncSection(){
 }
 function helpSection(){
   return '<section class="panel"><div class="panel-h"><h2>Signaler un bug</h2></div>'
-   +'<p class="small muted">Décrivez ce qui ne fonctionne pas et comment le reproduire.</p>'
+   +'<p class="small muted">Décrivez ce qui ne fonctionne pas et comment le reproduire. Un ticket Bug est ouvert et vous recevez un e-mail de confirmation.</p>'
    +'<form data-form="set-bug" class="au-form"><label>Titre<input name="subject" required maxlength="120" placeholder="Ex. : impossible d\'enregistrer un record"></label>'
    +'<label>Description<textarea name="message" required minlength="5" maxlength="3000" rows="5" placeholder="Que s\'est-il passé ? Que deviez-vous voir ?"></textarea></label>'
    +'<label class="chk"><input type="checkbox" name="tech" checked> Joindre la page et le navigateur utilisés (aide à corriger plus vite)</label>'
    +'<button class="btn" type="submit">Envoyer le signalement</button></form></section>'
    +'<section class="panel"><div class="panel-h"><h2>Contacter le développeur</h2></div>'
-   +'<p class="small muted">Une question, une idée, une demande ? Votre message est enregistré et lu par le développeur. Votre nom et votre adresse e-mail de compte lui sont transmis pour pouvoir vous répondre.</p>'
+   +'<p class="small muted">Une question, une idée, une demande ? Un ticket Support est ouvert, le développeur est prévenu par e-mail et vous recevez un e-mail de confirmation. Votre nom et votre adresse e-mail de compte lui sont transmis pour pouvoir vous répondre.</p>'
    +'<form data-form="set-contact" class="au-form"><label>Sujet<input name="subject" required maxlength="120"></label>'
    +'<label>Message<textarea name="message" required minlength="5" maxlength="3000" rows="5"></textarea></label>'
    +'<button class="btn" type="submit">Envoyer le message</button></form></section>'
@@ -147,18 +149,25 @@ function setFeedbackSave(fd,kind){
   if(msg.length<5){toast('Message trop court.');return}
   var tech=kind==='bug'&&fd.get('tech');
   SETST.busy=true;
-  window.MFT_API.sendFeedback(kind,subj,msg,tech?(location.hash||'#').slice(0,200):'',tech?String(navigator.userAgent||'').slice(0,300):'').then(function(){SETST.busy=false;toast(kind==='bug'?'Signalement envoyé, merci !':'Message envoyé au développeur.');render(true)},function(e){SETST.busy=false;toast((e&&e.message)||'Envoi impossible.')})
+  window.MFT_API.sendFeedback(kind,subj,msg,tech?(location.hash||'#').slice(0,200):'',tech?String(navigator.userAgent||'').slice(0,300):'').then(function(r){SETST.busy=false;var lb='Ticket '+(kind==='bug'?'BUG':'SUPPORT')+' - '+r.ticket+' créé.';toast(r.mailUser===true?lb+' Un e-mail de confirmation vous a été envoyé.':r.mailUser===false?lb+' L\'e-mail de confirmation n\'a pas pu être envoyé.':lb);render(true)},function(e){SETST.busy=false;toast((e&&e.message)||'Envoi impossible.')})
 }
 function viewFeedbackAdmin(){
   if(!FB.list&&!FB.loading){FB.loading=true;window.MFT_API.adminFeedback().then(function(l){FB.list=l;FB.loading=false;render(true)},function(){FB.list=[];FB.loading=false;render(true)})}
-  var h='<section class="panel"><div class="panel-h"><h2>Retours</h2><span class="muted small num">'+(FB.list?FB.list.length:'')+'</span></div><p class="small muted">Bugs signalés et messages envoyés par les utilisateurs depuis Options.</p>';
+  var h='<section class="panel"><div class="panel-h"><h2>Retours</h2></div><p class="small muted">Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l\'utilisateur reçoit une confirmation.</p>';
   if(!FB.list)return h+'<p class="muted">Chargement…</p></section>';
-  if(!FB.list.length)return h+'<p class="muted">Aucun retour pour le moment.</p></section>';
-  h+='<ul class="fb-list">'+FB.list.map(function(f){
+  var cnt=function(k){return FB.list.filter(function(f){return f.kind===k&&f.status!=='done'}).length};
+  h+='<div class="seg seg2" role="group" aria-label="Retours">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="fb-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>';
+  var rows=FB.list.filter(function(f){return f.kind===FB.tab}).sort(function(a,b){return (a.status==='done')-(b.status==='done')||(b.ticket||0)-(a.ticket||0)});
+  var lab=FB.tab==='bug'?'BUG':'SUPPORT';
+  if(!rows.length)return h+'<p class="muted">'+(FB.tab==='bug'?'Aucun bug signalé pour le moment.':'Aucune demande de support pour le moment.')+'</p></section>';
+  h+='<ul class="fb-list">'+rows.map(function(f){
     var done=f.status==='done',d='';try{d=new Date(f.created_at).toLocaleString(window.MFT_LOCALE||'fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){}
-    return '<li class="fb'+(done?' done':'')+'"><div class="fb-h"><span class="pill'+(f.kind==='bug'?' warn':'')+'">'+(f.kind==='bug'?'Bug':'Message')+'</span><b>'+esc(f.subject||'(sans titre)')+'</b><span class="muted small">'+esc(d)+'</span></div>'
+    var mail=f.mail_admin===true?'Notification envoyée':f.mail_admin===false?'Notification non envoyée':'';
+    var mu=f.mail_user===true?'Confirmation envoyée':f.mail_user===false?'Confirmation non envoyée':'';
+    return '<li class="fb'+(done?' done':'')+'"><div class="fb-h"><span class="pill'+(done?' ok':' warn')+'">'+(done?'Traité':'Ouvert')+'</span><b>'+lab+' - '+esc(f.ticket||'?')+' - '+esc(f.subject||'(sans titre)')+'</b><span class="muted small">'+esc(d)+'</span></div>'
       +'<p class="small muted">'+esc(f.name||'')+' · '+esc(f.email||'')+' · '+esc(f.role||'')+'</p><p class="fb-m">'+esc(f.message)+'</p>'
       +(f.page||f.ua?'<p class="small muted">'+esc(f.page||'')+(f.ua?' · '+esc(f.ua):'')+'</p>':'')
+      +((mail||mu)?'<p class="small muted">'+[mail,mu].filter(Boolean).join(' · ')+'</p>':'')
       +'<button type="button" class="btn-o" data-action="fb-done" data-id="'+esc(f.id)+'" data-done="'+(done?'0':'1')+'">'+(done?'Rouvrir':'Marquer comme traité')+'</button></li>'
   }).join('')+'</ul>';
   return h+'<div><button type="button" class="link" data-action="fb-refresh">Actualiser</button></div></section>'

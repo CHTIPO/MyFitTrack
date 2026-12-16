@@ -253,3 +253,16 @@ add([("Accès accordé.","Access granted."),("Accès mis à jour.","Access updat
 ("Envoi impossible.","Sending not possible."),("Retrait impossible.","Removal not possible."),("Suppression impossible.","Deletion not possible."),("Message trop court","Message too short")])
 RULES.append((r"^Accès donné à (.+)$","Access given to $1"))
 add([("lun","Mon"),("mar","Tue"),("mer","Wed"),("jeu","Thu"),("ven","Fri"),("sam","Sat"),("dim","Sun")])
+add([
+("Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l'utilisateur reçoit une confirmation.","Each reported bug or support request opens a numbered ticket. You receive an email when it is created; the user receives a confirmation."),
+("Support","Support"),("Traité","Handled"),("Ouvert","Open"),("Aucun bug signalé pour le moment.","No bug reported yet."),("Aucune demande de support pour le moment.","No support request yet."),
+("Notification envoyée","Notification sent"),("Notification non envoyée","Notification not sent"),("Confirmation envoyée","Confirmation sent"),("Confirmation non envoyée","Confirmation not sent"),
+("Décrivez ce qui ne fonctionne pas et comment le reproduire. Un ticket Bug est ouvert et vous recevez un e-mail de confirmation.","Describe what isn't working and how to reproduce it. A Bug ticket is opened and you receive a confirmation email."),
+("Une question, une idée, une demande ? Un ticket Support est ouvert, le développeur est prévenu par e-mail et vous recevez un e-mail de confirmation. Votre nom et votre adresse e-mail de compte lui sont transmis pour pouvoir vous répondre.","A question, an idea, a request? A Support ticket is opened, the developer is notified by email and you receive a confirmation email. Your name and account email address are passed on so they can reply."),
+])
+RULES.extend([
+ (r"^Ticket (BUG|SUPPORT) - (\d+) créé\. Un e-mail de confirmation vous a été envoyé\.$","Ticket $1 - $2 created. A confirmation email has been sent to you."),
+ (r"^Ticket (BUG|SUPPORT) - (\d+) créé\. L'e-mail de confirmation n'a pas pu être envoyé\.$","Ticket $1 - $2 created. The confirmation email could not be sent."),
+ (r"^Ticket (BUG|SUPPORT) - (\d+) créé\.$","Ticket $1 - $2 created."),
+ (r"^\(sans titre\)$","(untitled)"),
+])

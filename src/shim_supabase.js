@@ -128,7 +128,14 @@ window.MFT_API={
   },
   changePassword:function(cur,next){return sb.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(!u||!u.email)throw {message:'Session expirée : reconnectez-vous.'};return sb.auth.signInWithPassword({email:u.email,password:cur})}).then(function(r){if(r.error)throw {message:'Mot de passe actuel incorrect.'};return sb.auth.updateUser({password:next})}).then(function(r){if(r.error)throw {message:human(r.error)}})},
   setPause:function(st,note,until){return sb.rpc('set_my_pause',{st:st||null,note:note||'',until:until||null}).then(function(r){if(r.error)throw {message:'Enregistrement impossible pour le moment.'};return sb.from('profiles').select('*').eq('id',tid()).maybeSingle()}).then(function(r){if(r&&r.data){setProf(r.data)}return window.MFT_API.refreshCards?window.MFT_API.refreshCards():null})},
-  sendFeedback:function(kind,subject,message,page,agent){return sb.rpc('send_feedback',{k:kind,subj:subject||'',msg:message,pg:page||'',agent:agent||'',lng:window.MFT_LANG||'fr'}).then(function(r){if(r.error){var m=String(r.error.message||'');throw {message:/Trop de messages/.test(m)?'Trop de messages envoyés, réessayez dans une heure.':/trop court/i.test(m)?'Message trop court.':'Envoi impossible pour le moment.'}}})},
+  sendFeedback:function(kind,subject,message,page,agent){
+    return sb.functions.invoke('feedback',{body:{kind:kind,subject:subject||'',message:message,page:page||'',ua:agent||'',lang:window.MFT_LANG||'fr'}}).then(function(r){
+      if(!r.error&&r.data&&r.data.ticket)return r.data;
+      var c=r.error&&r.error.context;
+      var rd=(c&&typeof c.json==='function')?c.json().then(function(j){return j&&j.error},function(){return ''}):Promise.resolve((r.data&&r.data.error)||'');
+      return rd.then(function(m){throw {message:m||'Envoi impossible pour le moment.'}})
+    })
+  },
   adminFeedback:function(){return sb.rpc('admin_feedback').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
   feedbackDone:function(id,done){return sb.rpc('admin_feedback_done',{fid:id,done:!!done}).then(function(r){if(r.error)throw {message:'Modification impossible.'}})},
   deleteAccount:function(){return sb.rpc('delete_my_account').then(function(r){if(r.error)throw {message:'Suppression impossible pour le moment.'};return sb.auth.signOut().catch(function(){})}).then(function(){location.reload()})},

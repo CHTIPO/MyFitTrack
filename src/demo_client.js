@@ -18,7 +18,7 @@ window.MFT_demoClient=function(role){
       P('d-pend','Sarah','Lopez','pending',{coach_id:'d-coach'}),
       P('d-coach2','Nadia','Roux','coach',{programme:'CrossFit',level:'expert'})
     ],
-    feedback:[{id:'f1',kind:'bug',role:'coache',name:'Léa Martin',email:'lea.martin@demo.fr',subject:'Record non enregistré',message:'Après avoir saisi un record de squat, la page se recharge sans l\'afficher.',page:'#records',ua:'Mozilla/5.0 (démo)',lang:'fr',status:'new',created_at:new Date(Date.now()-3600000).toISOString()},{id:'f2',kind:'contact',role:'coach',name:'Camille Durand',email:'camille.durand@demo.fr',subject:'Idée',message:'Pourrait-on exporter les séances en PDF ?',page:'',ua:'',lang:'fr',status:'done',created_at:new Date(Date.now()-86400000).toISOString()}],
+    feedback:[{id:'f1',ticket:1,kind:'bug',role:'coache',name:'Léa Martin',email:'lea.martin@demo.fr',subject:'Record non enregistré',message:'Après avoir saisi un record de squat, la page se recharge sans l\'afficher.',page:'#records',ua:'Mozilla/5.0 (démo)',lang:'fr',status:'new',mail_admin:true,mail_user:true,created_at:new Date(Date.now()-3600000).toISOString()},{id:'f2',ticket:1,kind:'contact',role:'coach',name:'Camille Durand',email:'camille.durand@demo.fr',subject:'Idée',message:'Pourrait-on exporter les séances en PDF ?',page:'',ua:'',lang:'fr',status:'done',mail_admin:true,mail_user:false,created_at:new Date(Date.now()-86400000).toISOString()}],
     athletes:[{id:'a1',data:{name:'Léa Martin',sport:'CrossFit',goal:'Premier muscle-up',createdAt:now-20*86400000},coach_id:'d-coach'},{id:'a2',data:{name:'Tom Bernard',sport:'Course à pied',goal:'10 km en moins de 45 min',createdAt:now-15*86400000},coach_id:'d-coach'}],
     sessions:[
       {id:'s1',athlete_id:'a1',data:{athleteId:'a1',title:'Force : jambes',date:iso(2),done:false,createdAt:now-86400000,blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide'],note:''},{name:'Force',exercises:['5 x 5 back squat à 80 %','3 x 10 fentes'],note:'Gardez le buste droit, descendez sous la parallèle.'}]}},
@@ -107,6 +107,12 @@ window.MFT_demoClient=function(role){
       if(n==='admin-users'&&p){
         if(b.action==='update')Object.assign(p,{first_name:b.first||p.first_name,last_name:b.last||p.last_name,email:b.email||p.email,phone:b.phone||'',programme:b.programme!==undefined?b.programme:p.programme,level:b.level!==undefined?b.level:p.level},b.coach_id!==undefined?{coach_id:b.coach_id||null}:{});
         if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
+      }
+      if(n==='feedback'){
+        if(String(b.message||'').trim().length<5)return Promise.resolve({data:null,error:{message:'Message trop court.'}});
+        T.feedback=T.feedback||[];var kk=b.kind==='bug'?'bug':'contact',nn=T.feedback.filter(function(f){return f.kind===kk}).reduce(function(m,f){return Math.max(m,f.ticket||0)},0)+1;
+        T.feedback.unshift({id:'f'+(++seq),ticket:nn,kind:kk,role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:b.subject||'',message:b.message,page:b.page||'',ua:b.ua||'',lang:b.lang||'fr',status:'new',mail_admin:null,mail_user:null,created_at:new Date().toISOString()});
+        return Promise.resolve({data:{ticket:nn,kind:kk,label:kk==='bug'?'BUG':'SUPPORT',mailUser:null,mailAdmin:null},error:null})
       }
       return Promise.resolve({data:{ok:true},error:null})
     }},
