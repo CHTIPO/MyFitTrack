@@ -41,56 +41,8 @@ function myCoachSave(fd){
   }
   window.MFT_API.saveMyProfile(f).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
 }
-var PD={id:null,title:'',level:'',description:'',sessions:[]};
-function pdReset(){PD={id:null,title:'',level:'',description:'',sessions:[]}}
-function progBuilderHtml(){
-  var h='<section class="panel" id="pd-panel"><div class="panel-h"><h2>'+(PD.id?'Modifier la programmation':'Nouvelle programmation')+'</h2>'+(PD.id?'<button type="button" class="btn-g" data-action="pd-cancel">Annuler</button>':'')+'</div>'
-    +'<form data-form="prog-add" class="au-form"><div class="row"><label>Titre<input data-pd="title" required maxlength="80" value="'+esc(PD.title)+'" placeholder="Préparation 10 km, Force 5x5…"></label><label>Niveau<select data-pd="level"><option value="">Tous niveaux</option>'
-    +Object.keys(LVL).map(function(k){return '<option value="'+k+'"'+(PD.level===k?' selected':'')+'>'+esc(LVL[k])+'</option>'}).join('')+'</select></label></div>'
-    +'<label>Description<input data-pd="description" maxlength="300" value="'+esc(PD.description)+'" placeholder="Durée, fréquence, matériel…"></label>'
-    +'<h3 class="cp-h3">Séances de la programmation</h3><p class="small muted">Composez-les comme une séance athlète : un titre, puis des blocs avec un exercice par ligne.</p>';
-  PD.sessions.forEach(function(x,i){
-    h+='<div class="pd-sess"><div class="panel-h"><b>Séance '+(i+1)+'</b><button type="button" class="btn-g" data-action="pd-sdel" data-id="'+i+'">Supprimer la séance</button></div>'
-      +'<label>Titre de la séance<input data-pd="s.'+i+'.title" maxlength="80" value="'+esc(x.title)+'" placeholder="Jambes lourdes"></label>';
-    x.blocks.forEach(function(b,j){
-      h+='<div class="pd-blk"><label>Nom du bloc<input data-pd="s.'+i+'.b.'+j+'.name" maxlength="60" value="'+esc(b.name)+'" placeholder="Échauffement, Force, WOD…"></label>'
-        +'<label>Exercices (un par ligne)<textarea rows="3" data-pd="s.'+i+'.b.'+j+'.ex" maxlength="1500">'+esc(b.ex)+'</textarea></label>'
-        +(x.blocks.length>1?'<button type="button" class="btn-g" data-action="pd-bdel" data-id="'+i+'.'+j+'">Supprimer le bloc</button>':'')+'</div>'
-    });
-    h+='<button type="button" class="btn-o" data-action="pd-badd" data-id="'+i+'">+ Ajouter un bloc</button></div>'
-  });
-  h+='<div class="au-act"><button type="button" class="btn-o" data-action="pd-sadd">+ Ajouter une séance</button></div>'
-    +'<button class="btn" type="submit">'+(PD.id?'Enregistrer la programmation':'Ajouter la programmation')+'</button></form></section>';
-  return h
-}
-function pdSet(path,v){
-  var p=path.split('.');
-  if(p[0]==='title'||p[0]==='level'||p[0]==='description'){PD[p[0]]=v;return}
-  var x=PD.sessions[+p[1]];if(!x)return;
-  if(p[2]==='title'){x.title=v;return}
-  var b=x.blocks[+p[3]];if(b)b[p[4]]=v
-}
-function pdAct(act,id){
-  if(act==='pd-sadd'){if(PD.sessions.length>=30){toast('30 séances maximum.');return true}PD.sessions.push({title:'',blocks:[{name:'',ex:''}]});render(true);return true}
-  if(act==='pd-sdel'){PD.sessions.splice(+id,1);render(true);return true}
-  if(act==='pd-badd'){var x=PD.sessions[+id];if(x){if(x.blocks.length>=8){toast('8 blocs maximum.');return true}x.blocks.push({name:'',ex:''})}render(true);return true}
-  if(act==='pd-bdel'){var q=String(id).split('.'),y=PD.sessions[+q[0]];if(y){y.blocks.splice(+q[1],1);if(!y.blocks.length)y.blocks.push({name:'',ex:''})}render(true);return true}
-  if(act==='pd-cancel'||act==='pd-new'){pdReset();render(true);return true}
-  if(act==='prog-edit'){return true}
-  if(act==='prog-edit-old'){
-    var card=window.__editCoach?window.__editCard:window.__myCard,pr=card&&(card.programs||[]).find(function(z){return z.id===id});
-    if(pr){PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})};render(true);setTimeout(function(){var e=document.getElementById('pd-panel');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
-    return true
-  }
-  return false
-}
-function progAdd(){
-  var t=String(PD.title||'').trim();if(!t){toast('Indiquez un titre.');return}
-  var ss=PD.sessions.map(function(x){return {title:String(x.title||'').trim().slice(0,80),blocks:x.blocks.map(function(b){return {name:String(b.name||'').trim().slice(0,60),exercises:String(b.ex||'').split('\n').map(function(l){return l.trim().slice(0,200)}).filter(Boolean).slice(0,40),note:''}}).filter(function(b){return b.name||b.exercises.length})}}).filter(function(x){return x.title||x.blocks.length});
-  if(ss.some(function(x){return !x.blocks.some(function(b){return b.exercises.length})})){toast('Chaque séance doit contenir au moins un exercice.');return}
-  var p={title:t.slice(0,80),description:String(PD.description||'').trim().slice(0,300),level:String(PD.level||''),sessions:ss},id=PD.id;
-  (id?window.MFT_API.updateProgram(id,p):window.MFT_API.addProgram(p)).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast(id?'Programmation enregistrée.':'Programmation ajoutée.');if(id)pdLoad(id);else pdReset();render(true)},function(){toast('Enregistrement impossible.')})
-}
+function pdAct(){return false}
+function progAdd(){}
 function reviewSave(fd){
   var c=window.__coachCard;if(!c)return;
   var r=parseInt(fd.get('rating'),10);if(!(r>=1&&r<=5)){toast('Choisissez une note.');return}
@@ -231,24 +183,54 @@ function pubResHtml(){
   return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
 }
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
-function myPrograms(){var c=window.__myCard;return (c&&c.programs)||[]}
-function pdLoad(id){
-  var pr=myPrograms().find(function(z){return z.id===id});
-  if(!pr){pdReset();return}
-  PD={id:pr.id,title:pr.title||'',level:pr.level||'',description:pr.description||'',sessions:(pr.sessions||[]).map(function(z){return {title:z.title||'',blocks:(z.blocks&&z.blocks.length?z.blocks:[{}]).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n')}})}})}
+var PROG_LV={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
+function progList(){return S.athletes.filter(function(x){return x.program}).sort(function(x,y){return (x.name||'').localeCompare(y.name||'','fr')})}
+function progRec(a){var c=window.__myCard;return c&&(c.programs||[]).find(function(z){return z.id===a.progId})}
+var PROG_ARM=null;
+function progAct(act,id){
+  if(act==='prog-arm'){PROG_ARM=PROG_ARM===id?null:id;render(true);return true}
+  if(act==='pick-prog'){sel.prog=id;sel.coach=id;if(draft&&draft.id)draft=null;render(true);return true}
+  return false
 }
+function progForm(kind,f,val){
+  var API=window.MFT_API;
+  if(kind==='program-new'){
+    var t=val('name');if(!t)return true;
+    API.addProgram({title:t.slice(0,80),description:val('goal').slice(0,300),level:val('level')}).then(function(newId){
+      return API.refreshCards().then(function(){return API.refreshCollections()}).then(function(){var x=progList().find(function(z){return z.progId===newId});if(x){sel.prog=x.id;sel.coach=x.id}f.reset();render(true);toast('Programmation créée.')})
+    },function(){toast('Création impossible.')});
+    return true
+  }
+  if(kind==='program-edit'){
+    var id=f.dataset.id,t2=val('name');if(!t2)return true;
+    API.updateProgram(id,{title:t2.slice(0,80),description:val('goal').slice(0,300),level:val('level')}).then(function(){return API.refreshCards()}).then(function(){return API.refreshCollections()}).then(function(){render(true);toast('Programmation enregistrée.')},function(){toast('Enregistrement impossible.')});
+    return true
+  }
+  return false
+}
+function progLevelOpts(cur){return '<option value="">Tous niveaux</option>'+Object.keys(PROG_LV).map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+esc(PROG_LV[k])+'</option>'}).join('')}
 function viewPublic(){
   if(!PUB.progs)pubLoad();
-  var mine=myPrograms();
-  if(PD.id&&!mine.some(function(z){return z.id===PD.id}))pdReset();
-  var side='<aside class="panel"><div class="panel-h"><h2>Mes programmations</h2><span class="muted small num">'+mine.length+'</span></div>'
-    +'<label>Programmation<select id="pg-pick"><option value="">Nouvelle programmation</option>'+mine.map(function(z){return '<option value="'+esc(z.id)+'"'+(z.id===PD.id?' selected':'')+'>'+esc(z.title)+'</option>'}).join('')+'</select></label>'
-    +'<button type="button" class="btn-o" data-action="pd-new">+ Créer une nouvelle programmation</button></aside>';
-  var main='<div class="col">'+progBuilderHtml()
-    +(PD.id?'<p class="del-row"><button type="button" class="btn-g" data-action="prog-del" data-id="'+esc(PD.id)+'">Supprimer cette programmation</button></p>':'')
-    +'<section class="panel"><div class="panel-h"><h2>Programmations de tous les coachs</h2></div><p class="small muted">Ouvertes à tous, sans être rattaché au coach qui les a créées.</p>'
-    +'<label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section></div>';
-  return '<div class="col"><div class="hd"><div><span class="eyebrow">Espace coach</span><h1>Programmations publiques</h1><p class="muted">Composez vos programmations : elles sont ouvertes à tous.</p></div></div><div class="split ath-skin">'+side+main+'</div></div>'
+  if(!dayISO)dayISO=today();
+  var list=progList(),a=athlete(sel.prog);
+  if(!a||!a.program){a=list[0]||null;sel.prog=a?a.id:null}
+  if(a)sel.coach=a.id;
+  var roster='<aside class="panel"><div class="panel-h"><h2>Mes programmations publiques</h2><span class="muted small num">'+list.length+'</span></div><div class="roster">'
+    +(list.length?list.map(function(x){var n=sessionsOf(x.id).length;return '<button type="button" class="ath" data-action="pick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(a&&x.id===a.id)+'"><span class="avatar">'+esc(initials(x.name))+'</span><span><b>'+esc(x.name)+'</b><span class="muted small">'+n+' séance'+(n>1?'s':'')+'</span></span></button>'}).join(''):'<p class="muted small">Aucune programmation pour l\'instant.</p>')+'</div>'
+    +'<form data-form="program-new"><span class="eyebrow">Ajouter une programmation</span><label>Nom<input name="name" required maxlength="80" autocomplete="off" placeholder="Préparation 10 km"></label><label>Objectif<input name="goal" maxlength="300" autocomplete="off" placeholder="Courir 10 km en moins de 50 min"></label><label>Niveau<select name="level">'+progLevelOpts('')+'</select></label><button class="btn-o" type="submit">Créer la programmation</button></form></aside>';
+  var detail;
+  if(!a){detail='<section class="empty"><b>Créez votre première programmation</b><span>Une fois créée, composez ses séances : elle sera ouverte à tous.</span></section>'}
+  else{
+    var sess=sessionsOf(a.id).filter(function(s){return s.date===dayISO}).sort(function(x,y){return (x.createdAt||0)-(y.createdAt||0)});
+    var rec=progRec(a)||{};
+    detail='<div class="ath-shell wide prog-view">'+heroHtml(esc(a.name),esc(a.goal||'Objectif à préciser'),weekBlock(a.id),{athlete:a,noWho:true,noTheme:true});
+    detail+=sess.length?sess.map(coachCard).join(''):'<section class="empty"><b>Aucune séance ce jour</b><span>Utilisez le formulaire ci-dessous pour programmer le '+esc(fmtLong(dayISO))+'.</span></section>';
+    detail+=composer(a)
+      +'<section class="panel"><div class="panel-h"><h2>Informations de la programmation</h2></div><form data-form="program-edit" data-id="'+esc(a.progId||'')+'" class="au-form"><label>Nom<input name="name" required maxlength="80" value="'+esc(a.name)+'"></label><label>Objectif<input name="goal" maxlength="300" value="'+esc(a.goal||'')+'"></label><label>Niveau<select name="level">'+progLevelOpts(rec.level||'')+'</select></label><button class="btn-o" type="submit">Enregistrer</button></form></section>'
+      +'<p class="del-row"><button type="button" class="btn-g'+(PROG_ARM===a.progId?' armed':'')+'" data-action="'+(PROG_ARM===a.progId?'prog-del':'prog-arm')+'" data-id="'+esc(a.progId||'')+'">'+(PROG_ARM===a.progId?'Confirmer : supprimer la programmation et ses séances':'Supprimer cette programmation')+'</button></p></div>'
+  }
+  var all='<section class="panel"><div class="panel-h"><h2>Programmations de tous les coachs</h2></div><p class="small muted">Ouvertes à tous, sans être rattaché au coach qui les a créées.</p><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section>';
+  return '<div class="split ath-skin">'+roster+'<div class="col">'+detail+all+'</div></div>'
 }
 if(!window.__pubBound){window.__pubBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})

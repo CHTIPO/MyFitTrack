@@ -26,7 +26,7 @@ function fdate(s){try{return new Date(s).toLocaleDateString('fr-FR',{day:'numeri
 function sessionsHtml(ss){
   ss=Array.isArray(ss)?ss:[];if(!ss.length)return '';
   return '<details class="cp-det"><summary>'+ss.length+' séance'+(ss.length>1?'s':'')+'</summary><div class="cp-sess">'+ss.map(function(x){
-    return '<article class="wod"><div class="wod-h"><h3>'+esc(x.title||'Séance')+'</h3></div>'+(x.blocks||[]).map(function(b){
+    return '<article class="wod"><div class="wod-h"><h3>'+esc(x.title||'Séance')+'</h3>'+(x.date?'<span class="muted small">'+esc(new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+'</div>'+(x.blocks||[]).map(function(b){
       var ex=(b.exercises||[]).filter(Boolean);if(!ex.length&&!b.name)return '';
       return '<div class="blk-view">'+(b.name?'<h4 class="blk-name">'+esc(b.name)+'</h4>':'')+(ex.length?'<ul class="ex">'+ex.map(function(e){return '<li>'+esc(e)+'</li>'}).join('')+'</ul>':'')+'</div>'
     }).join('')+'</article>'

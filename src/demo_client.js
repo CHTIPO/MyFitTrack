@@ -40,7 +40,7 @@ window.MFT_demoClient=function(role){
     var rv=T.coach_reviews.filter(function(r){return r.coach_id===cid}).sort(function(a,b){return b.updated_at.localeCompare(a.updated_at)});
     var avg=rv.length?Math.round(rv.reduce(function(s,r){return s+r.rating},0)/rv.length*10)/10:null;
     return {id:c.id,name:(c.first_name+' '+c.last_name).trim(),programme:c.programme,level:c.level,contact:c.contact,avatar:'',banner:'',bio:c.bio,instagram:c.instagram,facebook:c.facebook,linkedin:c.linkedin,website:c.website,
-      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level,sessions:p.sessions||[]}}),
+      programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level,sessions:psess(p)}}),
       reviews:rv.map(function(r){var a=prof(r.author_id)||{};return {id:r.id,author:role==='admin'?(a.first_name+' '+(a.last_name||'')[0]+'.'):(r.author_id===me?'Vous':'Athlète'),rating:r.rating,comment:r.comment,at:r.updated_at}}),
       rating_avg:avg,rating_count:rv.length}
   }
@@ -57,14 +57,17 @@ window.MFT_demoClient=function(role){
       var tb=T[t]||(T[t]=[]),rows=tb.filter(function(r){return st.f.every(function(f){return f(r)})});
       if(st.op==='insert'||st.op==='upsert'){var r=Object.assign({id:'n'+(++seq)+Math.random().toString(36).slice(2,6)},st.row);
         if(st.op==='upsert'){var ex=tb.find(function(x){return x.coach_id===r.coach_id&&x.author_id===r.author_id});if(ex){Object.assign(ex,r,{id:ex.id});return Promise.resolve({data:null,error:null})}}
-        tb.push(r);return Promise.resolve({data:null,error:null})}
-      if(st.op==='update'){rows.forEach(function(r){Object.assign(r,st.patch)});return Promise.resolve({data:rows.map(function(r){return Object.assign({},r)}),error:null})}
-      if(st.op==='delete'){T[t]=tb.filter(function(r){return rows.indexOf(r)<0});return Promise.resolve({data:null,error:null})}
+        tb.push(r);if(t==='coach_programs')mkProg(r);return Promise.resolve({data:single?{id:r.id}:null,error:null})}
+      if(st.op==='update'){rows.forEach(function(r){Object.assign(r,st.patch);if(t==='coach_programs'){var pa=T.athletes.find(function(a){return a.id===r.athlete_id});if(pa){pa.data.name=r.title;pa.data.goal=r.description}}});return Promise.resolve({data:rows.map(function(r){return Object.assign({},r)}),error:null})}
+      if(st.op==='delete'){if(t==='coach_programs')rows.forEach(function(r){T.athletes=T.athletes.filter(function(a){return a.id!==r.athlete_id});T.sessions=T.sessions.filter(function(z){return z.athlete_id!==r.athlete_id})});T[t]=tb.filter(function(r){return rows.indexOf(r)<0});return Promise.resolve({data:null,error:null})}
       var out=rows.map(function(r){return Object.assign({},r)});
       return Promise.resolve({data:single?(out[0]||null):out,error:null})
     }
     return o
   }
+  function psess(x){return (T.sessions||[]).filter(function(r){return r.athlete_id===x.athlete_id}).map(function(r){return {title:r.data.title,date:r.data.date,note:r.data.note,blocks:r.data.blocks}}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))})}
+  function mkProg(x){if(x.coach_id!=='d-coach')return;x.athlete_id='p_'+x.id;if(!T.athletes.find(function(a){return a.id===x.athlete_id}))T.athletes.push({id:x.athlete_id,data:{id:x.athlete_id,name:x.title,sport:'',goal:x.description,program:true,progId:x.id,createdAt:Date.now()},coach_id:x.coach_id})}
+  T.coach_programs.forEach(function(x){var old=x.sessions||[];delete x.sessions;mkProg(x);old.forEach(function(se,i){var d=new Date(Date.now()+i*86400000);var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');T.sessions.push({id:'ps'+x.id+i,athlete_id:x.athlete_id,data:{athleteId:x.athlete_id,title:se.title,date:iso,blocks:se.blocks,createdAt:Date.now()+i}})})});
   var meP=prof(me);
   return {
     from:q,
@@ -72,7 +75,7 @@ window.MFT_demoClient=function(role){
       var r=null;
       if(n==='public_coach')r=card(a.cid);
       else if(n==='get_my_coach')r=meP&&meP.coach_id?card(meP.coach_id):null;
-      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,sessions:x.sessions||[],coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
+      else if(n==='search_programs'){var qq=String((a&&a.q)||'').toLowerCase();r=T.coach_programs.map(function(x){var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,sessions:psess(x),coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(function(x){return !qq||(x.title+' '+x.description+' '+x.coach).toLowerCase().indexOf(qq)>=0})}
       else if(n==='my_program'){var pp=T.coach_programs.find(function(x){return x.id===meP.program_id});if(pp){var cc=prof(pp.coach_id)||{};r={id:pp.id,title:pp.title,description:pp.description,level:pp.level,coach_id:pp.coach_id,coach:((cc.first_name||'')+' '+(cc.last_name||'')).trim()}}}
       else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
       else if(n==='choose_coach'){meP.coach_id=a.cid||null}

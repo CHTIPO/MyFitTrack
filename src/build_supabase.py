@@ -282,7 +282,7 @@ lit("+(ATH?bottomBar(r==='moncoach'?'profil':r):'')","+(ATH?bottomBar(r==='monco
 lit("document.body.classList.remove('ath-mode','ath-only');","document.body.classList.remove('ath-mode','ath-only','coach-mode');")
 lit("function wodCard(s){","""function coachBar(r){
   var people='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500"/><circle cx="17" cy="9" r="2.800"/><path d="M17 14.300c2.300.2 4 1.800 4.600 4.700"/></svg>';
-  var items=[['coach','Programmation',ICONS.cal],['utilisateurs','Athlètes',people],['publiques','<span class="l-full">Programmations publiques</span><span class="l-short">Publiques</span>',ICONS.cup],['monprofil','Mon profil',ICONS.user]];
+  var calUser='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4"/><circle cx="12" cy="12.200" r="2.100"/><path d="M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200"/></svg>';\n  var items=[['coach','Programmation',ICONS.cal],['publiques','<span class="l-full">Programmations publiques</span><span class="l-short">Publiques</span>',calUser],['utilisateurs','Athlètes',people],['monprofil','Mon profil',ICONS.user]];
   return '<nav class="bar bar4" aria-label="Navigation coach">'+items.map(function(i){return '<a href="#'+i[0]+'"'+(r===i[0]?' aria-current="page"':'')+'>'+i[2]+'<span>'+i[1]+'</span></a>'}).join('')+'</nav>'
 }
 function wodCard(s){""")
@@ -292,6 +292,13 @@ lit("<header class=\"hero\"><div class=\"hero-top\"><span class=\"avatar sm hero
 lit("  var sub=esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':'');\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,","  var sub=(ACC.kind==='admin'||RO)?esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':''):coachLine();\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,")
 lit("+(CM?coachBar(r):'')","+(CM?coachBar(r):'')+cpickHtml()")
 lit("  if(act==='menu-toggle'){","  if(cpickAct(act,id))return;\n  if(pdAct(act,id))return;\n  if(act==='menu-toggle'){")
+
+# 18. Programmations publiques = même interface que Programmation (une programmation est un "athlète" de type programme)
+lit("function sortedAthletes(){return S.athletes.slice()","function sortedAthletes(){return S.athletes.filter(function(a){return !a.program}).slice()")
+lit("  var a=athlete(sel.coach),detail;\n  if(!dayISO)dayISO=today();","  var a=athlete(sel.coach),detail;\n  if(a&&a.program){a=list[0]||null;sel.coach=a?a.id:null}\n  if(!dayISO)dayISO=today();")
+lit("  if(cpickAct(act,id))return;","  if(cpickAct(act,id))return;\n  if(progAct(act,id))return;")
+lit("  }else if(kind==='athlete'){","  }else if(progForm(kind,f,val)){\n  }else if(kind==='athlete'){")
+lit("PROG_LV_PLACEHOLDER","") if False else None
 
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
@@ -330,6 +337,7 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .bar4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:899px){.bar4 a span{font-size:11px}.l-full{display:none}}@media (min-width:900px){.bar.bar4{grid-template-columns:minmax(0,1fr)}.bar4 a{min-width:0;white-space:normal}.l-short{display:none}.bar4 a{padding:12px 10px;gap:10px}.bar4 a span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;font-size:14px}}.bar4 a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cp-pub .cp-t{flex:1 1 200px}
 .cp-det{margin-top:8px;width:100%}.cp-det summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}.cp-sess{display:flex;flex-direction:column;gap:10px;margin-top:8px}.cp-sess .wod{margin:0;box-shadow:none}.cp-full{flex:1 1 100%;min-width:0}
 .pd-sess{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.pd-blk{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.prog-view .wod-h .pill,.prog-view .wk .num,.prog-view .wk-bar{display:none}
 .cp-pub{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .cp-search{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.cp-search input{font-weight:400}
 .cp-h3{margin:6px 0 0;font-size:16px}.cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
