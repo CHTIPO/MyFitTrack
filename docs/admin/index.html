@@ -1543,7 +1543,6 @@ function pauseSection(){
   return h
 }
 var IG={list:null,acts:null,loading:false,busy:false};
-var OTHER_SYNC=[['Garmin Connect','Garmin ne donne accès à son API qu\'aux entreprises agréées : la connexion directe n\'est pas possible pour le moment.'],['Apple Santé','Apple Santé n\'est lisible que par une application iPhone native : impossible depuis une application web.'],['Health Connect (Android)','Health Connect n\'est lisible que par une application Android native : impossible depuis une application web.']];
 function intLoad(){if(!IG.list&&!IG.loading){IG.loading=true;Promise.all([window.MFT_API.integrations(),window.MFT_API.activities(8)]).then(function(r){IG.list=r[0];IG.acts=r[1];IG.loading=false;render(true)},function(){IG.list=[];IG.acts=[];IG.loading=false;render(true)})}}
 function intFmt(a){var km=a.distance_m!=null?(a.distance_m/1000).toFixed(a.distance_m>=10000?1:2).replace(/\.?0+$/,'').replace('.',window.MFT_LANG==='en'?'.':',')+' km':'';var m=a.moving_s!=null?Math.floor(a.moving_s/3600)+' h '+String(Math.floor(a.moving_s%3600/60)).padStart(2,'0'):'';return [km,m,a.avg_hr?Math.round(a.avg_hr)+' bpm':''].filter(Boolean).join(' · ')}
 function syncSection(){
@@ -1554,8 +1553,7 @@ function syncSection(){
    +'<p class="small muted">Liez vos applications pour importer vos activités. Seules vos activités sont lues (aucune publication), et vous pouvez vous déconnecter à tout moment.</p><ul class="sync-list">';
   h+='<li class="sync-strava"><div><b>Strava</b><small class="muted">'+(st?'Connecté : '+esc(st.name||'compte Strava')+(st.last_sync?' · dernière synchronisation '+esc(tkWhen(st.last_sync)):' · pas encore synchronisé'):'Importer vos activités de course, vélo et natation.')+'</small></div>'
    +(IG.list===null?'<span class="muted small">Chargement…</span>':st?'<div class="sync-act"><button type="button" class="btn-o" data-action="int-sync"'+(IG.busy?' disabled':'')+'>Synchroniser</button><button type="button" class="btn-o" data-action="int-off"'+(IG.busy?' disabled':'')+'>Déconnecter</button></div>':'<button type="button" class="btn-o" data-action="int-connect"'+(IG.busy?' disabled':'')+'>Connecter</button>')+'</li>';
-  OTHER_SYNC.forEach(function(a){h+='<li><div><b>'+a[0]+'</b><small class="muted">'+a[1]+'</small></div><span class="pill">Indisponible</span></li>'});
-  h+='</ul><p class="small muted">Astuce : Garmin Connect et l\'Apple Watch peuvent envoyer leurs activités vers Strava, qui les transmet ensuite ici.</p>';
+  h+='</ul>';
   if(st&&IG.acts&&IG.acts.length)h+='<h3>Dernières activités importées</h3><ul class="act-list">'+IG.acts.map(function(a){return '<li><b>'+esc(a.name||a.type||'Activité')+'</b><span class="muted small">'+esc(a.type||'')+' · '+esc(a.start_date?tkWhen(a.start_date):'')+(intFmt(a)?' · '+esc(intFmt(a)):'')+'</span></li>'}).join('')+'</ul>';
   else if(st&&IG.acts)h+='<p class="small muted">Aucune activité importée pour le moment. Touchez « Synchroniser ».</p>';
   return h+'</section>'
