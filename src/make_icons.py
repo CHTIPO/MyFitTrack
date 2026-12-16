@@ -32,18 +32,14 @@ def make(size,padfrac):
             X=lambda x:50+sx*(x-50)
             for (xa,xb,ya,yb) in [(9,12.6,9,23),(13.5,17.5,5.5,26.5),(18.4,23.2,2,30)]:
                 x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
-        # --- personnage : squelette de capsules effilées, proportions naturelles ---
-        disc(50,29,6.6)                                   # tête
-        tap((50,34),4.6,(50,42),6.4)                      # cou
-        tap((50,44),17,(50,60),10.5)                      # thorax -> taille
-        tap((50,60),10.5,(50,68),10.5)                    # bassin (même largeur que la taille)
+        # --- personnage : pictogramme suspendu à la barre (référence utilisateur) ---
+        disc(50,28,6.8)                                   # tête
+        tap((50,38),17,(50,63),9)                       # torse en trapèze inversé
         for sx in (1,-1):
             M=lambda x:50+sx*(x-50)
-            tap((M(41),44),6,(M(34.5),30),5)              # épaule -> coude (légèrement écarté)
-            tap((M(34.5),30),5,(M(31),16.5),3.8)          # coude -> main sur la barre
-            tap((M(45.5),67),8.2,(M(42.5),81),6.2)        # cuisse
-            tap((M(42.5),81),6.2,(M(39.5),93),4.6)        # mollet
-            tap((M(39.5),93.2),4.6,(M(35.5),95.4),3.6)    # pied
+            tap((M(41.5),41),6.2,(M(32),16.5),4.2)        # bras tendu en V jusqu'à la barre
+            tap((M(46),62),8.4,(M(36.5),91),5.2)              # jambe droite effilée, écartée
+            tap((M(36.5),91.6),5.2,(M(29.5),95.4),3.8)      # pied tourné vers l'extérieur
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
