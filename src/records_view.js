@@ -59,6 +59,18 @@ function recVarChips(aid){
   var known=recVarSet(),others=g.filter(function(x){return !known[varNameOf(x.exercise,x.unit)]});
   return h+(others.length?'<p class="small muted vc-t">Autres exercices (cardio, benchmarks, perso)</p><div class="chips">'+others.map(function(x){return chip(varNameOf(x.exercise,x.unit),fmtVal(x.best.value,x.unit))}).join('')+'</div>':'')
 }
+/* Variables dans les programmations publiques : libellé lisible (sans record) ou calcul avec les records de l'athlète connecté */
+function progVarLabel(pct,name){
+  var v=recVarList().filter(function(x){return x.name===name})[0];
+  if(!v){return (pct!=null?fmtNum(pct,'')+' % de ':'')+'@'+name}
+  return (pct!=null?fmtNum(pct,'')+' % de ':'')+(v.u==='kg'?'1 RM ':'record ')+v.ex
+}
+function pubVarHtml(t){
+  var me=window.__role==='coache'?(S.athletes.filter(function(a){return !a.program})[0]||{}).id:null;
+  if(!me)return resolveText(t,null,'9999-12-31',2.5).html;
+  RV_READ=true;try{return resolveText(t,me,'9999-12-31',2.5).html}finally{RV_READ=false}
+}
+window.MFT_resolve=pubVarHtml;
 function recIsVo2(u){return u==='ml/kg/min'}
 function recVma(v){var n=Number(v);if(!isFinite(n)||n<=0)return '';return (Math.round(n/3.5*10)/10).toFixed(1).replace('.',',')+' km/h'}
 function recVmaHtml(v){var t=recVma(v);return '<p class="small rc-vma" id="rec-vma">'+(t?'VMA estimée : <b>'+esc(t)+'</b> <span class="muted">(VO2 max ÷ 3,5)</span>':'')+'</p>'}
@@ -67,7 +79,6 @@ function recRowHtml(r,aid){
   var h='<li class="rc-row'+(op?' open':'')+'"><button type="button" class="rc-head" data-action="rec-open" data-id="'+esc(key)+'" aria-expanded="'+op+'"><span class="rc-n">'+esc(r.n)+'</span><span class="rc-v">'+(g?esc(fmtVal(g.best.value,g.unit)):'')+'</span></button>';
   if(op){
     h+='<div class="rc-body">';
-    var vn=varNameOf(r.n,r.u);if(recVarSet()[vn])h+='<p class="small rc-varline">Variable de séance : <code>@'+esc(vn)+'</code></p>';
     if(g){
       var dt=deltaText(g);
       h+='<p class="small muted">Record du '+esc(fmtLong(g.best.date))+(dt?' · <span class="delta">'+dt+'</span>':'')+'</p>'+(recIsVo2(g.unit)?recVmaHtml(g.best.value):'')+spark(g.list,g.unit)

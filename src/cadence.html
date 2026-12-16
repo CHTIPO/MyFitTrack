@@ -246,6 +246,7 @@ body.ath-mode .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 b.rv{color:var(--accent);font-weight:700}
 .rv-note{color:var(--muted);font-size:.9em}
 .rv.miss{color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 4px;font-weight:600}
+.rv.prog{color:var(--accent);font-weight:700}
 .vars{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
 .vars code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 .inline-pct{flex-direction:row;align-items:center;gap:8px;font-weight:500}
@@ -435,6 +436,7 @@ function spark(list,unit){
 function deltaText(g){return g.delta?(UNITS[g.unit]==='low'?'−':'+')+fmtVal(g.delta,g.unit)+' depuis le '+esc(fmtLong(g.list.filter(function(r){return r.date<g.best.date}).slice(-1)[0].date)):''}
 
 /* ---------- variables de records (@1_RM_NOM) ---------- */
+var RV_READ=false;
 var VAR_RE=/(?:(\d+(?:[.,]\d+)?)\s*%\s*(?:(?:de|du|des)\s+|d')?)?@([A-Za-z0-9_]+)/g;
 function slug(n){return String(n).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function varNameOf(exercise,unit){return (unit==='kg'?'1_RM_':'PR_')+slug(exercise)}
@@ -452,10 +454,12 @@ function resolveText(text,aid,asOf,round){
   while((m=VAR_RE.exec(text))){
     out+=esc(text.slice(last,m.index));
     var pct=m[1]?parseFloat(m[1].replace(',','.')):null,name=m[2].toUpperCase();
-    var rec=bestRecord(aid,name,asOf);
-    if(!rec){
+    var rec=bestRecord(aid,name,asOf),isProg=!aid||!!(athlete(aid)||{}).program;
+    if(!rec&&isProg){
+      out+='<span class="rv prog" title="Calculé pour chaque athlète à partir de son propre record">'+esc(progVarLabel(pct,name))+'</span>'
+    }else if(!rec){
       missing.push(name);
-      out+='<span class="rv miss" title="Aucun record trouvé pour cette variable">'+esc(m[0])+'</span>'
+      out+='<span class="rv miss" title="Aucun record trouvé pour cette variable">'+esc(RV_READ?progVarLabel(pct,name)+' (record manquant)':m[0])+'</span>'
     }else if(pct!=null&&rec.unit!=='chrono'){
       var v=rec.value*pct/100;
       if(rec.unit==='kg')v=Math.round(v/round)*round;else if(rec.unit==='reps')v=Math.round(v);else v=Math.round(v*100)/100;
