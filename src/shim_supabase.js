@@ -75,7 +75,7 @@ var USER={
 window.MFT_API={
   adoptAthlete:function(pid){return sb.rpc('adopt_athlete',{pid:pid}).then(function(r){if(r.error)fail(r.error);return r.data||null})},
   refreshCards:function(){
-    var jobs=[sb.rpc('my_program').then(function(r){window.__myProgram=(r&&r.data)||null},function(){window.__myProgram=null}),sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
+    var jobs=[sb.rpc('my_programs').then(function(r){window.__myPrograms=(r&&r.data)||[]},function(){window.__myPrograms=[]}),sb.rpc('my_program').then(function(r){window.__myProgram=(r&&r.data)||null},function(){window.__myProgram=null}),sb.rpc('get_my_coach').then(function(r){window.__coachCard=(r&&r.data)||null;if(!window.__coachCard){window.__myReview=null;return}
         return sb.from('coach_reviews').select('rating,comment').eq('coach_id',window.__coachCard.id).eq('author_id',ME.id).maybeSingle().then(function(q){window.__myReview=q.data||null},function(){})},function(){})];
     if(ME.role==='coach'||window.__role==='coach')jobs.push(sb.rpc('public_coach',{cid:ME.id}).then(function(r){window.__myCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data},function(){}));
     if(window.__editCoach&&ME.role==='admin')jobs.push(sb.rpc('public_coach',{cid:window.__editCoach}).then(function(r){window.__editCard=(r&&r.data)||null},function(){}),sb.from('profiles').select('*').eq('id',window.__editCoach).maybeSingle().then(function(r){window.__editProfile=r.data||{}},function(){}));
@@ -87,6 +87,7 @@ window.MFT_API={
     return sb.from('profiles').select('*').eq('id',ME.id).maybeSingle().then(function(r){if(r.data)window.__myProfile=r.data}).then(function(){return window.MFT_API.refreshCards()}).then(function(){['athletes','sessions','records','members'].forEach(refresh)})
   },
   chooseCoach:function(cid){return sb.rpc('choose_coach',{cid:cid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
+  followProgram:function(pid,on){return sb.rpc('follow_program',{prog:pid,follow:!!on}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   setProgram:function(pid){return sb.rpc('set_program',{prog:pid||null}).then(function(r){if(r.error)fail(r.error);return window.MFT_API.reloadMe()})},
   refreshCollections:function(){['athletes','sessions'].forEach(refresh);return Promise.resolve()},
   addProgram:function(p){return sb.from('coach_programs').insert({coach_id:tid(),title:p.title,description:p.description||'',level:p.level||'',position:Date.now()%2000000000}).select('id').single().then(function(r){ok(r);return r.data&&r.data.id})},

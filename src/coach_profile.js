@@ -150,18 +150,18 @@ function cpickHtml(){
     h+='<p class="small muted">Changer de coach remplace votre planning par celui du nouveau coach. Vos records sont conservés.</p>';
     if(cur)h+='<button type="button" class="btn-g" data-action="cpick-coach" data-id=""'+(CP.busy?' disabled':'')+'>Me détacher de mon coach</button>'
   }
-  h+='<h3 class="cp-h3">Programmations publiques</h3><p class="small muted">Suivez une programmation sans être rattaché à son coach.</p>';
-  var pg=window.__myProgram;
-  if(pg)h+='<div class="coach-chip cp-cur" style="margin:0"><b>'+esc(pg.title)+' <span class="muted small">par '+esc(pg.coach||'')+'</span></b><button type="button" class="btn-g" data-action="cpick-prog" data-id=""'+(CP.busy?' disabled':'')+'>Ne plus suivre</button></div>';
-  h+='<label class="cp-search">Rechercher<input type="search" id="cp-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(CP.q||'')+'"></label><div id="cp-res">'+progResHtml()+'</div>';
+  var mine=(window.__myPrograms||[]).filter(function(x){return !cur||x.coach_id===cur});
+  h+='<h3 class="cp-h3">Mes programmations</h3><p class="small muted">'+(cur?'Programmations suivies de votre coach.':'Toutes les programmations que vous suivez.')+'</p>';
+  if(!mine.length)h+='<p class="muted small">Aucune programmation suivie. Trouvez-en dans l\'onglet « Programmations publiques ».</p>';
+  else h+='<ul class="cp-list">'+mine.map(function(x){return '<li><div class="cp-opt cp-own"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span><button type="button" class="btn-g" data-action="cpick-prog" data-id="'+esc(x.id)+'"'+(CP.busy?' disabled':'')+'>Ne plus suivre</button></div></li>'}).join('')+'</ul>';
   return h+'</div></div>'
 }
 function cpickAct(act,id){
-  if(act==='cpick-open'){CP.open=true;render(true);CP.q='';progLoad();if(!CP.coaches)window.MFT_API.listCoaches().then(function(l){CP.coaches=l;render(true)},function(){CP.coaches=[];render(true)});return true}
+  if(act==='cpick-open'){CP.open=true;render(true);if(!CP.coaches)window.MFT_API.listCoaches().then(function(l){CP.coaches=l;render(true)},function(){CP.coaches=[];render(true)});return true}
   if(act==='cpick-close'){CP.open=false;render(true);return true}
   if(act==='cpick-coach'||act==='cpick-prog'){
     if(CP.busy)return true;CP.busy=true;
-    var f=act==='cpick-coach'?window.MFT_API.chooseCoach:window.MFT_API.setProgram;
+    var f=act==='cpick-coach'?function(v){return window.MFT_API.chooseCoach(v)}:function(v){return window.MFT_API.followProgram(v,false)};
     f(id||null).then(function(){CP.busy=false;toast(act==='cpick-coach'?(id?'Coach mis à jour.':'Vous n\'avez plus de coach.'):'Programmation mise à jour.');render(true)},function(){CP.busy=false;toast('Modification impossible.');render(true)});
     return true
   }
@@ -180,7 +180,7 @@ function pubResHtml(){
   if(!PUB.progs)return '<p class="muted">Chargement…</p>';
   if(!PUB.progs.length)return '<p class="muted">Aucune programmation publique ne correspond.</p>';
   var LVN={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
-  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
+  return '<ul class="cp-list">'+PUB.progs.map(function(x){return '<li class="cp-pub"><span class="cp-t"><b>'+esc(x.title)+'</b><small class="muted">par '+esc(x.coach||'')+'</small>'+(x.description?'<small class="muted">'+esc(x.description)+'</small>':'')+'</span>'+(x.level?'<span class="pill">'+esc(LVN[x.level]||'')+'</span>':'')+(x.followers?'<span class="pill">'+x.followers+' abonné'+(x.followers>1?'s':'')+'</span>':'')+(x.coach_id===(window.__myProfile||{}).id?'<span class="pill ok">Ma programmation</span>':'<button type="button" class="'+(x.following?'btn-g':'btn-o')+'" data-action="pub-follow" data-id="'+esc(x.id)+'" data-on="'+(x.following?'0':'1')+'">'+(x.following?'Ne plus suivre':'Suivre')+'</button>')+'<div class="cp-full">'+window.MFT_sessionsHtml(x.sessions)+'</div></li>'}).join('')+'</ul>'
 }
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
 var PROG_LV={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
@@ -189,6 +189,7 @@ function progRec(a){var c=window.__myCard;return c&&(c.programs||[]).find(functi
 var PROG_ARM=null;
 function progAct(act,id){
   if(act==='prog-arm'){PROG_ARM=PROG_ARM===id?null:id;render(true);return true}
+  if(act==='pub-follow'){var on=(PUB.progs||[]).some(function(z){return z.id===id&&!z.following});window.MFT_API.followProgram(id,on).then(function(){toast(on?'Programmation suivie.':'Vous ne suivez plus cette programmation.');pubLoad();render(true)},function(){toast('Modification impossible.')});return true}
   if(act==='pick-prog'){sel.prog=id;sel.coach=id;if(draft&&draft.id)draft=null;render(true);return true}
   return false
 }
@@ -209,7 +210,14 @@ function progForm(kind,f,val){
   return false
 }
 function progLevelOpts(cur){return '<option value="">Tous niveaux</option>'+Object.keys(PROG_LV).map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+esc(PROG_LV[k])+'</option>'}).join('')}
+function viewPubAth(){
+  if(!PUB.progs)pubLoad();
+  var h='<div class="ath-shell">'+heroHtml('Programmations publiques','Ouvertes à tous, sans être rattaché au coach')+'<div class="ath-grid solo"><div class="g-main">';
+  h+='<section class="panel"><div class="panel-h"><h2>'+(PUB.q?'Résultats':'Programmations populaires')+'</h2></div><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="80" autocomplete="off" placeholder="Nom, description, mots-clés (ex. force débutant)" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section>';
+  return h+'</div></div></div>'
+}
 function viewPublic(){
+  if(window.__role!=='coach')return viewPubAth();
   if(!PUB.progs)pubLoad();
   if(!dayISO)dayISO=today();
   var list=progList(),a=athlete(sel.prog);

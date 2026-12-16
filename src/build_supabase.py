@@ -191,7 +191,7 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','coache','records','profil']):['coache','records','profil','moncoach'];")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','coache','records','profil']):['coache','records','profil','moncoach','publiques'];")
 lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
@@ -270,7 +270,7 @@ lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
 .coach-card{display:flex""")
-lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach';")
+lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach');")
 lit("r==='profil'?viewProfil():","r==='profil'?viewProfil():r==='moncoach'?viewMonCoach():")
 lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'?'profil':r):'')")
 lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}")
@@ -299,6 +299,8 @@ lit("  var a=athlete(sel.coach),detail;\n  if(!dayISO)dayISO=today();","  var a=
 lit("  if(cpickAct(act,id))return;","  if(cpickAct(act,id))return;\n  if(progAct(act,id))return;")
 lit("  }else if(kind==='athlete'){","  }else if(progForm(kind,f,val)){\n  }else if(kind==='athlete'){")
 lit("PROG_LV_PLACEHOLDER","") if False else None
+
+lit("  var items=[['coache','Séances',ICONS.cal],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar\" aria-label=\"Navigation athlète\">'","  var items=[['coache','Séances',ICONS.cal],['publiques','<span class=\"l-full\">Programmations publiques</span><span class=\"l-short\">Publiques</span>','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"12.200\" r=\"2.100\"/><path d=\"M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200\"/></svg>'],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar bar4\" aria-label=\"Navigation athlète\">'")
 
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
