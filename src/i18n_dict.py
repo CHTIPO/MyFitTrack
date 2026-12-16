@@ -363,3 +363,4 @@ add([("Variable Cardio : VMA","Cardio variable: MAS"),
  ("Aucun record de VO2 max trouvé : la VMA est calculée à partir de la VO2 max (Records › Cardio › Run)","No VO2 max record found: MAS is computed from VO2 max (Records › Cardio › Run)"),
  ("VMA","MAS")])
 RULES.extend([(r"^Allure à ([\d,]+) % de la VMA$","Pace at $1% of MAS"),(r"^\(([\d,]+) % de la VMA · ([\d,]+) km\/h\)$","($1% of MAS · $2 km/h)"),(r"^\(VMA · (.+)\)$","(MAS · $1)")])
+add([("Aide et support","Help and support")])

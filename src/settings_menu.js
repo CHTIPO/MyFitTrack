@@ -22,6 +22,8 @@ if(!window.__setBound){window.__setBound=true;
     if(o){e.stopPropagation();setDrawer(true);return}
     var lg=e.target.closest&&e.target.closest('[data-action="lang-set"]');
     if(lg){e.stopPropagation();var nl=lg.getAttribute('data-id')==='en'?'en':'fr';if(nl!==window.MFT_LANG){try{localStorage.setItem('mft-lang',nl)}catch(x){}location.reload()}return}
+    var ot=e.target.closest&&e.target.closest('[data-action="opt-tab"]');
+    if(ot){e.stopPropagation();OPT.tab=ot.getAttribute('data-id');render(true);return}
     var ib=e.target.closest&&e.target.closest('[data-action^="int-"]');
     if(ib){e.stopPropagation();intAct(ib.getAttribute('data-action'));return}
     var tkb=e.target.closest&&e.target.closest('[data-action^="tk-"]');
@@ -140,7 +142,7 @@ function intAct(act){
   if(window.__role!=='coache'||!window.MFT_API)return;
   clearInterval(t);try{sessionStorage.removeItem('mft-strava-cb')}catch(e){}
   var cb;try{cb=JSON.parse(raw)}catch(e){return}
-  location.hash='#options';
+  OPT.tab='sync';location.hash='#options';
   if(cb.error||!cb.code){toast('Connexion Strava annulée.');return}
   window.MFT_API.stravaCall({action:'callback',code:cb.code,state:cb.state,scope:cb.scope}).then(function(){IG.list=null;IG.acts=null;toast('Strava connecté. Touchez « Synchroniser » pour importer vos activités.');render(true)},function(e){toast(intErr(e))})
 },500)})();
@@ -157,15 +159,27 @@ function helpSection(){
    +'<label>Message<textarea name="message" required minlength="5" maxlength="3000" rows="5"></textarea></label>'
    +'<button class="btn" type="submit">Envoyer le message</button></form></section>'
 }
+var OPT={tab:'affichage'};
 function optionsHtml(){
-  var t=getTheme(),L=window.MFT_LANG==='en'?'en':'fr';
-  return '<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
+  var t=getTheme(),L=window.MFT_LANG==='en'?'en':'fr',coach=isCoachRole(),ath=!coach&&window.__role==='coache';
+  var items=[['affichage','Affichage']];
+  if(coach||ath)items.push(['pause','Mode pause']);
+  if(ath)items.push(['sync','Synchronisation']);
+  items.push(['aide','Aide et support']);
+  var tab=items.some(function(x){return x[0]===OPT.tab})?OPT.tab:'affichage';
+  var side='<aside class="panel ut-menu"><div class="panel-h"><h2>Options</h2></div><div class="roster">'
+    +items.map(function(x){return '<button type="button" class="ath" data-action="opt-tab" data-id="'+x[0]+'" aria-pressed="'+(tab===x[0])+'"><span><b>'+x[1]+'</b></span></button>'}).join('')+'</div></aside>';
+  var main;
+  if(tab==='pause')main=pauseSection();
+  else if(tab==='sync')main=syncSection();
+  else if(tab==='aide')main=ticketsEntry()+helpSection();
+  else main='<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">Auto suit le réglage de votre appareil.</p></section>'
     +'<section class="panel"><div class="panel-h"><h2>Langue</h2></div><div class="seg seg2" role="group" aria-label="Langue">'
     +[['fr','Français'],['en','English']].map(function(o){return '<button type="button" data-action="lang-set" data-id="'+o[0]+'" lang="'+o[0]+'" aria-pressed="'+(L===o[0])+'">'+o[1]+'</button>'}).join('')
-    +'</div><p class="small muted">La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.</p></section>'
-    +pauseSection()+syncSection()+ticketsEntry()+helpSection()
+    +'</div><p class="small muted">La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.</p></section>';
+  return '<div class="split ath-skin">'+side+'<div class="col">'+main+'</div></div>'
 }
 function setPauseSave(fd){
   if(SETST.busy)return;
