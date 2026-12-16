@@ -422,9 +422,9 @@ PWA_HEAD=('<link rel="manifest" href="manifest.webmanifest">'
  'document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest("#install-btn"):null;if(!t)return;if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;t.hidden=true},function(){})}else help()});'
  'if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(_){}})}'
  '})();</script>')
-anchor='<meta name="claude:viewport-fit-sides" content="cover">'
-assert doc.count(anchor)==1
-doc=doc.replace(anchor,anchor+PWA_HEAD,1)
+anchor='</style></head><body>'
+assert doc.count(anchor)==1, 'tête du document introuvable'
+doc=doc.replace(anchor,'</style>'+PWA_HEAD+'</head><body>',1)  # les balises manifest / theme-color doivent être dans le VRAI <head>
 open(OUT,'w',encoding='utf-8').write(doc)
 shutil.copy('src/pwa/manifest.webmanifest','docs/manifest.webmanifest')
 open('docs/sw.js','w',encoding='utf-8').write(open('src/pwa/sw.js',encoding='utf-8').read().replace('__BUILD__',build))
