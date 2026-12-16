@@ -71,7 +71,7 @@ function auRow(p){
     else if(p.role==='coache'||p.role==='observateur'||p.role==='pending')extra='<label>Coach rattaché<select name="coach_id"><option value="">Aucun</option>'+auCoaches().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.coach_id?' selected':'')+'>'+esc(auName(c))+'</option>'}).join('')+'</select></label>';
     return '<li class="acct"><form data-form="au-edit" class="au-form"><input type="hidden" name="id" value="'+esc(p.id)+'">'
       +'<div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
-      +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"'+(p.role==='admin'?' readonly':'')+'></label><label>Téléphone<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'" placeholder="06 00 00 00 00"></label></div>'
+      +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"'+(p.role==='admin'?' readonly':'')+'></label></div>'
       +extra
       +'<div class="au-act"><button class="btn" type="submit"'+(AU.busy?' disabled':'')+'>Enregistrer</button><button type="button" class="link" data-action="au-cancel">Annuler</button></div></form></li>'
   }
@@ -80,14 +80,14 @@ function auRow(p){
   else if(p.role==='admin')line='<div class="small muted">Gestion des comptes uniquement</div>';
   else line='<div class="small muted">Rattaché à : <b>'+esc(auCoachOf(p)||'aucun coach')+'</b></div>';
   return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
-    +'<div class="small muted">'+esc(p.email||'')+' · '+(p.phone?esc(p.phone):'téléphone non renseigné')+'</div>'+line+'</div>'
+    +'<div class="small muted">'+esc(p.email||'')+'</div>'+line+'</div>'
     +'<div class="au-act"><button type="button" class="link" data-action="'+(p.role==='coach'?'coach-open':'au-edit')+'" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
     +(p.role==='admin'?'':auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
 }
 function viewAdminUsers(){
   var ath=AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'});
   var h='<section class="panel"><div class="panel-h"><h2>Athlètes</h2><span class="muted small num">'+ath.length+'</span></div>'
-   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail, téléphone) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface ses séances mais conserve ses records (ses statistiques) ; l\'adresse peut ensuite être réutilisée.</p>'
+   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface ses séances mais conserve ses records (ses statistiques) ; l\'adresse peut ensuite être réutilisée.</p>'
    +(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'');
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
   h+=ath.length?'<ul class="acct-list">'+ath.map(auRow).join('')+'</ul>':'<p class="muted">Aucun athlète.</p>';
@@ -106,7 +106,7 @@ function auCall(action,payload,okMsg){
   window.MFT_API.call(action,payload).then(function(){AU.busy='';AU.edit=null;AU.loaded=false;toast(okMsg);loadAU()},function(e){AU.busy='';render(true);toast((e&&e.message)||'Action impossible.')})
 }
 function auSave(fd){
-  var pl={id:String(fd.get('id')||''),first:String(fd.get('first')||''),last:String(fd.get('last')||''),email:String(fd.get('email')||''),phone:String(fd.get('phone')||'')};
+  var pl={id:String(fd.get('id')||''),first:String(fd.get('first')||''),last:String(fd.get('last')||''),email:String(fd.get('email')||''),phone:''};
   ['programme','level','contact','coach_id'].forEach(function(k){if(fd.has(k))pl[k]=String(fd.get(k)||'')});
   auCall('update',pl,'Compte mis à jour.')
 }

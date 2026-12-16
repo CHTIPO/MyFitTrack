@@ -939,7 +939,7 @@ function viewAdminCoachEdit(){return coachEditor(true)}
 function coachEditor(adm,formsOnly){
   var p=adm?(window.__editProfile||{}):(window.__myProfile||{}),card=adm?window.__editCard:window.__myCard;
   var h=adm?'<div class="col"><div><button type="button" class="link" data-action="coach-back">← Retour aux coachs</button></div>':adminHead('Mon profil coach','Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.');
-  if(formsOnly)h='<div class="col"><div><a class="link" href="#monprofil">← Retour à mon profil</a></div><div class="hd"><div><span class="eyebrow">Réglages</span><h1>Modifier mon profil</h1></div></div>';
+  if(formsOnly)h='<div class="col"><div><a class="link" href="#monprofil">← Retour à mon profil</a></div><div class="hd"><div><span class="eyebrow">Réglages</span><h1>Modifier mon profil</h1></div></div>'+visNote();
   if(adm&&!card)return h+'<p class="muted">Chargement du profil…</p></div>';
   if(!formsOnly)h+=card?window.MFT_coachCard(card,{editPrograms:true,delReviews:adm}):'';
   h+='<section class="panel"><div class="panel-h"><h2>Photo et bannière</h2></div><div class="row">'
@@ -950,7 +950,7 @@ function coachEditor(adm,formsOnly){
   h+='<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="my-coach" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
     +'<div class="row"><label>Programme proposé (titre du profil)<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'" placeholder="Course à pied, musculation, CrossFit…"></label><label>Niveau du coach<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>'
     +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Parcours, méthode, objectifs…">'+esc(p.bio||'')+'</textarea></label>'
-    +(adm?'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"></label><label>Téléphone<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label></div>':'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>')
+    +(adm?'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"></label></label></div>':'')
     +'<div class="panel-h"><h2>Boutons vers vos pages</h2></div><p class="small muted">Laissez vide pour ne pas afficher le bouton. Les liens commencent par https://.</p>'
     +'<label>Instagram<input type="url" name="instagram" maxlength="200" value="'+esc(p.instagram||'')+'" placeholder="https://www.instagram.com/votre-compte"></label>'
     +'<label>Facebook<input type="url" name="facebook" maxlength="200" value="'+esc(p.facebook||'')+'" placeholder="https://www.facebook.com/votre-page"></label>'
@@ -961,7 +961,7 @@ function coachEditor(adm,formsOnly){
 }
 function myCoachSave(fd){
   var g=function(k){return String(fd.get(k)||'').trim()};
-  var f={first_name:g('first'),last_name:g('last'),programme:g('programme'),level:g('level'),bio:g('bio').slice(0,500),phone:g('phone')};
+  var f={first_name:g('first'),last_name:g('last'),programme:g('programme'),level:g('level'),bio:g('bio').slice(0,500)};
   if(!f.first_name||!f.last_name||!f.programme||!f.level){toast('Nom, prénom, programme et niveau sont obligatoires.');return}
   var bad='';
   ['instagram','facebook','linkedin','website'].forEach(function(k){
@@ -972,7 +972,7 @@ function myCoachSave(fd){
   if(bad){toast(bad);return}
   if(window.__editCoach){
     var email=g('email'),extra={bio:f.bio,instagram:f.instagram,facebook:f.facebook,linkedin:f.linkedin,website:f.website};
-    window.MFT_API.call('update',{id:window.__editCoach,first:f.first_name,last:f.last_name,email:email,phone:f.phone,programme:f.programme,level:f.level})
+    window.MFT_API.call('update',{id:window.__editCoach,first:f.first_name,last:f.last_name,email:email,programme:f.programme,level:f.level})
       .then(function(){return window.MFT_API.saveMyProfile(extra)}).then(function(){return window.MFT_API.refreshCards()}).then(function(){AU.loaded=false;toast('Profil du coach enregistré.');render(true)},function(e){toast((e&&e.message)||'Enregistrement impossible.')});
     return
   }
@@ -1029,12 +1029,11 @@ function athleteEditHtml(){
     +'<p class="small muted">JPEG, PNG ou WebP. L\'image est recadrée et réduite automatiquement.</p></section>'
     +'<section class="panel"><div class="panel-h"><h2>Informations</h2></div>'+myCoachPanel()+'<form data-form="my-ath" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
     +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Votre parcours, vos objectifs…">'+esc(p.bio||'')+'</textarea></label>'
-    +'<label>Téléphone (non affiché)<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>'
 }
 function athSave(fd){
   var g=function(k){return String(fd.get(k)||'').trim()};
-  var f={first_name:g('first'),last_name:g('last'),bio:g('bio').slice(0,500),phone:g('phone')};
+  var f={first_name:g('first'),last_name:g('last'),bio:g('bio').slice(0,500)};
   if(!f.first_name||!f.last_name){toast('Prénom et nom sont obligatoires.');return}
   window.MFT_API.saveMyProfile(f).then(function(){toast('Profil enregistré.');render(true)},function(){toast('Enregistrement impossible.')})
 }
@@ -1381,10 +1380,12 @@ if(!window.__setBound){window.__setBound=true;
 }
 function isCoachRole(){return window.__role==='coach'}
 /* profil en lecture seule */
+function visNote(){return '<section class="panel vis-note"><p class="small"><b>Information :</b> les informations présentes sur cette page (nom, photo, bannière, présentation'+(isCoachRole()?', programme, liens et réseaux':'')+') seront visibles par les autres utilisateurs.</p></section>'}
 function viewMyCoach(){
-  var card=window.__myCard,h='<div class="col"><div class="hd"><div><span class="eyebrow">Espace coach</span><h1>Mon profil coach</h1><p class="muted">Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.</p></div>'+gearBtn()+'</div>';
+  var card=window.__myCard,p=window.__myProfile||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim()||(card&&card.name)||'';
+  var h='<div class="ath-shell">'+heroHtml('Profil','',null,{noTheme:true,noWho:true,athlete:{name:nm}}).replace('</h1><span></span>','</h1>'+gearBtn())+'<div class="ath-grid solo"><div class="g-main">';
   h+=card?window.MFT_coachCard(card,{editPrograms:false,delReviews:false}):'<p class="muted">Chargement du profil…</p>';
-  return h+'</div>'
+  return h+'</div></div></div>'
 }
 function viewProfilRO(){
   if(window.__role!=='coache'&&window.__role!=='observateur')return viewProfil();
@@ -1403,7 +1404,7 @@ function viewSet(r){
   var body='';
   if(r==='modifier'){
     if(isCoachRole())return coachEditor(false,true);
-    body=window.__role==='coache'?athleteEditHtml():'<section class="panel"><p class="muted">Votre profil d\'observateur n\'a aucune information modifiable.</p></section>'
+    body=window.__role==='coache'?visNote()+athleteEditHtml():'<section class="panel"><p class="muted">Votre profil d\'observateur n\'a aucune information modifiable.</p></section>'
   }
   else if(r==='mdp')body='<section class="panel"><form data-form="set-pwd" class="au-form"><p class="small muted">10 caractères minimum, avec des lettres et des chiffres.</p>'
     +'<label>Mot de passe actuel<input type="password" name="cur" required autocomplete="current-password" maxlength="200"></label>'
@@ -1423,9 +1424,9 @@ function viewSet(r){
   else if(r==='cgu')body='<section class="panel set-text"><div class="panel-h"><h2>Conditions d\'utilisation</h2></div>'
     +'<p>MyFitTrack est un outil de suivi sportif. Les séances et conseils publiés par les coachs n\'ont pas valeur d\'avis médical : consultez un professionnel de santé avant de reprendre ou d\'intensifier une activité physique. Chaque utilisateur est responsable des contenus qu\'il publie et s\'engage à ne rien publier d\'illicite, d\'offensant ou qui porte atteinte à autrui. Un compte peut être suspendu en cas d\'abus. L\'application est fournie « en l\'état », sans garantie de disponibilité continue.</p></section>'
     +'<section class="panel set-text"><div class="panel-h"><h2>Confidentialité</h2></div>'
-    +'<p><b>Données collectées</b> : nom, prénom, adresse e-mail, téléphone (jamais affiché), photo et bannière, présentation, séances, records, avis laissés à un coach.</p>'
+    +'<p><b>Données collectées</b> : nom, prénom, adresse e-mail, photo et bannière, présentation, séances, records, avis laissés à un coach.</p>'
     +'<p><b>Utilisation</b> : uniquement pour faire fonctionner l\'application (vous connecter, relier athlètes et coachs, afficher votre profil et vos statistiques). Aucune publicité, aucune revente de données.</p>'
-    +'<p><b>Visibilité</b> : votre nom, votre photo, votre présentation et, pour un coach, ses programmes et ses avis sont visibles par les personnes concernées. Les avis sont anonymes. Votre e-mail et votre téléphone ne sont visibles que de votre coach.</p>'
+    +'<p><b>Visibilité</b> : votre nom, votre photo, votre présentation et, pour un coach, ses programmes et ses avis sont visibles par les personnes concernées. Les avis sont anonymes. Votre adresse e-mail n\'est visible que de votre coach.</p>'
     +'<p><b>Hébergement</b> : données stockées chez Supabase (région Europe, Paris) ; site servi par GitHub Pages.</p>'
     +'<p><b>Vos droits</b> : vous pouvez modifier vos informations dans « Modifier mon profil » et supprimer votre compte et vos données à tout moment dans « Supprimer mon compte ». Pour toute autre demande (accès, rectification, opposition), contactez l\'administrateur de l\'application.</p></section>';
   else if(r==='supprimer')body='<section class="panel"><div class="panel-h"><h2>Supprimer mon compte</h2></div>'
@@ -1488,7 +1489,7 @@ function auRow(p){
     else if(p.role==='coache'||p.role==='observateur'||p.role==='pending')extra='<label>Coach rattaché<select name="coach_id"><option value="">Aucun</option>'+auCoaches().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.coach_id?' selected':'')+'>'+esc(auName(c))+'</option>'}).join('')+'</select></label>';
     return '<li class="acct"><form data-form="au-edit" class="au-form"><input type="hidden" name="id" value="'+esc(p.id)+'">'
       +'<div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
-      +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"'+(p.role==='admin'?' readonly':'')+'></label><label>Téléphone<input type="tel" name="phone" maxlength="30" value="'+esc(p.phone||'')+'" placeholder="06 00 00 00 00"></label></div>'
+      +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"'+(p.role==='admin'?' readonly':'')+'></label></div>'
       +extra
       +'<div class="au-act"><button class="btn" type="submit"'+(AU.busy?' disabled':'')+'>Enregistrer</button><button type="button" class="link" data-action="au-cancel">Annuler</button></div></form></li>'
   }
@@ -1497,14 +1498,14 @@ function auRow(p){
   else if(p.role==='admin')line='<div class="small muted">Gestion des comptes uniquement</div>';
   else line='<div class="small muted">Rattaché à : <b>'+esc(auCoachOf(p)||'aucun coach')+'</b></div>';
   return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
-    +'<div class="small muted">'+esc(p.email||'')+' · '+(p.phone?esc(p.phone):'téléphone non renseigné')+'</div>'+line+'</div>'
+    +'<div class="small muted">'+esc(p.email||'')+'</div>'+line+'</div>'
     +'<div class="au-act"><button type="button" class="link" data-action="'+(p.role==='coach'?'coach-open':'au-edit')+'" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
     +(p.role==='admin'?'':auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
 }
 function viewAdminUsers(){
   var ath=AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'});
   var h='<section class="panel"><div class="panel-h"><h2>Athlètes</h2><span class="muted small num">'+ath.length+'</span></div>'
-   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail, téléphone) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface ses séances mais conserve ses records (ses statistiques) ; l\'adresse peut ensuite être réutilisée.</p>'
+   +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface ses séances mais conserve ses records (ses statistiques) ; l\'adresse peut ensuite être réutilisée.</p>'
    +(AU.msg?'<p class="err" role="alert">'+esc(AU.msg)+'</p>':'');
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
   h+=ath.length?'<ul class="acct-list">'+ath.map(auRow).join('')+'</ul>':'<p class="muted">Aucun athlète.</p>';
@@ -1523,7 +1524,7 @@ function auCall(action,payload,okMsg){
   window.MFT_API.call(action,payload).then(function(){AU.busy='';AU.edit=null;AU.loaded=false;toast(okMsg);loadAU()},function(e){AU.busy='';render(true);toast((e&&e.message)||'Action impossible.')})
 }
 function auSave(fd){
-  var pl={id:String(fd.get('id')||''),first:String(fd.get('first')||''),last:String(fd.get('last')||''),email:String(fd.get('email')||''),phone:String(fd.get('phone')||'')};
+  var pl={id:String(fd.get('id')||''),first:String(fd.get('first')||''),last:String(fd.get('last')||''),email:String(fd.get('email')||''),phone:''};
   ['programme','level','contact','coach_id'].forEach(function(k){if(fd.has(k))pl[k]=String(fd.get(k)||'')});
   auCall('update',pl,'Compte mis à jour.')
 }

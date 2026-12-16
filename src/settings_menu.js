@@ -29,10 +29,12 @@ if(!window.__setBound){window.__setBound=true;
 }
 function isCoachRole(){return window.__role==='coach'}
 /* profil en lecture seule */
+function visNote(){return '<section class="panel vis-note"><p class="small"><b>Information :</b> les informations présentes sur cette page (nom, photo, bannière, présentation'+(isCoachRole()?', programme, liens et réseaux':'')+') seront visibles par les autres utilisateurs.</p></section>'}
 function viewMyCoach(){
-  var card=window.__myCard,h='<div class="col"><div class="hd"><div><span class="eyebrow">Espace coach</span><h1>Mon profil coach</h1><p class="muted">Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.</p></div>'+gearBtn()+'</div>';
+  var card=window.__myCard,p=window.__myProfile||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim()||(card&&card.name)||'';
+  var h='<div class="ath-shell">'+heroHtml('Profil','',null,{noTheme:true,noWho:true,athlete:{name:nm}}).replace('</h1><span></span>','</h1>'+gearBtn())+'<div class="ath-grid solo"><div class="g-main">';
   h+=card?window.MFT_coachCard(card,{editPrograms:false,delReviews:false}):'<p class="muted">Chargement du profil…</p>';
-  return h+'</div>'
+  return h+'</div></div></div>'
 }
 function viewProfilRO(){
   if(window.__role!=='coache'&&window.__role!=='observateur')return viewProfil();
@@ -51,7 +53,7 @@ function viewSet(r){
   var body='';
   if(r==='modifier'){
     if(isCoachRole())return coachEditor(false,true);
-    body=window.__role==='coache'?athleteEditHtml():'<section class="panel"><p class="muted">Votre profil d\'observateur n\'a aucune information modifiable.</p></section>'
+    body=window.__role==='coache'?visNote()+athleteEditHtml():'<section class="panel"><p class="muted">Votre profil d\'observateur n\'a aucune information modifiable.</p></section>'
   }
   else if(r==='mdp')body='<section class="panel"><form data-form="set-pwd" class="au-form"><p class="small muted">10 caractères minimum, avec des lettres et des chiffres.</p>'
     +'<label>Mot de passe actuel<input type="password" name="cur" required autocomplete="current-password" maxlength="200"></label>'
@@ -71,9 +73,9 @@ function viewSet(r){
   else if(r==='cgu')body='<section class="panel set-text"><div class="panel-h"><h2>Conditions d\'utilisation</h2></div>'
     +'<p>MyFitTrack est un outil de suivi sportif. Les séances et conseils publiés par les coachs n\'ont pas valeur d\'avis médical : consultez un professionnel de santé avant de reprendre ou d\'intensifier une activité physique. Chaque utilisateur est responsable des contenus qu\'il publie et s\'engage à ne rien publier d\'illicite, d\'offensant ou qui porte atteinte à autrui. Un compte peut être suspendu en cas d\'abus. L\'application est fournie « en l\'état », sans garantie de disponibilité continue.</p></section>'
     +'<section class="panel set-text"><div class="panel-h"><h2>Confidentialité</h2></div>'
-    +'<p><b>Données collectées</b> : nom, prénom, adresse e-mail, téléphone (jamais affiché), photo et bannière, présentation, séances, records, avis laissés à un coach.</p>'
+    +'<p><b>Données collectées</b> : nom, prénom, adresse e-mail, photo et bannière, présentation, séances, records, avis laissés à un coach.</p>'
     +'<p><b>Utilisation</b> : uniquement pour faire fonctionner l\'application (vous connecter, relier athlètes et coachs, afficher votre profil et vos statistiques). Aucune publicité, aucune revente de données.</p>'
-    +'<p><b>Visibilité</b> : votre nom, votre photo, votre présentation et, pour un coach, ses programmes et ses avis sont visibles par les personnes concernées. Les avis sont anonymes. Votre e-mail et votre téléphone ne sont visibles que de votre coach.</p>'
+    +'<p><b>Visibilité</b> : votre nom, votre photo, votre présentation et, pour un coach, ses programmes et ses avis sont visibles par les personnes concernées. Les avis sont anonymes. Votre adresse e-mail n\'est visible que de votre coach.</p>'
     +'<p><b>Hébergement</b> : données stockées chez Supabase (région Europe, Paris) ; site servi par GitHub Pages.</p>'
     +'<p><b>Vos droits</b> : vous pouvez modifier vos informations dans « Modifier mon profil » et supprimer votre compte et vos données à tout moment dans « Supprimer mon compte ». Pour toute autre demande (accès, rectification, opposition), contactez l\'administrateur de l\'application.</p></section>';
   else if(r==='supprimer')body='<section class="panel"><div class="panel-h"><h2>Supprimer mon compte</h2></div>'
