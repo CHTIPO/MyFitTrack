@@ -1013,7 +1013,7 @@ function syncRecordForm(){
   var v=s.value,custom=v==='__custom',unit=custom?document.getElementById('rec-cunit').value:v.split('|')[1];
   document.getElementById('rec-custom').hidden=!custom;
   document.getElementById('rec-unit').textContent=unit==='chrono'?'mm:ss':unit==='reps'?'reps':unit;
-  document.getElementById('rec-val').placeholder=unit==='chrono'?'24:35':unit==='reps'?'12':unit==='m'?'5,40':'100';
+  document.getElementById('rec-val').placeholder=unit==='chrono'?'24:35':unit==='reps'?'12':unit==='m'?'5,40':unit==='ml/kg/min'?'52':'100';
 }
 
 /* ---------- actions ---------- */

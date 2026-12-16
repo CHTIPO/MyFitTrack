@@ -60,7 +60,7 @@
 - Records : onglets **Lift / Gym / Cardio / Benchmarks** (+ « Autres » pour les mouvements hors catalogue), pastilles de catégories colorées, recherche, ligne dépliable (historique, courbe, ajout de perf), « + Mouvement personnalisé ». Catalogue dans `REC_CAT` (`records_view.js`).
   - **Lift** (kg) : Squats, Cleans (Clean, Power Clean, Hang Clean, Hang Power Clean, Muscle Clean, Clean Pull, Clean Deadlift), Snatches (idem), Presses (sans « Shoulder Press » doublon), Jerks (sans Power Jerk), Deadlifts, Autres lifts. Pas de variantes « Squat Clean/Snatch » (doublons de Clean/Snatch).
   - **Gym** : uniquement poids du corps ou lesté — Max Reps, Weighted (kg), Max Distance (handstand walk, bear crawl, sauts). Pas de machines/haltères/poulies.
-  - **Cardio** (chrono) : Run, Row, Ski Erg, Assault Bike, Bike Erg, Swim. **Benchmarks** : Girls, Heroes, Classiques (certains en reps).
+  - **Cardio** (chrono ; Run inclut aussi VO2 max en ml/kg/min) : Run, Row, Ski Erg, Assault Bike, Bike Erg, Swim. **Benchmarks** : Girls, Heroes, Classiques (certains en reps).
   - Les noms restent compatibles avec les variables de séance `@1_RM_BACKSQUAT`.
 
 ## 6. Journal des demandes (ordre chronologique, plus récent en bas)
@@ -121,6 +121,7 @@ Cette longue session :
 53. Chronomètre EMOM : l'intervalle se règle en minutes (0–10) + secondes (0–59) au lieu de secondes seules (`tm-min`/`tm-sec`, durée > 0 exigée) ; la valeur est mémorisée en secondes (`emom.iv`).
 54. Retour : l'aperçu Supervision (admin) montrait l'ancien EMOM (secondes seules) = version en cache. Correctifs : iframe Supervision avec paramètre anti-cache `&_=<timestamp>` (fixé par session admin, `window.__supT`) et navigations du SW en `fetch(r,{cache:'no-cache'})` (revalidation du cache HTTP de GitHub Pages, max-age ≈ 10 min). Le nouveau SW s'active seul (skipWaiting + clients.claim).
 55. Chronomètre : champs de réglage en grille fixe à 2 colonnes (`.tm-fields`, `align-items:end`, `.tm-f` calé en bas) → « Nombre de rounds » et « Compte à rebours de départ » (libellé sur 2 lignes) ont leurs cases à la même hauteur, pour tous les modes. Vérifié à 360/390/1000 px (positions des inputs mesurées).
+56. Records › Cardio › Run : ajout de **VO2 max** (unité `ml/kg/min`, saisie décimale, plus haut = meilleur ; entrée `'VO2 max|ml/kg/min'` dans `REC_CAT`, placeholder 52). Aucune contrainte SQL sur `records.unit`. Testé en démo (ajout d'une valeur 52,5 → affichée « 52,5 ml/kg/min »).
 17. Retour utilisateur : « le bouton n'existe pas et je ne peux pas l'installer » (capture Chrome Android : Installer grisé, icône G) → bouton Installer toujours visible sur tactile + fenêtre d'aide si l'installation directe n'est pas proposée.
 
 ## 7. Points ouverts / à savoir

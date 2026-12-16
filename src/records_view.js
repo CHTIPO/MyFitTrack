@@ -13,7 +13,7 @@ var REC_CAT=[
   {c:'Weighted',u:'kg',i:['Weighted Pull-up','Weighted Chin-up','Weighted Chest-to-Bar','Weighted Muscle-up','Weighted Dip','Weighted Ring Dip','Weighted Push-up','Weighted Pistol','Weighted Sit-up']},
   {c:'Max Distance',u:'m',i:['Handstand Walk','Bear Crawl','Broad Jump','Vertical Jump']}]},
  {t:'Cardio',cats:[
-  {c:'Run',u:'chrono',i:['400m Run','800m Run','1km Run','1600m Run','2km Run','3km Run','5km Run','10km Run','Half Marathon Run','Marathon Run']},
+  {c:'Run',u:'chrono',i:['400m Run','800m Run','1km Run','1600m Run','2km Run','3km Run','5km Run','10km Run','Half Marathon Run','Marathon Run','VO2 max|ml/kg/min']},
   {c:'Row',u:'chrono',i:['250m Row','500m Row','1000m Row','2000m Row','5000m Row','6000m Row','10000m Row','Half Marathon Row','Marathon Row']},
   {c:'Ski Erg',u:'chrono',i:['500m Ski Erg','1000m Ski Erg','2000m Ski Erg','5000m Ski Erg','10000m Ski Erg']},
   {c:'Assault Bike',u:'chrono',i:['10 Cal Assault Bike','20 Cal Assault Bike','50 Cal Assault Bike','1km Assault Bike','5km Assault Bike','10km Assault Bike']},
@@ -46,7 +46,7 @@ function recRowHtml(r,aid){
       h+='<p class="small muted">Record du '+esc(fmtLong(g.best.date))+(dt?' · <span class="delta">'+dt+'</span>':'')+'</p>'+spark(g.list,g.unit)
         +'<ul class="hist">'+g.list.slice().reverse().map(function(x){return '<li><span class="when small muted">'+esc(fmtLong(x.date))+'</span><span>'+(x.note?'<span class="muted small">'+esc(x.note)+'</span>':'')+'</span><span class="v">'+esc(fmtVal(x.value,x.unit))+'</span>'+(RO?'<span></span>':delBtn('record',x.id))+'</li>'}).join('')+'</ul>'
     }else h+='<p class="small muted">Aucune performance enregistrée.</p>';
-    if(!RO)h+='<form data-form="record" class="rc-form"><input type="hidden" name="ex" value="'+esc(key)+'"><div class="row"><label>Performance<span class="valrow"><input name="value" id="rec-val" required inputmode="decimal" autocomplete="off" placeholder="'+(r.u==='chrono'?'24:35':r.u==='reps'?'12':r.u==='m'?'5,40':'100')+'"><span class="u">'+(r.u==='chrono'?'mm:ss':esc(r.u))+'</span></span></label><label>Date<input type="date" name="date" value="'+today()+'" max="'+today()+'" required></label></div><label>Note<input name="note" maxlength="140" placeholder="Ceinture, barre guidée…"></label><p class="err" id="rec-err" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form>';
+    if(!RO)h+='<form data-form="record" class="rc-form"><input type="hidden" name="ex" value="'+esc(key)+'"><div class="row"><label>Performance<span class="valrow"><input name="value" id="rec-val" required inputmode="decimal" autocomplete="off" placeholder="'+(r.u==='chrono'?'24:35':r.u==='reps'?'12':r.u==='m'?'5,40':r.u==='ml/kg/min'?'52':'100')+'"><span class="u">'+(r.u==='chrono'?'mm:ss':esc(r.u))+'</span></span></label><label>Date<input type="date" name="date" value="'+today()+'" max="'+today()+'" required></label></div><label>Note<input name="note" maxlength="140" placeholder="Ceinture, barre guidée…"></label><p class="err" id="rec-err" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form>';
     h+='</div>'
   }
   return h+'</li>'
