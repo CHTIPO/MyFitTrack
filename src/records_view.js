@@ -2,16 +2,18 @@
 var REC_CAT=[
  {t:'Lift',cats:[
   {c:'Squats',u:'kg',i:['Back Squat','Front Squat','Overhead Squat','Box Squat','Pause Squat','Zercher Squat','Bulgarian Split Squat','Safety Bar Squat']},
-  {c:'Cleans',u:'kg',i:['Clean','Power Clean','Squat Clean','Hang Clean','Hang Power Clean','Hang Squat Clean','Muscle Clean','Clean Pull','Clean Deadlift']},
-  {c:'Snatches',u:'kg',i:['Snatch','Power Snatch','Squat Snatch','Hang Snatch','Hang Power Snatch','Hang Squat Snatch','Muscle Snatch','Snatch Pull','Snatch Balance']},
-  {c:'Presses',u:'kg',i:['Strict Press','Push Press','Shoulder Press','Behind the Neck Press','Bench Press','Incline Bench Press','Floor Press','Z Press']},
-  {c:'Jerks',u:'kg',i:['Push Jerk','Split Jerk','Squat Jerk','Power Jerk','Clean and Jerk','Jerk Balance']},
-  {c:'Deadlifts',u:'kg',i:['Deadlift','Sumo Deadlift','Romanian Deadlift','Stiff-Leg Deadlift','Deficit Deadlift','Trap Bar Deadlift']},
+  {c:'Cleans',u:'kg',i:['Clean','Power Clean','Hang Clean','Hang Power Clean','Muscle Clean','Clean Pull','Clean Deadlift']},
+  {c:'Snatches',u:'kg',i:['Snatch','Power Snatch','Hang Snatch','Hang Power Snatch','Muscle Snatch','Snatch Pull','Snatch Balance']},
+  {c:'Presses',u:'kg',i:['Strict Press','Push Press','Behind the Neck Press','Bench Press','Incline Bench Press','Floor Press','Z Press']},
+  {c:'Jerks',u:'kg',i:['Push Jerk','Split Jerk','Squat Jerk','Clean and Jerk','Jerk Balance']},
+  {c:'Deadlifts',u:'kg',i:['Deadlift','Sumo Deadlift','Snatch Grip Deadlift','Romanian Deadlift','Stiff-Leg Deadlift','Deficit Deadlift','Trap Bar Deadlift']},
   {c:'Autres lifts',u:'kg',i:['Thruster','Cluster','Barbell Row','Pendlay Row','Hip Thrust','Good Morning','Walking Lunge','Front Rack Lunge','Overhead Lunge']}]},
  {t:'Gym',cats:[
-  {c:'Max Reps',u:'reps',i:['Pull-ups','Pull-ups Strict','Chest-to-Bar','Chest-to-Bar Strict','Bar Muscle-ups','Ring Muscle-ups','Toes-to-Bar','Knees-to-Elbows','Push-ups','Dips','Ring Dips','HSPU Kipping','HSPU Strict','Pistols','Double Unders','Rope Climbs','Burpees','Air Squats','Sit-ups','Box Jumps','Wall Balls','Kettlebell Swings']},
-  {c:'1 RM',u:'kg',i:['Weighted Pull-up','Weighted Dip','Dumbbell Bench Press','Dumbbell Shoulder Press','Dumbbell Row','Kettlebell Press','Leg Press','Lat Pulldown','Cable Row','Leg Curl','Leg Extension','Biceps Curl','Triceps Extension','Calf Raise']},
-  {c:'Max Distance',u:'m',i:['Broad Jump','Vertical Jump','Medicine Ball Throw','Handstand Walk','Farmers Carry','Sled Push','Sled Pull','Walking Lunge Distance']}]},
+  {c:'Max Reps',u:'reps',i:['Pull-ups','Chin-ups','Push-ups','Dips','Inverted Rows','Sit-ups','Crunches','Hanging Knee Raises','Hanging Leg Raises','Back Extensions','Air Squats','Step-ups']},
+  {c:'1 RM Machines',u:'kg',i:['Leg Press','Hack Squat','Leg Extension','Leg Curl','Calf Raise','Hip Abduction','Hip Adduction','Chest Press Machine','Shoulder Press Machine','Pec Deck','Lat Pulldown','Seated Row Machine']},
+  {c:'1 RM Haltères et poulies',u:'kg',i:['Dumbbell Bench Press','Incline Dumbbell Press','Dumbbell Shoulder Press','Dumbbell Row','Dumbbell Curl','Hammer Curl','Lateral Raise','Cable Row','Cable Fly','Triceps Pushdown','Face Pull','Kettlebell Press','Goblet Squat']},
+  {c:'1 RM Lesté',u:'kg',i:['Weighted Pull-up','Weighted Dip','Weighted Chin-up','Weighted Push-up']},
+  {c:'Max Distance',u:'m',i:['Farmers Carry','Overhead Carry','Sled Push','Sled Pull','Bear Crawl']}]},
  {t:'Cardio',cats:[
   {c:'Run',u:'chrono',i:['400m Run','800m Run','1km Run','1600m Run','2km Run','3km Run','5km Run','10km Run','Half Marathon Run','Marathon Run']},
   {c:'Row',u:'chrono',i:['250m Row','500m Row','1000m Row','2000m Row','5000m Row','6000m Row','10000m Row','Half Marathon Row','Marathon Row']},
