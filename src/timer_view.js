@@ -28,7 +28,7 @@ function viewChrono(){
     if(k==='amrap')f=tmFld('tm-min','Minutes',c.amrap.min,180)+tmFld('tm-sec','Secondes',c.amrap.sec,59);
     else if(k==='minuteur')f=tmFld('tm-min','Minutes',c.minuteur.min,180)+tmFld('tm-sec','Secondes',c.minuteur.sec,59);
     else if(k==='fortime')f=tmFld('tm-cap','Temps limite en minutes (0 = aucun)',c.fortime.cap,180);
-    else if(k==='emom')f=tmFld('tm-iv','Intervalle en secondes',c.emom.iv,600)+tmFld('tm-rounds','Nombre de rounds',c.emom.rounds,99);
+    else if(k==='emom')f=tmFld('tm-min','Intervalle : minutes',Math.floor(c.emom.iv/60),10)+tmFld('tm-sec','Intervalle : secondes',c.emom.iv%60,59)+tmFld('tm-rounds','Nombre de rounds',c.emom.rounds,99);
     else f=tmFld('tm-work','Travail en secondes',c.tabata.work,600)+tmFld('tm-rest','Repos en secondes',c.tabata.rest,600)+tmFld('tm-rounds','Nombre de rounds',c.tabata.rounds,99);
     h='<div><a class="link" href="#chrono" data-action="tm-back">← Retour</a></div>'
       +'<section class="panel tm-cfg"><div class="tm-badge" style="background:'+m.color+';color:'+m.fg+'">'+m.name+'</div><p class="muted">'+m.desc+'</p>'
@@ -94,7 +94,7 @@ function tmStart(mode){
   if(mode==='amrap'){c.amrap={min:tmNum('tm-min',0,180,12),sec:tmNum('tm-sec',0,59,0)};if(c.amrap.min*60+c.amrap.sec<1){toast('Choisissez une durée supérieure à zéro.');return}}
   else if(mode==='minuteur'){c.minuteur={min:tmNum('tm-min',0,180,5),sec:tmNum('tm-sec',0,59,0)};if(c.minuteur.min*60+c.minuteur.sec<1){toast('Choisissez une durée supérieure à zéro.');return}}
   else if(mode==='fortime')c.fortime={cap:tmNum('tm-cap',0,180,0)};
-  else if(mode==='emom'){c.emom={iv:tmNum('tm-iv',1,600,60),rounds:tmNum('tm-rounds',1,99,10)}}
+  else if(mode==='emom'){var iv=tmNum('tm-min',0,10,1)*60+tmNum('tm-sec',0,59,0);if(iv<1){toast('Choisissez une durée supérieure à zéro.');return}c.emom={iv:iv,rounds:tmNum('tm-rounds',1,99,10)}}
   else if(mode==='tabata'){c.tabata={work:tmNum('tm-work',1,600,20),rest:tmNum('tm-rest',0,600,10),rounds:tmNum('tm-rounds',1,99,8)}}
   c.ready=tmNum('tm-ready',0,30,10);var sd=document.getElementById('tm-sound');c.sound=sd?sd.checked:true;
   tmSave(c);tmRun(mode,c)

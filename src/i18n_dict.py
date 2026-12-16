@@ -350,3 +350,4 @@ add([
 RULES.extend([
  (r"^Round (\d+) \/ (\d+)$","Round $1 / $2"),(r"^Rounds : (\d+)$","Rounds: $1"),(r"^Temps : (.*)$","Time: $1"),
 ])
+add([("Intervalle : minutes","Interval: minutes"),("Intervalle : secondes","Interval: seconds")])
