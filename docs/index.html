@@ -346,6 +346,19 @@ b.rv{color:var(--accent);font-weight:700}
 @media (max-height:480px) and (orientation:landscape){.bar{position:static;transform:none;max-width:none;border-radius:12px;margin-top:12px}body.ath-mode{padding-bottom:16px}}
 .mem-id{display:flex;align-items:center;gap:10px;min-width:0}.mem-id b{overflow-wrap:anywhere}.cp-avatar.sm{width:40px;height:40px;border-width:1px;border-radius:50%;font-size:16px;flex:none;overflow:hidden}.cp-avatar.sm img{width:100%;height:100%;object-fit:cover}
 .ut-progs,.ut-fol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ut-prog{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:6px}.ut-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:8px;cursor:pointer;min-width:0}.ut-head .cp-t{flex:1;min-width:0}.ut-fol{padding:4px 8px 8px}.ut-empty{padding:0 10px 8px}.ut-menu .roster{display:flex;flex-direction:column;gap:6px}.ut-menu .ath{display:block;width:100%;text-align:left}.ut-menu .ath b{display:block;white-space:normal}.ut-fol .mem{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 4px}.ut-fol .mem .mem-act{margin-left:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rc-panel{display:flex;flex-direction:column;gap:12px}.rc-search input{width:100%}
+.rc-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.rc-tabs::-webkit-scrollbar,.rc-chips::-webkit-scrollbar{display:none}
+.rc-tabs button{flex:none;padding:10px 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.rc-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.rc-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.rc-chip{flex:none;padding:9px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid color-mix(in srgb,var(--c,var(--ink)) 35%,transparent);background:color-mix(in srgb,var(--c,var(--ink)) 14%,transparent);color:var(--c,var(--ink))}
+.rc-chip.all{--c:var(--ink)}.rc-chip[aria-pressed="true"]{background:var(--c);color:var(--surface);border-color:var(--c)}
+.rc-cat h3{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:20px}.rc-dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.rc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.rc-row{border-bottom:1px solid var(--line)}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 4px;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer;min-height:48px}
+.rc-n{min-width:0;overflow-wrap:anywhere}.rc-v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-body{padding:0 4px 14px;display:flex;flex-direction:column;gap:10px}.rc-form{display:flex;flex-direction:column;gap:10px}
 .ath-grid{display:flex;flex-direction:column;gap:14px;min-width:0}.g-main,.g-side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .coach-chip{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;margin-bottom:12px;min-width:0}.coach-chip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coach-chip:hover{border-color:var(--accent)}.coach-chip .chev{font-size:22px;color:var(--muted)}
 .cp-avatar.sm{width:44px;height:44px;border-radius:50%;border-width:0;font-size:18px}
@@ -766,7 +779,7 @@ function viewCoachee(){
   return h+'</aside></div></div>'
 }
 
-function viewRecords(){
+function viewRecordsOld(){
   if(!sortedAthletes().length)return noAthletes();
   var a=athlete(sel.me),g=groups(a.id);
   if(recOpen===null)recOpen=!g.length;
@@ -1134,6 +1147,7 @@ function progRec(a){var c=window.__myCard;return c&&(c.programs||[]).find(functi
 var PROG_ARM=null;
 function progAct(act,id,el){
   if(utAct(act,id,el))return true;
+  if(recAct(act,id))return true;
   if(act==='prog-arm'){PROG_ARM=PROG_ARM===id?null:id;render(true);return true}
   if(act==='pub-follow'){var on=(PUB.progs||[]).some(function(z){return z.id===id&&!z.following});window.MFT_API.followProgram(id,on).then(function(){toast(on?'Programmation suivie.':'Vous ne suivez plus cette programmation.');pubLoad();render(true)},function(){toast('Modification impossible.')});return true}
   if(act==='pick-prog'){sel.prog=id;sel.coach=id;if(draft&&draft.id)draft=null;render(true);return true}
@@ -1195,6 +1209,100 @@ if(!window.__pdBound){window.__pdBound=true;
   document.addEventListener('input',h);document.addEventListener('change',h)
 }
 function pubRes2(){return ''}
+/* ---------- Records : catalogue complet, onglets Lift / Gym / Cardio / Benchmarks ---------- */
+var REC_CAT=[
+ {t:'Lift',cats:[
+  {c:'Squats',u:'kg',i:['Back Squat','Front Squat','Overhead Squat','Box Squat','Pause Squat','Zercher Squat','Bulgarian Split Squat','Safety Bar Squat']},
+  {c:'Cleans',u:'kg',i:['Clean','Power Clean','Squat Clean','Hang Clean','Hang Power Clean','Hang Squat Clean','Muscle Clean','Clean Pull','Clean Deadlift']},
+  {c:'Snatches',u:'kg',i:['Snatch','Power Snatch','Squat Snatch','Hang Snatch','Hang Power Snatch','Hang Squat Snatch','Muscle Snatch','Snatch Pull','Snatch Balance']},
+  {c:'Presses',u:'kg',i:['Strict Press','Push Press','Shoulder Press','Behind the Neck Press','Bench Press','Incline Bench Press','Floor Press','Z Press']},
+  {c:'Jerks',u:'kg',i:['Push Jerk','Split Jerk','Squat Jerk','Power Jerk','Clean and Jerk','Jerk Balance']},
+  {c:'Deadlifts',u:'kg',i:['Deadlift','Sumo Deadlift','Romanian Deadlift','Stiff-Leg Deadlift','Deficit Deadlift','Trap Bar Deadlift']},
+  {c:'Autres lifts',u:'kg',i:['Thruster','Cluster','Barbell Row','Pendlay Row','Hip Thrust','Good Morning','Walking Lunge','Front Rack Lunge','Overhead Lunge']}]},
+ {t:'Gym',cats:[
+  {c:'Max Reps',u:'reps',i:['Pull-ups','Pull-ups Strict','Chest-to-Bar','Chest-to-Bar Strict','Bar Muscle-ups','Ring Muscle-ups','Toes-to-Bar','Knees-to-Elbows','Push-ups','Dips','Ring Dips','HSPU Kipping','HSPU Strict','Pistols','Double Unders','Rope Climbs','Burpees','Air Squats','Sit-ups','Box Jumps','Wall Balls','Kettlebell Swings']},
+  {c:'1 RM',u:'kg',i:['Weighted Pull-up','Weighted Dip','Dumbbell Bench Press','Dumbbell Shoulder Press','Dumbbell Row','Kettlebell Press','Leg Press','Lat Pulldown','Cable Row','Leg Curl','Leg Extension','Biceps Curl','Triceps Extension','Calf Raise']},
+  {c:'Max Distance',u:'m',i:['Broad Jump','Vertical Jump','Medicine Ball Throw','Handstand Walk','Farmers Carry','Sled Push','Sled Pull','Walking Lunge Distance']}]},
+ {t:'Cardio',cats:[
+  {c:'Run',u:'chrono',i:['400m Run','800m Run','1km Run','1600m Run','2km Run','3km Run','5km Run','10km Run','Half Marathon Run','Marathon Run']},
+  {c:'Row',u:'chrono',i:['250m Row','500m Row','1000m Row','2000m Row','5000m Row','6000m Row','10000m Row','Half Marathon Row','Marathon Row']},
+  {c:'Ski Erg',u:'chrono',i:['500m Ski Erg','1000m Ski Erg','2000m Ski Erg','5000m Ski Erg','10000m Ski Erg']},
+  {c:'Assault Bike',u:'chrono',i:['10 Cal Assault Bike','20 Cal Assault Bike','50 Cal Assault Bike','1km Assault Bike','5km Assault Bike','10km Assault Bike']},
+  {c:'Bike Erg',u:'chrono',i:['1km Bike Erg','2km Bike Erg','5km Bike Erg','10km Bike Erg','20km Bike Erg']},
+  {c:'Swim',u:'chrono',i:['50m Swim','100m Swim','200m Swim','400m Swim','800m Swim','1500m Swim']}]},
+ {t:'Benchmarks',cats:[
+  {c:'Girls',u:'chrono',i:['Angie','Annie','Barbara','Cindy|reps','Diane','Elizabeth','Eva','Fran','Grace','Helen','Isabel','Jackie','Karen','Kelly','Linda','Mary|reps','Nancy','Nicole|reps']},
+  {c:'Heroes',u:'chrono',i:['Murph','DT','Randy','Michael','JT','Chad','Nate|reps','Jerry','Badger','Daniel','Josh','Loredo']},
+  {c:'Classiques',u:'chrono',i:['Filthy Fifty','Fight Gone Bad|reps','Chelsea|reps','Tabata Something|reps']}]}
+];
+var REC_COL=['#ef5350','#2f8de4','#e0951a','#1fb978','#a06cf0','#26a6a6','#d8559a'];
+var REC={tab:'Lift',cat:'all',open:null,q:'',custom:false};
+function recNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function recSplit(it,u){var p=it.split('|');return {n:p[0],u:p[1]||u}}
+function recIndex(aid){var ix={};groups(aid).forEach(function(g){ix[recNorm(g.exercise)+'|'+g.unit]=g});return ix}
+function recTabs(aid){
+  var ix=recIndex(aid),used={};
+  var tabs=REC_CAT.map(function(T){return {t:T.t,cats:T.cats.map(function(C,ci){return {c:C.c,col:REC_COL[ci%REC_COL.length],rows:C.i.map(function(it){var e=recSplit(it,C.u),k=recNorm(e.n)+'|'+e.u;if(ix[k])used[k]=1;return {n:e.n,u:e.u,g:ix[k]||null}})}})}});
+  var extra=Object.keys(ix).filter(function(k){return !used[k]}).map(function(k){var g=ix[k];return {n:g.exercise,u:g.unit,g:g}}).sort(function(a,b){return a.n.localeCompare(b.n,'fr')});
+  if(extra.length)tabs.push({t:'Autres',cats:[{c:'Mes mouvements',col:REC_COL[5],rows:extra}]});
+  return tabs
+}
+function recRowHtml(r,aid){
+  var key=r.n+'|'+r.u,op=REC.open===key,g=r.g;
+  var h='<li class="rc-row'+(op?' open':'')+'"><button type="button" class="rc-head" data-action="rec-open" data-id="'+esc(key)+'" aria-expanded="'+op+'"><span class="rc-n">'+esc(r.n)+'</span><span class="rc-v">'+(g?esc(fmtVal(g.best.value,g.unit)):'')+'</span></button>';
+  if(op){
+    h+='<div class="rc-body">';
+    if(g){
+      var dt=deltaText(g);
+      h+='<p class="small muted">Record du '+esc(fmtLong(g.best.date))+(dt?' · <span class="delta">'+dt+'</span>':'')+'</p>'+spark(g.list,g.unit)
+        +'<ul class="hist">'+g.list.slice().reverse().map(function(x){return '<li><span class="when small muted">'+esc(fmtLong(x.date))+'</span><span>'+(x.note?'<span class="muted small">'+esc(x.note)+'</span>':'')+'</span><span class="v">'+esc(fmtVal(x.value,x.unit))+'</span>'+(RO?'<span></span>':delBtn('record',x.id))+'</li>'}).join('')+'</ul>'
+    }else h+='<p class="small muted">Aucune performance enregistrée.</p>';
+    if(!RO)h+='<form data-form="record" class="rc-form"><input type="hidden" name="ex" value="'+esc(key)+'"><div class="row"><label>Performance<span class="valrow"><input name="value" id="rec-val" required inputmode="decimal" autocomplete="off" placeholder="'+(r.u==='chrono'?'24:35':r.u==='reps'?'12':r.u==='m'?'5,40':'100')+'"><span class="u">'+(r.u==='chrono'?'mm:ss':esc(r.u))+'</span></span></label><label>Date<input type="date" name="date" value="'+today()+'" max="'+today()+'" required></label></div><label>Note<input name="note" maxlength="140" placeholder="Ceinture, barre guidée…"></label><p class="err" id="rec-err" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form>';
+    h+='</div>'
+  }
+  return h+'</li>'
+}
+function recListHtml(aid){
+  var tabs=recTabs(aid),q=recNorm(REC.q),h='',n=0;
+  var T=tabs.find(function(x){return x.t===REC.tab})||tabs[0];
+  var scope=q?tabs:[T];
+  scope.forEach(function(Tb){
+    Tb.cats.forEach(function(C){
+      if(!q&&REC.cat!=='all'&&REC.cat!==C.c)return;
+      var rows=q?C.rows.filter(function(r){return recNorm(r.n).indexOf(q)>=0||recNorm(C.c).indexOf(q)>=0}):C.rows;
+      if(!rows.length)return;n+=rows.length;
+      h+='<section class="rc-cat"><h3 style="--c:'+C.col+'"><span>'+esc(C.c)+'</span><i class="rc-dot"></i></h3><ul class="rc-list">'+rows.map(function(r){return recRowHtml(r,aid)}).join('')+'</ul></section>'
+    })
+  });
+  return n?h:'<p class="muted">Aucun mouvement ne correspond.</p>'
+}
+function viewRecords(){
+  if(!sortedAthletes().length)return noAthletes();
+  var a=athlete(sel.me),g=groups(a.id),tabs=recTabs(a.id);
+  if(!tabs.some(function(x){return x.t===REC.tab})){REC.tab='Lift'}
+  var T=tabs.find(function(x){return x.t===REC.tab});
+  var h='<div class="ath-shell">'+heroHtml('Mes records',esc(a.name)+' · '+g.length+' mouvement'+(g.length>1?'s':'')+' suivi'+(g.length>1?'s':'')+(RO?' · lecture seule':''));
+  h+='<section class="panel rc-panel"><label class="rc-search"><span class="sr">Rechercher un mouvement</span><input type="search" id="rec-q" maxlength="40" autocomplete="off" placeholder="Rechercher un mouvement" value="'+esc(REC.q)+'"></label>';
+  h+='<div class="rc-tabs" role="tablist">'+tabs.map(function(x){return '<button type="button" role="tab" data-action="rec-tab" data-id="'+esc(x.t)+'" aria-pressed="'+(!REC.q&&x.t===REC.tab)+'">'+esc(x.t)+'</button>'}).join('')+'</div>';
+  h+='<div class="rc-chips"><button type="button" class="rc-chip all" data-action="rec-cat" data-id="all" aria-pressed="'+(REC.cat==='all')+'">All</button>'+T.cats.map(function(C){return '<button type="button" class="rc-chip" style="--c:'+C.col+'" data-action="rec-cat" data-id="'+esc(C.c)+'" aria-pressed="'+(REC.cat===C.c)+'">'+esc(C.c)+'</button>'}).join('')+'</div>';
+  h+='<div id="rec-list">'+recListHtml(a.id)+'</div></section>';
+  if(!RO){
+    if(REC.custom){
+      h+='<section class="panel"><div class="panel-h"><h2>Mouvement personnalisé</h2><button type="button" class="link" data-action="rec-custom">Fermer</button></div><form data-form="record"><input type="hidden" name="ex" value="__custom"><div class="row"><label>Nom du mouvement<input name="custom" maxlength="60" required></label><label>Unité<select name="cunit"><option value="kg">kg</option><option value="reps">répétitions</option><option value="m">mètres</option><option value="chrono">chrono (mm:ss)</option></select></label></div><div class="row"><label>Performance<input name="value" required inputmode="decimal" autocomplete="off" placeholder="100 ou 24:35"></label><label>Date<input type="date" name="date" value="'+today()+'" max="'+today()+'" required></label></div><label>Note<input name="note" maxlength="140"></label><p class="err" id="rec-err" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form></section>'
+    }else h+='<button type="button" class="btn-o wide" data-action="rec-custom">+ Mouvement personnalisé</button>'
+  }
+  return h+'</div>'
+}
+function recAct(act,id){
+  if(act==='rec-tab'){REC.tab=id;REC.cat='all';REC.q='';REC.open=null;render(true);return true}
+  if(act==='rec-cat'){REC.cat=id;REC.open=null;render(true);return true}
+  if(act==='rec-open'){REC.open=REC.open===id?null:id;render(true);return true}
+  if(act==='rec-custom'){REC.custom=!REC.custom;render(true);return true}
+  return false
+}
+if(!window.__recBound){window.__recBound=true;
+  document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='rec-q')return;REC.q=t.value;var a=athlete(sel.me),el=document.getElementById('rec-list');if(a&&el)el.innerHTML=recListHtml(a.id);document.querySelectorAll('.rc-tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(!REC.q&&b.dataset.id===REC.tab))})})
+}
 function viewAsPanel(){
   var ath=sortedAthletes();
   var h='<section class="panel"><div class="panel-h"><h2>Changer de vue</h2></div><p class="small muted">Affichez MyFitTrack comme un athlète la voit : séances, records et profil. Vous gardez vos droits d’éditeur et revenez ici avec le menu du haut.</p>';
@@ -1679,7 +1787,7 @@ document.addEventListener('submit',function(e){
     var errEl=document.getElementById('rec-err');errEl.textContent='';
     var exv=val('ex'),name,unit;
     if(exv==='__custom'){name=val('custom');unit=val('cunit');if(!name){errEl.textContent='Donnez un nom à l\'exercice.';return}}
-    else{var sp=exv.split('|');name=sp[0];unit=sp[1]}
+    else{var sp=exv.split('|');name=sp[0];unit=sp[1];var ex0=groups(sel.me).find(function(g){return recNorm(g.exercise)===recNorm(sp[0])&&g.unit===sp[1]});if(ex0)name=ex0.exercise}
     var v=parseVal(val('value'),unit);
     if(!(v>0)){errEl.textContent=unit==='chrono'?'Entrez un temps valide, par exemple 24:35.':'Entrez un nombre supérieur à zéro.';return}
     var prev=groups(sel.me).find(function(g){return g.exercise===name&&g.unit===unit});

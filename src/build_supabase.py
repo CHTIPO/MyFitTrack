@@ -220,7 +220,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delPro
   if(act==='menu-toggle'){""")
 lit("function viewAsPanel(){","""function coachLink(){return location.origin+location.pathname.replace(/admin\\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
-""" + open("src/coach_profile.js",encoding="utf-8").read() + """function viewAsPanel(){""")
+""" + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + """function viewAsPanel(){""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil
@@ -298,6 +298,24 @@ lit("mem.map(memberRow).join('')","mem.map(typeof memberRowC==='function'?member
 lit("names[id]={name:p.name||'',guest:!!p.guest}","if(!names[id])window.__nmNew=1;names[id]={name:p.name||'',guest:!!p.guest,avatar:p.avatar||''}")
 lit("if(n)el.textContent=n.name||'Personne non identifiée'});","if(n)el.textContent=n.name||'Personne non identifiée'});\n    if(window.__nmNew){window.__nmNew=0;if(window.__role==='coach'&&(location.hash||'')==='#utilisateurs')render(true)}")
 lit(".mem{flex-wrap:wrap}",".mem-id{display:flex;align-items:center;gap:10px;min-width:0}.mem-id b{overflow-wrap:anywhere}.cp-avatar.sm{width:40px;height:40px;border-width:1px;border-radius:50%;font-size:16px;flex:none;overflow:hidden}.cp-avatar.sm img{width:100%;height:100%;object-fit:cover}\n.ut-progs,.ut-fol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ut-prog{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:6px}.ut-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:8px;cursor:pointer;min-width:0}.ut-head .cp-t{flex:1;min-width:0}.ut-fol{padding:4px 8px 8px}.ut-empty{padding:0 10px 8px}.ut-menu .roster{display:flex;flex-direction:column;gap:6px}.ut-menu .ath{display:block;width:100%;text-align:left}.ut-menu .ath b{display:block;white-space:normal}.ut-fol .mem{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 4px}.ut-fol .mem .mem-act{margin-left:auto}\n.mem{flex-wrap:wrap}")
+
+lit("function viewRecords(){\n  if(!sortedAthletes().length)return noAthletes();\n  var a=athlete(sel.me),g=groups(a.id);\n  if(recOpen===null)","function viewRecordsOld(){\n  if(!sortedAthletes().length)return noAthletes();\n  var a=athlete(sel.me),g=groups(a.id);\n  if(recOpen===null)")
+lit("    else{var sp=exv.split('|');name=sp[0];unit=sp[1]}","    else{var sp=exv.split('|');name=sp[0];unit=sp[1];var ex0=groups(sel.me).find(function(g){return recNorm(g.exercise)===recNorm(sp[0])&&g.unit===sp[1]});if(ex0)name=ex0.exercise}")
+lit("function progAct(act,id,el){\n  if(utAct(act,id,el))return true;","function progAct(act,id,el){\n  if(utAct(act,id,el))return true;\n  if(recAct(act,id))return true;")
+lit(".mem{flex-wrap:wrap}",""".sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rc-panel{display:flex;flex-direction:column;gap:12px}.rc-search input{width:100%}
+.rc-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.rc-tabs::-webkit-scrollbar,.rc-chips::-webkit-scrollbar{display:none}
+.rc-tabs button{flex:none;padding:10px 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.rc-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.rc-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.rc-chip{flex:none;padding:9px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid color-mix(in srgb,var(--c,var(--ink)) 35%,transparent);background:color-mix(in srgb,var(--c,var(--ink)) 14%,transparent);color:var(--c,var(--ink))}
+.rc-chip.all{--c:var(--ink)}.rc-chip[aria-pressed="true"]{background:var(--c);color:var(--surface);border-color:var(--c)}
+.rc-cat h3{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:20px}.rc-dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.rc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.rc-row{border-bottom:1px solid var(--line)}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 4px;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer;min-height:48px}
+.rc-n{min-width:0;overflow-wrap:anywhere}.rc-v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-body{padding:0 4px 14px;display:flex;flex-direction:column;gap:10px}.rc-form{display:flex;flex-direction:column;gap:10px}
+.mem{flex-wrap:wrap}""")
 
 # 18. Programmations publiques = même interface que Programmation (une programmation est un "athlète" de type programme)
 lit("function sortedAthletes(){return S.athletes.slice()","function sortedAthletes(){return S.athletes.filter(function(a){return !a.program}).slice()")
