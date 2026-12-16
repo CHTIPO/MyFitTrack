@@ -1,0 +1,87 @@
+# CLAUDE.md — mémoire de travail MyFitTrack (fichier réservé à Claude)
+
+> **Règle d'usage (demandée par l'utilisateur)** : lire CE fichier au début de chaque session à la place de l'historique de conversation. **À chaque nouvelle demande de l'utilisateur, mettre ce fichier à jour** (section « Journal des demandes » + toute autre section impactée), puis le commiter/pousser avec le reste.
+> Ne jamais y écrire de secret (clé `service_role`, secret OAuth Google, mot de passe SMTP, etc.).
+
+## 1. Projet et utilisateur
+- Utilisateur : francophone (Europe/Paris), plan Claude gratuit. Répondre **en français**, concis, résumer ce qui a été testé (et ce qui ne l'a pas été).
+- **MyFitTrack** : web-app de coaching (espaces coach / athlète / records / admin), vraie authentification + base de données, hébergement gratuit.
+- Hébergement : **GitHub Pages + Supabase**.
+  - Dépôt : `CHTIPO/MyFitTrack` (public). Clone de travail : `/home/claude/myfittrack` (branche `main`, le push fonctionne ; git affiche un avis « repository moved » → filtrer avec `grep -v -i moved`).
+  - Site : https://chtipo.github.io/MyFitTrack/ et `/admin/`.
+  - Supabase : projet `nudszxtexlboxyecojtp` (eu-west-3).
+  - Superadmin : compte Google admin@exemple.invalid via `/admin`.
+  - Comptes de test en base : admin, coach `coach@exemple.invalid` (id 00000000-0000-0000-0000-000000000000), athlète `athlete@exemple.invalid`.
+
+## 2. Contraintes de sécurité / consignes à respecter
+- Accès uniquement à `D:\Claude` côté PC de l'utilisateur (les outils `mcp__remote-devices__*` ne sont plus disponibles ; on travaille dans le clone cloud).
+- Ne jamais stocker/afficher de mot de passe dans du code d'artefact ; ne jamais prétendre qu'un e-mail est envoyé sans confirmation ; afficher toute valeur venant de la base avec `esc()` / `textContent`.
+- Jamais la clé `service_role`, le secret client Google ou le mot de passe SMTP dans le dépôt ou le chat. (Le secret Google a fuité sur une capture → l'utilisateur devait le renouveler, statut inconnu.) `SMTP_USER`/`SMTP_PASS` sont saisis par l'utilisateur dans les secrets des Edge Functions Supabase.
+- Ne pas créer les comptes de l'utilisateur ; les étapes d'identité/Google sont les siennes.
+- Le sandbox ne joint pas supabase.co / github.io / polices / jsdelivr : les tests se font en **mode démo** (données fictives). Ne pas tester quels hôtes réseau passent.
+- Outils refusés dans cette session : Glob, Grep, EnterWorktree, ExitWorktree → utiliser Bash pour chercher. Le déploiement d'artefacts n'est pas utilisé pour ce projet.
+
+## 3. Architecture technique
+- **Build** : `python3 src/build_supabase.py` génère `docs/index.html` et `docs/admin/index.html` à partir de `src/cadence.html` (source d'origine) + patchs littéraux/regex.
+  - `lit(a,b)` exige **exactement une occurrence** de `a`. `sub()` n'a pas de rétro-références → utiliser `re.sub(..., lambda m: ...)`.
+  - Chaînes Python en triple guillemets : un `\'` JS s'écrit `\\'` dans le build.
+  - Attention à l'ordre des patchs : un `lit` peut casser si un patch précédent a modifié la chaîne ciblée (adapter le patch d'origine plutôt qu'en ajouter un).
+  - Les fichiers `src/coach_profile.js` et `src/records_view.js` sont insérés (concaténés) dans le script avant `function viewAsPanel(){`.
+  - Sections de patchs : « 14 » gérer mes athlètes, « 15 » mise en page athlète, « 16 » barre coach, « 17 » sélecteur coach/prog athlète, « 18 » programmations publiques, + bloc records/CSS avant « 18 ».
+- **Vérifs obligatoires après chaque build** : `node --check` sur chaque `<script>` des deux HTML ; tests Playwright (`NODE_PATH=$(npm root -g) node /tmp/tNN.js`) : `/tmp/t17.js` (audit de débordement horizontal, doit finir par « done »), `/tmp/t21.js` pages athlète, `/tmp/t30–t35.js` (publiques, athlètes coach, records). Les scripts /tmp peuvent avoir disparu : les recréer au besoin.
+  - Démo : `file:///home/claude/myfittrack/docs/index.html?demo=coach|coache|admin|observateur#route`.
+- **Fichiers client** :
+  - `src/shim_supabase.js` : émule `claude.use('db'|'user')` avec supabase-js ; expose `window.MFT_API` {refreshCards, addProgram (retourne l'id), updateProgram, delProgram, saveReview…, searchPrograms, listCoaches, chooseCoach, setProgram, followProgram(pid,on), programFollowers, removeFollower, athleteProfile, refreshCollections, reloadMe, uploadCoachImage, saveMyProfile…} ; `window.__myPrograms` (programmes suivis), `__myProgram`, `__coachCard`, `__myProfile`, `__role`.
+  - `src/coach_card.js` : `MFT_coachCard`, `MFT_sessionsHtml` (affiche la date des séances), `MFT_media`, `MFT_safeUrl`.
+  - `src/coach_profile.js` : profil coach, profil athlète, sélecteur coach/programmation (`CP`, `cpickHtml`, `cpickAct`), menu Athlètes du coach (`UT`, `viewUsers`, `memberRowC`, `viewUsersProg`, `viewAthPR`, `viewAthProfile`, `utAct`), programmations publiques (`viewPublic` coach, `viewPubAth` athlète, `PUB`, `pubResHtml`, `pubLoad`, `progList`, `progAct`, `progForm`).
+  - `src/records_view.js` : page Records (catalogue `REC_CAT`, `viewRecords`, `recAct`). L'ancienne vue est renommée `viewRecordsOld` (ne plus l'utiliser).
+  - `src/demo_client.js` : faux Supabase en mémoire pour `?demo=` (programmes = pseudo-athlètes, `T.follows`, `T.pf`).
+  - `src/cadence.html` : app d'origine. Repères : `viewCoach()` (~l.545, Programmation du coach), `weekBlock`, `coachCard`, `composer`, `heroHtml`, `bottomBar`, `groups()`, `varNameOf()` (`1_RM_` si unité kg sinon `PR_` + slug), handler de formulaire `kind==='record'` / `'session'`.
+- **Routes** : athlète `coache`, `records`, `profil`, `moncoach`, `publiques` ; coach `coach`, `utilisateurs`, `publiques`, `monprofil`, `prs`, `athprofil` (`body.coach-mode` + `ath-mode`). Barre coach `bar bar4` : Programmation, Programmations publiques (icône calendrier + bonhomme, libellé court « Publiques » sur mobile), Athlètes, Mon profil. Barre athlète aussi `bar4` : Séances, Programmations publiques, Records, Profil.
+- **Palette définitive** : mode sombre = fond #000000, cartes #151515, surélevé #242424, accent Slate Blue #8198B3, texte #F2F3F4, secondaire #929292. Mode clair adapté : fond #f2f3f4, surface #fff, surface-2 #e6e8ea, encre #151515, muted #5f6368, accent #4a627f, accent-soft #dde4ec, hero #151515.
+
+## 4. Base Supabase
+- Tables : `profiles` (…, coach_id, athlete_id, program_id, avatar_url, banner_url, bio, réseaux…), `athletes(id text, data jsonb, updated_at, coach_id)`, `sessions(id, athlete_id, data jsonb, updated_at)`, `records`, `coach_programs(id, coach_id, title, description, level, position, created_at, sessions jsonb (obsolète), athlete_id text)`, `coach_reviews`, `superadmins`, `signup_attempts`, **`program_follows(user_id, program_id, created_at)`** (RLS activée, accès via fonctions security definer). Bucket storage `coach-media`.
+- **Programmation = pseudo-athlète** : un trigger sur `coach_programs` crée une ligne `athletes` `p_<uuid sans tirets>` (`data.program=true`, `name`=titre, `goal`=description/objectif, `progId`) ; update synchronise nom/objectif ; delete supprime sessions + ligne. Les séances d'une programmation sont dans `sessions` (athlete_id = pseudo-athlète). Le client filtre `a.program` hors des listes d'athlètes (`sortedAthletes`).
+- Fonctions (security definer) : `my_role`, `my_athlete`, `activate_user`, `activate_me`, `apply_signup_meta`, `detach_athlete`, `choose_coach`, `set_program`, `list_coaches`, `my_program`, `my_programs`, `follow_program(prog,follow)`, `search_programs(q)` (recherche multi-mots sur titre+description, score, populaires d'abord via nb d'abonnés, renvoie followers/following/sessions/coach), `coach_card(cid)`, `program_sessions(aid)`, `coach_program_followers()`, `remove_program_follower(prog,uid)`, `athlete_profile(uid)` (coach : ses athlètes + abonnés de ses programmes ; admin), trigger `sync_athlete_name`.
+- Edge Functions : `signup` v7, `admin-users` v3 (sources uniquement dans Supabase).
+- Migrations récentes : auto_activate_athletes, detach_athlete_observer_fix, athlete_profile_media_and_name_sync, athlete_choose_coach_program, public_program_search, search_programs_all_roles, program_sessions, programs_backed_by_athlete_rows, program_follows_and_popular_search, coach_program_followers_and_athlete_profile.
+
+## 5. Règles métier en place
+- Plus d'approbation du coach : athlète inscrit avec `?coach=` → rattaché au coach ; sans lien → actif avec planning vide. Si le coach est retiré, l'athlète reste actif (coach_id null, records conservés, séances du coach supprimées).
+- Athlète : profil éditable (bannière/avatar/nom/bio/téléphone), chip « Mon coach » → `#moncoach`. Hero : initiales du coach (bouton → fenêtre « Coach et programmation »), sous-ligne « Coach - Programme (par X) ».
+- Fenêtre « Coach et programmation » (athlète) : coachs en haut (changer / se détacher), dessous « Mes programmations » (programmes suivis ; filtrés sur le coach sélectionné, sinon toutes) avec « Ne plus suivre » ; **plus de recherche** dans cette fenêtre.
+- Onglet athlète « Programmations publiques » : populaires d'abord, recherche par mots-clés (titre/description), bouton Suivre/Ne plus suivre, séances dépliables.
+- Coach – « Programmations publiques » : même interface que Programmation (aside « Mes programmations publiques » + création, hero avec nom de la programmation et objectif en sous-titre, calendrier, séances du jour, composer, édition nom/objectif/niveau, suppression avec confirmation) + recherche de toutes les programmations en bas.
+- Coach – menu Athlètes : menu latéral « Mes athlètes » / « Programmations publiques ». Mes athlètes : photo+nom, rôle, « Voir les PR » (→ `#prs`, vue Records en lecture seule), « Profil » (→ `#athprofil`), retirer. Programmations publiques : liste dépliable des abonnés (photo+nom), « Profil », « Retirer de la programmation » ; **pas de PR ni de rôle** pour les abonnés.
+- Records : onglets **Lift / Gym / Cardio / Benchmarks** (+ « Autres » pour les mouvements hors catalogue), pastilles de catégories colorées, recherche, ligne dépliable (historique, courbe, ajout de perf), « + Mouvement personnalisé ». Catalogue dans `REC_CAT` (`records_view.js`).
+  - **Lift** (kg) : Squats, Cleans (Clean, Power Clean, Hang Clean, Hang Power Clean, Muscle Clean, Clean Pull, Clean Deadlift), Snatches (idem), Presses (sans « Shoulder Press » doublon), Jerks (sans Power Jerk), Deadlifts, Autres lifts. Pas de variantes « Squat Clean/Snatch » (doublons de Clean/Snatch).
+  - **Gym** : uniquement poids du corps ou lesté — Max Reps, Weighted (kg), Max Distance (handstand walk, bear crawl, sauts). Pas de machines/haltères/poulies.
+  - **Cardio** (chrono) : Run, Row, Ski Erg, Assault Bike, Bike Erg, Swim. **Benchmarks** : Girls, Heroes, Classiques (certains en reps).
+  - Les noms restent compatibles avec les variables de séance `@1_RM_BACKSQUAT`.
+
+## 6. Journal des demandes (ordre chronologique, plus récent en bas)
+Antérieur (avant cette session de reprise) : création de l'app (coach/athlète/records/admin, thème clair/sombre style Mobile-WOD, variables de records, séances multi-blocs, menu burger), auth + base réelle, GitHub Pages + Supabase, Google OAuth/SMTP, inscription sans mot de passe, rôles coach/athlète, onglets admin, renommage coaché→Athlète, profil coach façon Steam, menus « Athlètes » / « Gérer mes athlètes », admin Athlètes (édition, reset mot de passe, voir le coach), records conservés au retrait, édition d'un coach par l'admin = profil complet, athlètes/coachs ne voient pas les rattachés, avis visibles par tous, onglet admin « Supervision », responsive tous écrans, refonte de l'affichage athlète.
+
+Cette longue session :
+1. Retrait de l'approbation coach (rattachement auto par lien, sinon planning vide).
+2. Profil athlète « Mon profil » (similaire au profil coach sans programmes/réseaux/avis) + coach cliquable.
+3. Retrait des panneaux « À venir » / « Derniers records » du planning athlète.
+4. Navigation coach alignée sur celle de l'athlète.
+5. Initiales du coach dans le hero + fenêtre changer de coach / suivre une programmation publique.
+6. Recherche de programmations publiques sans coach obligatoire ; onglet coach « Programmations publiques ».
+7. Composition des programmations (séances/blocs) depuis l'onglet Programmation façon athlète ; bouton renommé « Programmations publiques ».
+8. Palette de couleurs (captures) → « Palette définitive » noir pur / Slate Blue, adaptée clair/sombre.
+9. Bouton Publiques placé après Programmation avec icône bonhomme ; page Programmations publiques clonée de Programmation (« Mes programmations publiques », nom de la prog, objectif) — commit e1440fa.
+10. Fenêtre athlète simplifiée (coachs en haut, programmes suivis dessous, sans recherche) + onglet athlète « Programmations publiques » (populaires, recherche mots-clés) — commit 8da1d1f.
+11. Menu Athlètes du coach avec sous-menu, Voir les PR (lecture seule), Profil, abonnés par programmation — commit 3aa82bb.
+12. Page Records refaite (onglets, catalogue complet, couleurs, recherche) — commit d08908f.
+13. Gym limité aux mouvements de salle puis cohérence du Lift — commit 834f9b2.
+14. Gym = poids du corps ou lesté uniquement — commit 1ad7b23.
+15. (Cette demande) Création de ce fichier `CLAUDE.md` comme mémoire : le lire au démarrage, le mettre à jour à chaque demande.
+
+## 7. Points ouverts / à savoir
+- Tout a été testé en **mode démo uniquement** ; pas de test réel contre Supabase (lectures/écritures, upload d'images, e-mails de l'Edge Function, appareils réels). À signaler à l'utilisateur à chaque livraison.
+- Un athlète avec un coach sélectionné ne voit pas dans la fenêtre les programmes suivis d'un autre coach (conséquence de la règle demandée).
+- Idée en attente : onglet « Gymnastique » séparé si l'utilisateur veut réintégrer les mouvements CrossFit (muscle-ups…) hors Gym ; ici ils sont dans Gym (poids du corps).
+- La recherche de programmes ne tient pas compte des accents (« preparation » ≠ « préparation »).
