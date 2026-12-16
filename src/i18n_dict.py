@@ -300,3 +300,6 @@ add([
 ])
 
 add([("Tous les états","All statuses"),("Filtrer par état","Filter by status"),("Aucun ticket avec cet état.","No ticket with this status.")])
+
+add([("Se souvenir de moi","Remember me"),
+("Vous reste connecté et retient votre e-mail sur cet appareil. Le mot de passe n'est jamais enregistré par l'application : votre navigateur peut le proposer.","Keeps you signed in and remembers your email on this device. The app never stores your password: your browser may offer to save it.")])

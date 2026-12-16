@@ -4,7 +4,17 @@ if(!window.MFT_LANG){try{window.MFT_LANG=localStorage.getItem('mft-lang')==='en'
 (function(){
 'use strict';
 var CFG=window.MFT_CONFIG;
-var sb=window.MFT_DEMO?window.MFT_demoClient(window.MFT_DEMO):window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+/* « Se souvenir de moi » : session conservée sur l'appareil (localStorage) ou limitée à l'onglet (sessionStorage). Le mot de passe n'est JAMAIS stocké par l'app. */
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function remembered(){return lsGet('mft-remember')!=='0'}
+var AUTHSTORE={
+  getItem:function(k){try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(e){return null}},
+  setItem:function(k,v){try{if(remembered()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(e){}},
+  removeItem:function(k){try{sessionStorage.removeItem(k)}catch(e){}try{localStorage.removeItem(k)}catch(e){}}
+};
+var sb=window.MFT_DEMO?window.MFT_demoClient(window.MFT_DEMO):window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:AUTHSTORE}});
 function tid(){return window.__editCoach&&ME&&ME.role==='admin'?window.__editCoach:ME.id}
 function setProf(d){if(window.__editCoach&&ME.role==='admin')window.__editProfile=d;else window.__myProfile=d}
 var ME=null,recovery=false,ADMIN=!!window.MFT_ADMIN;
@@ -186,12 +196,18 @@ function showAdminLogin(note){
 function showLogin(note){
   if(ADMIN){showAdminLogin(note);return}
   card('<h1>Connexion</h1>'+(note?'<p class="ok-msg">'+note+'</p>':'')
-   +'<form id="f-login"><label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="120"></label>'
+   +'<form id="f-login"><label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="120" value="'+esc(remembered()?(lsGet('mft-email')||''):'')+'"></label>'
    +'<label>Mot de passe<input type="password" name="password" required autocomplete="current-password" maxlength="200"></label>'
+   +'<label class="remember"><input type="checkbox" name="remember" id="remember-me"'+(remembered()?' checked':'')+'><span>Se souvenir de moi</span></label>'
+   +'<p class="small muted remember-h">Vous reste connecté et retient votre e-mail sur cet appareil. Le mot de passe n\'est jamais enregistré par l\'application : votre navigateur peut le proposer.</p>'
    +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Se connecter</button></form>'
    +'<div class="auth-links"><button type="button" class="link" id="b-forgot">Mot de passe oublié</button><button type="button" class="btn-o" id="b-signup">Créer mon compte</button></div>');
   box.querySelector('#f-login').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Connexion…');
-    sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Se connecter')}else start()})};
+    var rem=!!f.remember.checked,em=f.email.value.trim(),pw=f.password.value;
+    lsSet('mft-remember',rem?'1':'0');if(rem)lsSet('mft-email',em);else lsDel('mft-email');
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Se connecter')}else{
+      try{if(rem&&window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:em,password:pw,name:em}))}catch(e){}
+      start()}})};
   box.querySelector('#b-signup').onclick=function(){showSignup()};
   box.querySelector('#b-forgot').onclick=showForgot;
 }
