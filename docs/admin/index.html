@@ -249,6 +249,7 @@ b.rv{color:var(--accent);font-weight:700}
 .rv-note{color:var(--muted);font-size:.9em}
 .rv.miss{color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 4px;font-weight:600}
 .rv.prog{color:var(--accent);font-weight:700}
+.rv.pend{color:var(--accent);font-weight:700}
 .vars{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
 .vars code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 .inline-pct{flex-direction:row;align-items:center;gap:8px;font-weight:500}
@@ -659,7 +660,8 @@ function resolveText(text,aid,asOf,round){
       out+='<span class="rv prog" title="Calculé pour chaque athlète à partir de son propre record">'+esc(progVarLabel(pct,name))+'</span>'
     }else if(!rec){
       missing.push(name);
-      out+='<span class="rv miss" title="Aucun record trouvé pour cette variable">'+esc(RV_READ?progVarLabel(pct,name)+' (record manquant)':m[0])+'</span>'
+      var coachV=typeof isCoachRole==='function'&&isCoachRole();
+      out+=coachV?'<span class="rv miss" title="Aucun record trouvé pour cette variable">'+esc(m[0])+'</span>':'<span class="rv pend" title="Aucun record enregistré pour cet exercice : ajoutez-le dans Records pour voir la charge calculée">'+esc(m[0])+'</span>'
     }else if(pct!=null&&rec.unit!=='chrono'){
       var v=rec.value*pct/100;
       if(rec.unit==='kg')v=Math.round(v/round)*round;else if(rec.unit==='reps')v=Math.round(v);else v=Math.round(v*100)/100;
