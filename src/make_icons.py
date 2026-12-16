@@ -2,10 +2,22 @@
 # Athlète en réception de snatch (overhead squat), Slate Blue sur noir, fin contour blanc. Dessin supersamplé x4 (bords lisses).
 from PIL import Image, ImageDraw
 BG='#000000';FILL='#8198B3';OUT='#FFFFFF'
+import os,numpy as np,cv2
+_REF=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets','pictogram_ref.png')).convert('L'))
+_REF=255-_REF[11:]          # alpha du personnage, sans la barre du haut (lignes 0-10)
+FIG_TOP,FIG_H=15.5,80.5    # position et hauteur du personnage dans le repère 0-100
 def make(size,padfrac):
     SS=4;S=size*SS;pad=S*padfrac;w=S-2*pad;u=w/100
     im=Image.new('RGB',(S,S),BG);d=ImageDraw.Draw(im)
     P=lambda x,y:(pad+x*u,pad+y*u)
+    def fig(col,g):
+        h=int(FIG_H*u);w=int(h*_REF.shape[1]/_REF.shape[0])
+        a=cv2.resize(_REF,(w,h),interpolation=cv2.INTER_AREA)
+        m=np.zeros((S,S),np.uint8);x0=int(pad+50*u-w/2);y0=int(pad+FIG_TOP*u)
+        m[y0:y0+h,x0:x0+w]=a
+        if g:
+            k=int(g*u);m=cv2.dilate((m>127).astype(np.uint8)*255,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*k+1,2*k+1)))
+        im.paste(col,mask=Image.fromarray(m))
     def paint(col,g):
         # g = épaisseur ajoutée autour de chaque forme (contour)
         def line(pts,wd):
@@ -32,14 +44,8 @@ def make(size,padfrac):
             X=lambda x:50+sx*(x-50)
             for (xa,xb,ya,yb) in [(9,12.6,9,23),(13.5,17.5,5.5,26.5),(18.4,23.2,2,30)]:
                 x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
-        # --- personnage : pictogramme suspendu à la barre (référence utilisateur) ---
-        disc(50,28,6.8)                                   # tête
-        tap((50,38),17,(50,63),9)                       # torse en trapèze inversé
-        for sx in (1,-1):
-            M=lambda x:50+sx*(x-50)
-            tap((M(41.5),41),6.2,(M(32),16.5),4.2)        # bras tendu en V jusqu'à la barre
-            tap((M(46),62),8.4,(M(36.5),91),5.2)              # jambe droite effilée, écartée
-            tap((M(36.5),91.6),5.2,(M(29.5),95.4),3.8)      # pied tourné vers l'extérieur
+        # --- personnage : pictogramme fourni par l'utilisateur (src/assets/pictogram_ref.png), barre retirée ---
+        fig(col,g)
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
