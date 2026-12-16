@@ -125,6 +125,8 @@ window.MFT_API={
       })
     })
   },
+  changePassword:function(cur,next){return sb.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(!u||!u.email)throw {message:'Session expirée : reconnectez-vous.'};return sb.auth.signInWithPassword({email:u.email,password:cur})}).then(function(r){if(r.error)throw {message:'Mot de passe actuel incorrect.'};return sb.auth.updateUser({password:next})}).then(function(r){if(r.error)throw {message:human(r.error)}})},
+  deleteAccount:function(){return sb.rpc('delete_my_account').then(function(r){if(r.error)throw {message:'Suppression impossible pour le moment.'};return sb.auth.signOut().catch(function(){})}).then(function(){location.reload()})},
   saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});setProf(d[0]);return d[0]})},
   accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
   call:function(action,payload){

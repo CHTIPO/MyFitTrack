@@ -1,10 +1,10 @@
-function viewMyCoach(){return coachEditor(false)}
 function viewAdminCoachEdit(){return coachEditor(true)}
-function coachEditor(adm){
+function coachEditor(adm,formsOnly){
   var p=adm?(window.__editProfile||{}):(window.__myProfile||{}),card=adm?window.__editCard:window.__myCard;
   var h=adm?'<div class="col"><div><button type="button" class="link" data-action="coach-back">← Retour aux coachs</button></div>':adminHead('Mon profil coach','Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.');
+  if(formsOnly)h='<div class="col"><div><a class="link" href="#monprofil">← Retour à mon profil</a></div><div class="hd"><div><span class="eyebrow">Réglages</span><h1>Modifier mon profil</h1></div></div>';
   if(adm&&!card)return h+'<p class="muted">Chargement du profil…</p></div>';
-  h+=card?window.MFT_coachCard(card,{editPrograms:true,delReviews:adm}):'';
+  if(!formsOnly)h+=card?window.MFT_coachCard(card,{editPrograms:true,delReviews:adm}):'';
   h+='<section class="panel"><div class="panel-h"><h2>Photo et bannière</h2></div><div class="row">'
     +'<label>Photo de profil<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="avatar"></label>'
     +'<label>Bannière<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="banner"></label></div>'

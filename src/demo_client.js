@@ -83,6 +83,7 @@ window.MFT_demoClient=function(role){
       else if(n==='follow_program'){T.follows=T.follows||[];T.follows=T.follows.filter(function(f){return f.p!==a.prog});if(a.follow){T.follows.push({p:a.prog});meP.program_id=a.prog}else if(meP.program_id===a.prog){meP.program_id=T.follows.length?T.follows[T.follows.length-1].p:null}}
       else if(n==='my_program'){var pp=T.coach_programs.find(function(x){return x.id===meP.program_id});if(pp){var cc=prof(pp.coach_id)||{};r={id:pp.id,title:pp.title,description:pp.description,level:pp.level,coach_id:pp.coach_id,coach:((cc.first_name||'')+' '+(cc.last_name||'')).trim()}}}
       else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});
+      else if(n==='delete_my_account'){r=null}
       else if(n==='choose_coach'){meP.coach_id=a.cid||null}
       else if(n==='set_program'){meP.program_id=a.prog||null}
       else if(n==='detach_athlete'){var p=prof(a.pid);if(p){p.coach_id=null;p.role='pending'}}

@@ -191,8 +191,8 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil']):['coache','records','profil','moncoach','publiques'];")
-lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():viewSettings()")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['coache','records','profil','moncoach','publiques'].concat(SETR);")
+lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():SETR.indexOf(r)>=0?viewSet(r):viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
 """  var h=adminHead('Athlètes','Vos athlètes et votre lien d\\'inscription.');
@@ -220,7 +220,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delPro
   if(act==='menu-toggle'){""")
 lit("function viewAsPanel(){","""function coachLink(){return location.origin+location.pathname.replace(/admin\\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
-""" + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + """function viewAsPanel(){""")
+""" + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + open("src/settings_menu.js",encoding="utf-8").read() + """function viewAsPanel(){""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil
@@ -270,15 +270,15 @@ lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.
 .mem-pr{flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}.mem-pr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mem-pr li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.mem-pr li b{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.mem-pr .v{font-weight:700;font-variant-numeric:tabular-nums}
 .coach-card{display:flex""")
-lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach');")
-lit("r==='profil'?viewProfil():","r==='profil'?viewProfil():r==='moncoach'?viewMonCoach():")
-lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'?'profil':r):'')")
-lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}")
+lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach')||(SETR.indexOf(r)>=0&&window.__role!=='coach');")
+lit("r==='profil'?viewProfil():","r==='profil'?viewProfilRO():r==='moncoach'?viewMonCoach():SETR.indexOf(r)>=0?viewSet(r):")
+lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'||SETR.indexOf(r)>=0?'profil':r):'')")
+lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}\n  if(kind==='set-pwd'){setPwdSave(fd);return}\n  if(kind==='set-del'){setDelSave(fd);return}")
 
 # 16. Coach : même navigation que l'athlète (barre en bas / menu latéral)
 lit("    tabs.hidden=false;tabs.className='burger';","    if(window.__role==='coach'){tabs.hidden=true;tabs.innerHTML='';return}\n    tabs.hidden=false;tabs.className='burger';")
-lit("document.body.classList.toggle('ath-mode',ATH);","var CM=window.__role==='coach'&&(r==='coach'||r==='utilisateurs'||r==='publiques'||r==='monprofil'||r==='prs'||r==='athprofil');document.body.classList.toggle('coach-mode',CM);document.body.classList.toggle('ath-mode',ATH||CM);")
-lit("+(ATH?bottomBar(r==='moncoach'?'profil':r):'')","+(ATH?bottomBar(r==='moncoach'?'profil':r):'')+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':r):'')")
+lit("document.body.classList.toggle('ath-mode',ATH);","var CM=window.__role==='coach'&&(r==='coach'||r==='utilisateurs'||r==='publiques'||r==='monprofil'||r==='prs'||r==='athprofil'||SETR.indexOf(r)>=0);document.body.classList.toggle('coach-mode',CM);document.body.classList.toggle('ath-mode',ATH||CM);")
+lit("+(ATH?bottomBar(r==='moncoach'||SETR.indexOf(r)>=0?'profil':r):'')","+(ATH?bottomBar(r==='moncoach'||SETR.indexOf(r)>=0?'profil':r):'')+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':SETR.indexOf(r)>=0?'monprofil':r):'')")
 lit("document.body.classList.remove('ath-mode','ath-only');","document.body.classList.remove('ath-mode','ath-only','coach-mode');")
 lit("function wodCard(s){","""function coachBar(r){
   var people='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500"/><circle cx="17" cy="9" r="2.800"/><path d="M17 14.300c2.300.2 4 1.800 4.600 4.700"/></svg>';
@@ -290,7 +290,7 @@ function wodCard(s){""")
 # 17. Athlète : initiales du coach, coach - programmation, choix du coach / de la programmation
 lit("<header class=\"hero\"><div class=\"hero-top\"><span class=\"avatar sm hero-av\" aria-hidden=\"true\">'+esc(initials(a?a.name:''))+'</span>","<header class=\"hero\"><div class=\"hero-top\">'+heroAv(a)+'")
 lit("  var sub=esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':'');\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,","  var sub=(ACC.kind==='admin'||RO)?esc(a.name)+(a.sport?' · '+esc(a.sport):'')+(RO?' · lecture seule':''):coachLine();\n  var h='<div class=\"ath-shell\">'+heroHtml(esc(dayTitle()),sub,")
-lit("+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':r):'')","+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':r):'')+cpickHtml()")
+lit("+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':SETR.indexOf(r)>=0?'monprofil':r):'')","+(CM?coachBar(r==='prs'||r==='athprofil'?'utilisateurs':SETR.indexOf(r)>=0?'monprofil':r):'')+cpickHtml()")
 lit("  if(act==='menu-toggle'){","  if(cpickAct(act,id))return;\n  if(pdAct(act,id))return;\n  if(act==='menu-toggle'){")
 
 lit("function viewUsers(){\n  if(!usingDb","function viewUsersList(){\n  if(!usingDb")
@@ -403,6 +403,23 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .cp-id{padding-top:0}.cp-id h2{font-size:22px}
 .cp-body{padding:16px 14px 20px}
 }
+/* roue crantée + menu latéral de réglages */
+.gear-btn{flex:none}.hd .gear-btn{margin-left:auto}
+.hd:has(>.gear-btn){flex-wrap:nowrap;align-items:flex-start}.hd:has(>.gear-btn)>div{flex:1;min-width:0}
+#set-drawer{position:fixed;inset:0;z-index:300}#set-drawer[hidden]{display:none}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.drawer-p{position:absolute;top:0;right:0;bottom:0;width:min(340px,88vw);background:var(--surface);color:var(--ink);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));box-shadow:-12px 0 32px rgba(0,0,0,.35);animation:drawerIn .2s ease-out}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.drawer-p{animation:none}}
+.drawer-h{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 14px 20px;font-size:19px;border-bottom:1px solid var(--line)}
+.drawer-h .icon-btn{font-size:24px;line-height:1}
+.drawer-nav{display:flex;flex-direction:column;gap:2px;padding:10px;overflow:auto}
+.drawer-it{text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;padding:14px 12px;border-radius:10px;cursor:pointer;min-height:48px}
+.drawer-it:hover,.drawer-it:focus-visible{background:var(--surface-2)}
+.drawer-it.danger{color:#e05a5a}
+body.drawer-open{overflow:hidden}
+.btn.danger{background:#c0392b;border-color:#c0392b;color:#fff}
+.set-text p{margin:0 0 10px;line-height:1.6}.set-list{margin:0 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 /* liste « Mes athlètes » sur téléphone : nom, rôle, puis boutons alignés */
 @media (max-width:640px){
 .col>.panel .mem{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;align-items:stretch}
