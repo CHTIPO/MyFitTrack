@@ -1,7 +1,7 @@
 /* ---------- Réglages : roue crantée + menu latéral (profil coach / athlète) ---------- */
 /* Déconnexion et thème : uniquement depuis la roue crantée (hors page /admin) */
 if(!window.MFT_ADMIN)document.documentElement.classList.add('user-app');
-var SETR=['modifier','mdp','options','apropos','cgu','supprimer'];
+var SETR=['modifier','mdp','options','apropos','cgu','supprimer','tickets'];
 var GEAR_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 function gearBtn(){return '<button type="button" class="icon-btn gear-btn" data-action="set-open" aria-label="Réglages" aria-haspopup="dialog">'+GEAR_SVG+'</button>'}
 var SET_ITEMS=[['modifier','Modifier mon profil'],['mdp','Changer mon mot de passe'],['options','Options'],['apropos','À propos de MyFitTrack'],['cgu','CGU et confidentialité'],['supprimer','Supprimer mon compte','danger'],['logout','Déconnexion']];
@@ -22,11 +22,8 @@ if(!window.__setBound){window.__setBound=true;
     if(o){e.stopPropagation();setDrawer(true);return}
     var lg=e.target.closest&&e.target.closest('[data-action="lang-set"]');
     if(lg){e.stopPropagation();var nl=lg.getAttribute('data-id')==='en'?'en':'fr';if(nl!==window.MFT_LANG){try{localStorage.setItem('mft-lang',nl)}catch(x){}location.reload()}return}
-    var ft=e.target.closest&&e.target.closest('[data-action="fb-tab"]');
-    if(ft){e.stopPropagation();FB.tab=ft.getAttribute('data-id')==='contact'?'contact':'bug';render(true);return}
-    if(e.target.closest&&e.target.closest('[data-action="fb-refresh"]')){e.stopPropagation();FB.list=null;render(true);return}
-    var fd=e.target.closest&&e.target.closest('[data-action="fb-done"]');
-    if(fd){e.stopPropagation();var fid=fd.getAttribute('data-id'),on=fd.getAttribute('data-done')==='1';window.MFT_API.feedbackDone(fid,on).then(function(){FB.list.forEach(function(f){if(f.id===fid)f.status=on?'done':'new'});render(true)},function(er){toast((er&&er.message)||'Modification impossible.')});return}
+    var tkb=e.target.closest&&e.target.closest('[data-action^="tk-"]');
+    if(tkb){e.stopPropagation();tkAct(tkb.getAttribute('data-action'),tkb.getAttribute('data-id'));return}
     var b=e.target.closest&&e.target.closest('[data-set]');if(!b)return;
     var k=b.getAttribute('data-set');setDrawer(false);
     if(k==='close')return;
@@ -55,8 +52,8 @@ function viewProfilRO(){
   return h+'</div></div></div>'
 }
 /* pages de réglages */
-function setBack(){return '<div><a class="link" href="#'+(isCoachRole()?'monprofil':'profil')+'">← Retour à mon profil</a></div>'}
-var SET_TITLES={modifier:'Modifier mon profil',mdp:'Changer mon mot de passe',options:'Options',apropos:'À propos de MyFitTrack',cgu:'CGU et confidentialité',supprimer:'Supprimer mon compte'};
+function setBack(r){return r==='tickets'?'<div><a class="link" href="#options">← Retour aux options</a></div>':'<div><a class="link" href="#'+(isCoachRole()?'monprofil':'profil')+'">← Retour à mon profil</a></div>'}
+var SET_TITLES={modifier:'Modifier mon profil',mdp:'Changer mon mot de passe',options:'Options',apropos:'À propos de MyFitTrack',cgu:'CGU et confidentialité',supprimer:'Supprimer mon compte',tickets:'Mes tickets'};
 var SETST={busy:false,arm:false};
 function viewSet(r){
   var body='';
@@ -70,6 +67,7 @@ function viewSet(r){
     +'<label>Confirmer le nouveau mot de passe<input type="password" name="again" required minlength="10" autocomplete="new-password" maxlength="200"></label>'
     +'<button class="btn" type="submit">Changer le mot de passe</button></form></section>';
   else if(r==='options')body=optionsHtml();
+  else if(r==='tickets')body=myTicketsHtml();
   else if(r==='apropos')body='<section class="panel set-text"><div class="panel-h"><h2>MyFitTrack</h2></div>'
     +'<p>MyFitTrack est un carnet de coaching : les coachs programment des séances, les athlètes les suivent et enregistrent leurs records.</p>'
     +'<ul class="set-list"><li><b>Espaces</b> Coach, athlète et records.</li><li><b>Installation</b> L\'application s\'installe sur téléphone, tablette ou ordinateur (PWA).</li><li><b>Hébergement</b> Site : GitHub Pages. Données : Supabase (Europe).</li></ul>'
@@ -88,12 +86,14 @@ function viewSet(r){
     +'<button class="btn danger" type="submit">Supprimer définitivement mon compte</button></form></section>';
   else return '';
   var title=SET_TITLES[r];
-  if(isCoachRole())return '<div class="col">'+setBack()+'<div class="hd"><div><span class="eyebrow">Réglages</span><h1>'+title+'</h1></div></div>'+body+'</div>';
-  return '<div class="ath-shell">'+heroHtml(title,'',null,{noTheme:true})+'<div class="ath-grid solo"><div class="g-main">'+setBack()+body+'</div></div></div>'
+  if(isCoachRole())return '<div class="col">'+setBack(r)+'<div class="hd"><div><span class="eyebrow">Réglages</span><h1>'+title+'</h1></div></div>'+body+'</div>';
+  return '<div class="ath-shell">'+heroHtml(title,'',null,{noTheme:true})+'<div class="ath-grid solo"><div class="g-main">'+setBack(r)+body+'</div></div></div>'
 }
 
 /* ---------- Options : langue, mode pause, synchronisation, bug, contact ---------- */
-var FB={list:null,loading:false,tab:'bug'};
+var FB={list:null,loading:false,tab:'bug',open:{}};
+var TK={list:null,loading:false,f:'open',open:{}};
+var TK_ST={new:'New',taken:'Pris en charge',resolved:'Résolu'};
 function pauseSection(){
   var p=window.__myProfile||{},coach=isCoachRole(),st=p.pause_status||'';
   if(!coach&&window.__role!=='coache')return '';
@@ -134,7 +134,7 @@ function optionsHtml(){
     +'<section class="panel"><div class="panel-h"><h2>Langue</h2></div><div class="seg seg2" role="group" aria-label="Langue">'
     +[['fr','Français'],['en','English']].map(function(o){return '<button type="button" data-action="lang-set" data-id="'+o[0]+'" lang="'+o[0]+'" aria-pressed="'+(L===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.</p></section>'
-    +pauseSection()+syncSection()+helpSection()
+    +pauseSection()+syncSection()+ticketsEntry()+helpSection()
 }
 function setPauseSave(fd){
   if(SETST.busy)return;
@@ -151,26 +151,81 @@ function setFeedbackSave(fd,kind){
   SETST.busy=true;
   window.MFT_API.sendFeedback(kind,subj,msg,tech?(location.hash||'#').slice(0,200):'',tech?String(navigator.userAgent||'').slice(0,300):'').then(function(r){SETST.busy=false;var lb='Ticket '+(kind==='bug'?'BUG':'SUPPORT')+' - '+r.ticket+' créé.';toast(r.mailUser===true?lb+' Un e-mail de confirmation vous a été envoyé.':r.mailUser===false?lb+' L\'e-mail de confirmation n\'a pas pu être envoyé.':lb);render(true)},function(e){SETST.busy=false;toast((e&&e.message)||'Envoi impossible.')})
 }
+function tkWhen(x){try{return new Date(x).toLocaleString(window.MFT_LOCALE||'fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function tkPill(st){return '<span class="pill'+(st==='resolved'?' ok':st==='taken'?' warn':'')+'">'+(TK_ST[st]||'New')+'</span>'}
+function tkRef(f){return (f.kind==='bug'?'BUG':'SUPPORT')+' - '+(f.ticket||'?')+' - '+(f.subject||'(sans titre)')}
+function tkThread(f,admin){
+  var items=[{author:'user',kind:'msg',body:f.message,created_at:f.created_at}].concat(f.messages||[]);
+  return '<ol class="tk-thread">'+items.map(function(m){
+    var who=m.author==='admin'?'Support':(admin?(f.name||'Utilisateur'):'Vous');
+    var tag=m.kind==='solution'?' <span class="pill ok">Solution</span>':m.kind==='reopen'?' <span class="pill warn">Ticket rouvert</span>':'';
+    var mail=admin&&m.author==='admin'&&m.mail_sent===true?' · notification envoyée':admin&&m.author==='admin'&&m.mail_sent===false?' · notification non envoyée':'';
+    return '<li class="tk-m tk-'+m.author+'"><div class="tk-mh"><b>'+esc(who)+'</b>'+tag+'<span class="muted small">'+esc(tkWhen(m.created_at))+mail+'</span></div><p>'+esc(m.body)+'</p></li>'
+  }).join('')+'</ol>'
+}
 function viewFeedbackAdmin(){
   if(!FB.list&&!FB.loading){FB.loading=true;window.MFT_API.adminFeedback().then(function(l){FB.list=l;FB.loading=false;render(true)},function(){FB.list=[];FB.loading=false;render(true)})}
-  var h='<section class="panel"><div class="panel-h"><h2>Tickets</h2></div><p class="small muted">Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l\'utilisateur reçoit une confirmation.</p>';
+  var h='<section class="panel"><div class="panel-h"><h2>Tickets</h2></div><p class="small muted">Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l\'utilisateur reçoit une confirmation, puis une notification à chaque réponse et à la résolution.</p>';
   if(!FB.list)return h+'<p class="muted">Chargement…</p></section>';
-  var cnt=function(k){return FB.list.filter(function(f){return f.kind===k&&f.status!=='done'}).length};
-  h+='<div class="seg seg2" role="group" aria-label="Tickets">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="fb-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>';
-  var rows=FB.list.filter(function(f){return f.kind===FB.tab}).sort(function(a,b){return (a.status==='done')-(b.status==='done')||(b.ticket||0)-(a.ticket||0)});
-  var lab=FB.tab==='bug'?'BUG':'SUPPORT';
+  var cnt=function(k){return FB.list.filter(function(f){return f.kind===k&&f.status!=='resolved'}).length};
+  h+='<div class="seg seg2" role="group" aria-label="Tickets">'+[['bug','Bug'],['contact','Support']].map(function(t){return '<button type="button" data-action="tk-tab" data-id="'+t[0]+'" aria-pressed="'+(FB.tab===t[0])+'">'+t[1]+' ('+cnt(t[0])+')</button>'}).join('')+'</div>';
+  var rows=FB.list.filter(function(f){return f.kind===FB.tab}).sort(function(a,b){return (a.status==='resolved')-(b.status==='resolved')||(b.ticket||0)-(a.ticket||0)});
   if(!rows.length)return h+'<p class="muted">'+(FB.tab==='bug'?'Aucun bug signalé pour le moment.':'Aucune demande de support pour le moment.')+'</p></section>';
   h+='<ul class="fb-list">'+rows.map(function(f){
-    var done=f.status==='done',d='';try{d=new Date(f.created_at).toLocaleString(window.MFT_LOCALE||'fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){}
-    var mail=f.mail_admin===true?'Notification envoyée':f.mail_admin===false?'Notification non envoyée':'';
-    var mu=f.mail_user===true?'Confirmation envoyée':f.mail_user===false?'Confirmation non envoyée':'';
-    return '<li class="fb'+(done?' done':'')+'"><div class="fb-h"><span class="pill'+(done?' ok':' warn')+'">'+(done?'Traité':'Ouvert')+'</span><b>'+lab+' - '+esc(f.ticket||'?')+' - '+esc(f.subject||'(sans titre)')+'</b><span class="muted small">'+esc(d)+'</span></div>'
-      +'<p class="small muted">'+esc(f.name||'')+' · '+esc(f.email||'')+' · '+esc(f.role||'')+'</p><p class="fb-m">'+esc(f.message)+'</p>'
-      +(f.page||f.ua?'<p class="small muted">'+esc(f.page||'')+(f.ua?' · '+esc(f.ua):'')+'</p>':'')
-      +((mail||mu)?'<p class="small muted">'+[mail,mu].filter(Boolean).join(' · ')+'</p>':'')
-      +'<button type="button" class="btn-o" data-action="fb-done" data-id="'+esc(f.id)+'" data-done="'+(done?'0':'1')+'">'+(done?'Rouvrir':'Marquer comme traité')+'</button></li>'
+    var op=!!FB.open[f.id],mail=f.mail_admin===true?'Notification envoyée':f.mail_admin===false?'Notification non envoyée':'',mu=f.mail_user===true?'Confirmation envoyée':f.mail_user===false?'Confirmation non envoyée':'';
+    var r='<li class="fb'+(f.status==='resolved'?' done':'')+'"><button type="button" class="tk-head" data-action="tk-toggle" data-id="'+esc(f.id)+'" aria-expanded="'+op+'"><span class="ut-caret">'+(op?'▾':'▸')+'</span><b>'+esc(tkRef(f))+'</b>'+tkPill(f.status)+'<span class="muted small">'+esc(tkWhen(f.created_at))+'</span></button>';
+    if(op){
+      r+='<p class="small muted">'+esc(f.name||'')+' · '+esc(f.email||'')+' · '+esc(f.role||'')+'</p>'+((f.page||f.ua)?'<p class="small muted">'+esc(f.page||'')+(f.ua?' · '+esc(f.ua):'')+'</p>':'')+((mail||mu)?'<p class="small muted">'+[mail,mu].filter(Boolean).join(' · ')+'</p>':'')+tkThread(f,true)
+        +'<div class="tk-form"><label>Réponse à l\'utilisateur<textarea id="tk-r-'+esc(f.id)+'" maxlength="3000" rows="3" placeholder="Votre réponse…"></textarea></label><button type="button" class="btn" data-action="tk-reply" data-id="'+esc(f.id)+'">Envoyer la réponse</button><p class="small muted">L\'utilisateur est notifié par e-mail et lit la réponse dans l\'application.</p></div>';
+      if(f.status!=='resolved')r+='<div class="tk-form"><div class="tk-st">'+(f.status==='new'?'<button type="button" class="btn-o" data-action="tk-taken" data-id="'+esc(f.id)+'">Prendre en charge</button>':'')+'</div>'
+        +'<label>Solution<textarea id="tk-s-'+esc(f.id)+'" maxlength="3000" rows="3" placeholder="Décrivez la solution apportée (obligatoire pour résoudre)"></textarea></label><button type="button" class="btn" data-action="tk-resolve" data-id="'+esc(f.id)+'">Marquer comme résolu</button><p class="small muted">La solution est envoyée par e-mail à l\'utilisateur.</p></div>'
+    }
+    return r+'</li>'
   }).join('')+'</ul>';
-  return h+'<div><button type="button" class="link" data-action="fb-refresh">Actualiser</button></div></section>'
+  return h+'<div><button type="button" class="link" data-action="tk-refresh">Actualiser</button></div></section>'
+}
+/* ---- Mes tickets (côté utilisateur) ---- */
+function tkLoad(){if(!TK.list&&!TK.loading){TK.loading=true;window.MFT_API.myTickets().then(function(l){TK.list=l;TK.loading=false;render(true)},function(){TK.list=[];TK.loading=false;render(true)})}}
+function ticketsEntry(){
+  tkLoad();
+  var n=TK.list?TK.list.filter(function(f){return f.status!=='resolved'}).length:null;
+  return '<section class="panel"><div class="panel-h"><h2>Mes tickets</h2>'+(n!==null?'<span class="pill'+(n?' warn':'')+'">'+n+' ouvert'+(n>1?'s':'')+'</span>':'')+'</div>'
+   +'<p class="small muted">Consultez vos signalements de bugs et vos demandes de support, lisez les réponses et rouvrez un ticket si besoin.</p>'
+   +'<a class="btn-o" href="#tickets">Ouvrir mes tickets</a></section>'
+}
+function myTicketsHtml(){
+  tkLoad();
+  if(!TK.list)return '<p class="muted">Chargement…</p>';
+  var open=TK.list.filter(function(f){return f.status!=='resolved'}),closed=TK.list.filter(function(f){return f.status==='resolved'});
+  var rows=TK.f==='closed'?closed:open;
+  var h='<section class="panel"><div class="seg seg2" role="group" aria-label="Tickets">'+[['open','Ouverts ('+open.length+')'],['closed','Fermés ('+closed.length+')']].map(function(t){return '<button type="button" data-action="tk-filter" data-id="'+t[0]+'" aria-pressed="'+(TK.f===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
+  if(!rows.length)return h+'<p class="muted">'+(TK.f==='closed'?'Aucun ticket fermé.':'Aucun ticket ouvert.')+'</p></section>';
+  h+='<ul class="fb-list">'+rows.map(function(f){
+    var op=!!TK.open[f.id];
+    var r='<li class="fb'+(f.status==='resolved'?' done':'')+'"><button type="button" class="tk-head" data-action="tk-utoggle" data-id="'+esc(f.id)+'" aria-expanded="'+op+'"><span class="ut-caret">'+(op?'▾':'▸')+'</span><b>'+esc(tkRef(f))+'</b>'+tkPill(f.status)+'<span class="muted small">'+esc(tkWhen(f.created_at))+'</span></button>';
+    if(op){
+      r+=tkThread(f,false);
+      if(f.status==='resolved')r+='<div class="tk-form"><label>Le problème persiste ? Expliquez pourquoi vous rouvrez ce ticket<textarea id="tk-o-'+esc(f.id)+'" maxlength="3000" rows="3"></textarea></label><button type="button" class="btn" data-action="tk-reopen" data-id="'+esc(f.id)+'">Rouvrir le ticket</button><p class="small muted">L\'administrateur est notifié par e-mail.</p></div>'
+    }
+    return r+'</li>'
+  }).join('')+'</ul>';
+  return h+'</section>'
+}
+function tkAct(act,id){
+  if(act==='tk-tab'){FB.tab=id==='contact'?'contact':'bug';render(true);return}
+  if(act==='tk-toggle'){FB.open[id]=!FB.open[id];render(true);return}
+  if(act==='tk-utoggle'){TK.open[id]=!TK.open[id];render(true);return}
+  if(act==='tk-filter'){TK.f=id==='closed'?'closed':'open';render(true);return}
+  if(act==='tk-refresh'){FB.list=null;render(true);return}
+  var val=function(p){var e=document.getElementById(p+id);return e?String(e.value||'').trim():''};
+  var call,msg='',ok;
+  if(act==='tk-reply'){msg=val('tk-r-');if(!msg){toast('Écrivez un message.');return}call='reply';ok=function(m){return m===true?'Réponse envoyée. L\'utilisateur a été notifié par e-mail.':m===false?'Réponse enregistrée. L\'e-mail de notification n\'a pas pu être envoyé.':'Réponse enregistrée.'}}
+  else if(act==='tk-taken'){call='taken';ok=function(){return 'Ticket pris en charge.'}}
+  else if(act==='tk-resolve'){msg=val('tk-s-');if(msg.length<3){toast('Renseignez la solution pour résoudre le ticket.');return}call='resolve';ok=function(m){return m===true?'Ticket résolu. La solution a été envoyée par e-mail à l\'utilisateur.':m===false?'Ticket résolu. L\'e-mail n\'a pas pu être envoyé.':'Ticket résolu.'}}
+  else if(act==='tk-reopen'){msg=val('tk-o-');if(msg.length<3){toast('Expliquez pourquoi vous rouvrez le ticket.');return}call='reopen';ok=function(m){return m===true?'Ticket rouvert. L\'administrateur a été notifié par e-mail.':m===false?'Ticket rouvert. L\'e-mail de notification n\'a pas pu être envoyé.':'Ticket rouvert.'}}
+  else return;
+  if(SETST.busy)return;SETST.busy=true;
+  window.MFT_API.ticketAction(call,id,msg).then(function(r){SETST.busy=false;toast(ok(r.mail));FB.list=null;TK.list=null;if(call==='reopen')TK.f='open';render(true)},function(e){SETST.busy=false;toast((e&&e.message)||'Action impossible pour le moment.')})
 }
 function setPwdSave(fd){
   var cur=String(fd.get('cur')||''),nx=String(fd.get('next')||''),ag=String(fd.get('again')||'');

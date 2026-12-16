@@ -267,3 +267,29 @@ RULES.extend([
  (r"^\(sans titre\)$","(untitled)"),
 ])
 add([("Tickets","Tickets")])
+add([
+("Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l'utilisateur reçoit une confirmation, puis une notification à chaque réponse et à la résolution.","Each reported bug or support request opens a numbered ticket. You receive an email when it is created; the user receives a confirmation, then a notification for each reply and on resolution."),
+("Réponse à l'utilisateur","Reply to the user"),("Votre réponse…","Your reply…"),("Envoyer la réponse","Send reply"),
+("L'utilisateur est notifié par e-mail et lit la réponse dans l'application.","The user is notified by email and reads the reply in the app."),
+("Prendre en charge","Take charge"),("Solution","Solution"),("Décrivez la solution apportée (obligatoire pour résoudre)","Describe the solution provided (required to resolve)"),
+("Marquer comme résolu","Mark as resolved"),("La solution est envoyée par e-mail à l'utilisateur.","The solution is sent to the user by email."),
+("New","New"),("Pris en charge","In progress"),("Résolu","Resolved"),("Ticket rouvert","Ticket reopened"),("Utilisateur","User"),
+("notification envoyée","notification sent"),("notification non envoyée","notification not sent"),
+("Mes tickets","My tickets"),("Ouvrir mes tickets","Open my tickets"),("← Retour aux options","← Back to options"),
+("Consultez vos signalements de bugs et vos demandes de support, lisez les réponses et rouvrez un ticket si besoin.","View your bug reports and support requests, read the replies and reopen a ticket if needed."),
+("Aucun ticket fermé.","No closed ticket."),("Aucun ticket ouvert.","No open ticket."),
+("Le problème persiste ? Expliquez pourquoi vous rouvrez ce ticket","Problem still there? Explain why you are reopening this ticket"),
+("Rouvrir le ticket","Reopen ticket"),("L'administrateur est notifié par e-mail.","The administrator is notified by email."),
+("Écrivez un message.","Write a message."),("Renseignez la solution pour résoudre le ticket.","Fill in the solution to resolve the ticket."),
+("Expliquez pourquoi vous rouvrez le ticket.","Explain why you are reopening the ticket."),("Action non autorisée.","Action not allowed."),
+("Ce ticket ne peut pas être rouvert.","This ticket cannot be reopened."),("Ticket déjà résolu.","Ticket already resolved."),("Ticket pris en charge.","Ticket taken in charge."),
+("Réponse envoyée. L'utilisateur a été notifié par e-mail.","Reply sent. The user has been notified by email."),
+("Réponse enregistrée. L'e-mail de notification n'a pas pu être envoyé.","Reply saved. The notification email could not be sent."),("Réponse enregistrée.","Reply saved."),
+("Ticket résolu. La solution a été envoyée par e-mail à l'utilisateur.","Ticket resolved. The solution has been emailed to the user."),
+("Ticket résolu. L'e-mail n'a pas pu être envoyé.","Ticket resolved. The email could not be sent."),("Ticket résolu.","Ticket resolved."),
+("Ticket rouvert. L'administrateur a été notifié par e-mail.","Ticket reopened. The administrator has been notified by email."),
+("Ticket rouvert. L'e-mail de notification n'a pas pu être envoyé.","Ticket reopened. The notification email could not be sent."),("Ticket rouvert.","Ticket reopened."),
+])
+RULES.extend([
+ (r"^(\d+) ouverts?$","$1 open"),(r"^Ouverts \((\d+)\)$","Open ($1)"),(r"^Fermés \((\d+)\)$","Closed ($1)"),
+])

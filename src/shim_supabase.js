@@ -137,7 +137,15 @@ window.MFT_API={
     })
   },
   adminFeedback:function(){return sb.rpc('admin_feedback').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
-  feedbackDone:function(id,done){return sb.rpc('admin_feedback_done',{fid:id,done:!!done}).then(function(r){if(r.error)throw {message:'Modification impossible.'}})},
+  myTickets:function(){return sb.rpc('my_tickets').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
+  ticketAction:function(action,id,message){
+    return sb.functions.invoke('feedback',{body:{action:action,id:id,message:message||''}}).then(function(r){
+      if(!r.error&&r.data&&r.data.ok)return r.data;
+      var c=r.error&&r.error.context;
+      var rd=(c&&typeof c.json==='function')?c.json().then(function(j){return j&&j.error},function(){return ''}):Promise.resolve((r.data&&r.data.error)||'');
+      return rd.then(function(m){throw {message:m||'Action impossible pour le moment.'}})
+    })
+  },
   deleteAccount:function(){return sb.rpc('delete_my_account').then(function(r){if(r.error)throw {message:'Suppression impossible pour le moment.'};return sb.auth.signOut().catch(function(){})}).then(function(){location.reload()})},
   saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});setProf(d[0]);return d[0]})},
   accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},

@@ -18,7 +18,11 @@ window.MFT_demoClient=function(role){
       P('d-pend','Sarah','Lopez','pending',{coach_id:'d-coach'}),
       P('d-coach2','Nadia','Roux','coach',{programme:'CrossFit',level:'expert'})
     ],
-    feedback:[{id:'f1',ticket:1,kind:'bug',role:'coache',name:'Léa Martin',email:'lea.martin@demo.fr',subject:'Record non enregistré',message:'Après avoir saisi un record de squat, la page se recharge sans l\'afficher.',page:'#records',ua:'Mozilla/5.0 (démo)',lang:'fr',status:'new',mail_admin:true,mail_user:true,created_at:new Date(Date.now()-3600000).toISOString()},{id:'f2',ticket:1,kind:'contact',role:'coach',name:'Camille Durand',email:'camille.durand@demo.fr',subject:'Idée',message:'Pourrait-on exporter les séances en PDF ?',page:'',ua:'',lang:'fr',status:'done',mail_admin:true,mail_user:false,created_at:new Date(Date.now()-86400000).toISOString()}],
+    feedback:[
+      {id:'f1',ticket:1,kind:'bug',user_id:'d-ath1',role:'coache',name:'Léa Martin',email:'lea.martin@demo.fr',subject:'Record non enregistré',message:'Après avoir saisi un record de squat, la page se recharge sans l\'afficher.',page:'#records',ua:'Mozilla/5.0 (démo)',lang:'fr',status:'taken',solution:null,mail_admin:true,mail_user:true,created_at:new Date(Date.now()-7200000).toISOString(),messages:[{id:'m1',author:'admin',kind:'reply',body:'Merci pour le signalement, je regarde cela aujourd\'hui. Sur quel appareil êtes-vous ?',mail_sent:true,created_at:new Date(Date.now()-3600000).toISOString()}]},
+      {id:'f2',ticket:1,kind:'contact',user_id:'d-coach',role:'coach',name:'Camille Durand',email:'camille.durand@demo.fr',subject:'Idée',message:'Pourrait-on exporter les séances en PDF ?',page:'',ua:'',lang:'fr',status:'resolved',solution:'L\'export PDF est prévu dans une prochaine version.',mail_admin:true,mail_user:false,created_at:new Date(Date.now()-86400000).toISOString(),messages:[{id:'m2',author:'admin',kind:'solution',body:'L\'export PDF est prévu dans une prochaine version.',mail_sent:true,created_at:new Date(Date.now()-80000000).toISOString()}]},
+      {id:'f3',ticket:2,kind:'contact',user_id:'d-ath1',role:'coache',name:'Léa Martin',email:'lea.martin@demo.fr',subject:'Changer de coach',message:'Comment changer de coach sans perdre mes records ?',page:'',ua:'',lang:'fr',status:'resolved',solution:'Utilisez les initiales du coach en haut de la page Séances : vos records sont conservés.',mail_admin:true,mail_user:true,created_at:new Date(Date.now()-172800000).toISOString(),messages:[{id:'m3',author:'admin',kind:'solution',body:'Utilisez les initiales du coach en haut de la page Séances : vos records sont conservés.',mail_sent:true,created_at:new Date(Date.now()-170000000).toISOString()}]}
+    ],
     athletes:[{id:'a1',data:{name:'Léa Martin',sport:'CrossFit',goal:'Premier muscle-up',createdAt:now-20*86400000},coach_id:'d-coach'},{id:'a2',data:{name:'Tom Bernard',sport:'Course à pied',goal:'10 km en moins de 45 min',createdAt:now-15*86400000},coach_id:'d-coach'}],
     sessions:[
       {id:'s1',athlete_id:'a1',data:{athleteId:'a1',title:'Force : jambes',date:iso(2),done:false,createdAt:now-86400000,blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide'],note:''},{name:'Force',exercises:['5 x 5 back squat à 80 %','3 x 10 fentes'],note:'Gardez le buste droit, descendez sous la parallèle.'}]}},
@@ -83,6 +87,7 @@ window.MFT_demoClient=function(role){
       else if(n==='athlete_profile'){var pq=prof(a.uid)||{};r={id:a.uid,name:((pq.first_name||'')+' '+(pq.last_name||'')).trim()||'Léa Martin',avatar:'',banner:'',bio:'Passionnée de CrossFit.',sport:'CrossFit',goal:'Premier muscle-up',pause_status:pq.pause_status||null,pause_note:pq.pause_note||'',pause_until:pq.pause_until||null}}
       else if(n==='set_my_pause'){var st=a.st||null;if(meP.role==='coach'&&st)st='indisponible';meP.pause_status=st;meP.pause_note=st?String(a.note||'').slice(0,200):'';meP.pause_until=st?(a.until||null):null}
       else if(n==='send_feedback'){T.feedback=T.feedback||[];if(String(a.msg||'').trim().length<5)return Promise.resolve({data:null,error:{message:'Message trop court'}});T.feedback.unshift({id:'f'+(++seq),kind:a.k,role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:a.subj||'',message:a.msg,page:a.pg||'',ua:a.agent||'',lang:a.lng||'fr',status:'new',created_at:new Date().toISOString()})}
+      else if(n==='my_tickets')r=(T.feedback||[]).filter(function(f){return f.user_id===me}).map(function(f){return JSON.parse(JSON.stringify(f))})
       else if(n==='admin_feedback')r=meP.role==='admin'?(T.feedback||[]):null
       else if(n==='admin_feedback_done'){(T.feedback||[]).forEach(function(f){if(f.id===a.fid)f.status=a.done?'done':'new'})}
       else if(n==='follow_program'){T.follows=T.follows||[];T.follows=T.follows.filter(function(f){return f.p!==a.prog});if(a.follow){T.follows.push({p:a.prog});meP.program_id=a.prog}else if(meP.program_id===a.prog){meP.program_id=T.follows.length?T.follows[T.follows.length-1].p:null}}
@@ -109,9 +114,19 @@ window.MFT_demoClient=function(role){
         if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
       }
       if(n==='feedback'){
+        if(b.action&&b.action!=='create'){
+          var tk=(T.feedback||[]).find(function(f){return f.id===b.id}),txt=String(b.message||'').trim(),E=function(m){return Promise.resolve({data:null,error:{message:m}})};
+          if(!tk)return E('Ticket introuvable.');
+          var adm=meP.role==='admin',push=function(au,ki,bo){tk.messages=tk.messages||[];tk.messages.push({id:'m'+(++seq),author:au,kind:ki,body:bo,mail_sent:null,created_at:new Date().toISOString()})};
+          if(b.action==='reply'){if(!adm)return E('Action non autorisée.');if(!txt)return E('Écrivez un message.');push('admin','reply',txt)}
+          else if(b.action==='taken'){if(!adm)return E('Action non autorisée.');if(tk.status==='resolved')return E('Ticket déjà résolu.');tk.status='taken'}
+          else if(b.action==='resolve'){if(!adm)return E('Action non autorisée.');if(txt.length<3)return E('Renseignez la solution pour résoudre le ticket.');tk.status='resolved';tk.solution=txt;push('admin','solution',txt)}
+          else if(b.action==='reopen'){if(tk.user_id!==me||tk.status!=='resolved')return E('Ce ticket ne peut pas être rouvert.');if(txt.length<3)return E('Message trop court.');tk.status='new';push('user','reopen',txt)}
+          return Promise.resolve({data:{ok:true,mail:null,status:tk.status},error:null})
+        }
         if(String(b.message||'').trim().length<5)return Promise.resolve({data:null,error:{message:'Message trop court.'}});
         T.feedback=T.feedback||[];var kk=b.kind==='bug'?'bug':'contact',nn=T.feedback.filter(function(f){return f.kind===kk}).reduce(function(m,f){return Math.max(m,f.ticket||0)},0)+1;
-        T.feedback.unshift({id:'f'+(++seq),ticket:nn,kind:kk,role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:b.subject||'',message:b.message,page:b.page||'',ua:b.ua||'',lang:b.lang||'fr',status:'new',mail_admin:null,mail_user:null,created_at:new Date().toISOString()});
+        T.feedback.unshift({id:'f'+(++seq),ticket:nn,kind:kk,user_id:me,messages:[],role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:b.subject||'',message:b.message,page:b.page||'',ua:b.ua||'',lang:b.lang||'fr',status:'new',mail_admin:null,mail_user:null,created_at:new Date().toISOString()});
         return Promise.resolve({data:{ticket:nn,kind:kk,label:kk==='bug'?'BUG':'SUPPORT',mailUser:null,mailAdmin:null},error:null})
       }
       return Promise.resolve({data:{ok:true},error:null})
