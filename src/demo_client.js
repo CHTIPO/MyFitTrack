@@ -13,11 +13,12 @@ window.MFT_demoClient=function(role){
       P('d-admin','Alex','Admin','admin'),
       P('d-coach','Camille','Durand','coach',{programme:'Préparation physique',level:'confirme',bio:'Coach depuis 8 ans : force, endurance et préparation de compétitions.',instagram:'https://www.instagram.com/camille.coach',website:'https://camille-coach.fr',phone:'06 12 34 56 78'}),
       P('d-ath1','Léa','Martin','coache',{athlete_id:'a1',coach_id:'d-coach',phone:'06 00 11 22 33'}),
-      P('d-ath2','Tom','Bernard','coache',{athlete_id:'a2',coach_id:'d-coach'}),
+      P('d-ath2','Tom','Bernard','coache',{athlete_id:'a2',coach_id:'d-coach',pause_status:'vacances',pause_note:'Retour début janvier',pause_until:iso(20)}),
       P('d-obs','Paul','Martin','observateur',{athlete_id:'a1',coach_id:'d-coach'}),
       P('d-pend','Sarah','Lopez','pending',{coach_id:'d-coach'}),
       P('d-coach2','Nadia','Roux','coach',{programme:'CrossFit',level:'expert'})
     ],
+    feedback:[{id:'f1',kind:'bug',role:'coache',name:'Léa Martin',email:'lea.martin@demo.fr',subject:'Record non enregistré',message:'Après avoir saisi un record de squat, la page se recharge sans l\'afficher.',page:'#records',ua:'Mozilla/5.0 (démo)',lang:'fr',status:'new',created_at:new Date(Date.now()-3600000).toISOString()},{id:'f2',kind:'contact',role:'coach',name:'Camille Durand',email:'camille.durand@demo.fr',subject:'Idée',message:'Pourrait-on exporter les séances en PDF ?',page:'',ua:'',lang:'fr',status:'done',created_at:new Date(Date.now()-86400000).toISOString()}],
     athletes:[{id:'a1',data:{name:'Léa Martin',sport:'CrossFit',goal:'Premier muscle-up',createdAt:now-20*86400000},coach_id:'d-coach'},{id:'a2',data:{name:'Tom Bernard',sport:'Course à pied',goal:'10 km en moins de 45 min',createdAt:now-15*86400000},coach_id:'d-coach'}],
     sessions:[
       {id:'s1',athlete_id:'a1',data:{athleteId:'a1',title:'Force : jambes',date:iso(2),done:false,createdAt:now-86400000,blocks:[{name:'Échauffement',exercises:['5 min de rameur','10 squats à vide'],note:''},{name:'Force',exercises:['5 x 5 back squat à 80 %','3 x 10 fentes'],note:'Gardez le buste droit, descendez sous la parallèle.'}]}},
@@ -42,7 +43,7 @@ window.MFT_demoClient=function(role){
     return {id:c.id,name:(c.first_name+' '+c.last_name).trim(),programme:c.programme,level:c.level,contact:c.contact,avatar:'',banner:'',bio:c.bio,instagram:c.instagram,facebook:c.facebook,linkedin:c.linkedin,website:c.website,
       programs:T.coach_programs.filter(function(p){return p.coach_id===cid}).map(function(p){return {id:p.id,title:p.title,description:p.description,level:p.level,sessions:psess(p)}}),
       reviews:rv.map(function(r){var a=prof(r.author_id)||{};return {id:r.id,author:role==='admin'?(a.first_name+' '+(a.last_name||'')[0]+'.'):(r.author_id===me?'Vous':'Athlète'),rating:r.rating,comment:r.comment,at:r.updated_at}}),
-      rating_avg:avg,rating_count:rv.length}
+      rating_avg:avg,rating_count:rv.length,pause_status:c.pause_status||null,pause_note:c.pause_note||'',pause_until:c.pause_until||null}
   }
   function q(t){
     var st={op:'select',f:[],patch:null,row:null};
@@ -79,7 +80,11 @@ window.MFT_demoClient=function(role){
       else if(n==='my_programs'){r=(T.follows||[]).map(function(f){var x=T.coach_programs.find(function(z){return z.id===f.p});if(!x)return null;var c=prof(x.coach_id)||{};return {id:x.id,title:x.title,description:x.description,level:x.level,coach_id:x.coach_id,coach:((c.first_name||'')+' '+(c.last_name||'')).trim()}}).filter(Boolean)}
       else if(n==='coach_program_followers'){T.pf=T.pf||[{program_id:'p1',user_id:'d-a1',name:'Léa Martin',avatar:''},{program_id:'p1',user_id:'d-a2',name:'Tom Bernard',avatar:''}];r=T.pf}
       else if(n==='remove_program_follower'){T.pf=(T.pf||[]).filter(function(f){return !(f.program_id===a.prog&&f.user_id===a.uid)})}
-      else if(n==='athlete_profile'){var pq=prof(a.uid)||{};r={id:a.uid,name:((pq.first_name||'')+' '+(pq.last_name||'')).trim()||'Léa Martin',avatar:'',banner:'',bio:'Passionnée de CrossFit.',sport:'CrossFit',goal:'Premier muscle-up'}}
+      else if(n==='athlete_profile'){var pq=prof(a.uid)||{};r={id:a.uid,name:((pq.first_name||'')+' '+(pq.last_name||'')).trim()||'Léa Martin',avatar:'',banner:'',bio:'Passionnée de CrossFit.',sport:'CrossFit',goal:'Premier muscle-up',pause_status:pq.pause_status||null,pause_note:pq.pause_note||'',pause_until:pq.pause_until||null}}
+      else if(n==='set_my_pause'){var st=a.st||null;if(meP.role==='coach'&&st)st='indisponible';meP.pause_status=st;meP.pause_note=st?String(a.note||'').slice(0,200):'';meP.pause_until=st?(a.until||null):null}
+      else if(n==='send_feedback'){T.feedback=T.feedback||[];if(String(a.msg||'').trim().length<5)return Promise.resolve({data:null,error:{message:'Message trop court'}});T.feedback.unshift({id:'f'+(++seq),kind:a.k,role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:a.subj||'',message:a.msg,page:a.pg||'',ua:a.agent||'',lang:a.lng||'fr',status:'new',created_at:new Date().toISOString()})}
+      else if(n==='admin_feedback')r=meP.role==='admin'?(T.feedback||[]):null
+      else if(n==='admin_feedback_done'){(T.feedback||[]).forEach(function(f){if(f.id===a.fid)f.status=a.done?'done':'new'})}
       else if(n==='follow_program'){T.follows=T.follows||[];T.follows=T.follows.filter(function(f){return f.p!==a.prog});if(a.follow){T.follows.push({p:a.prog});meP.program_id=a.prog}else if(meP.program_id===a.prog){meP.program_id=T.follows.length?T.follows[T.follows.length-1].p:null}}
       else if(n==='my_program'){var pp=T.coach_programs.find(function(x){return x.id===meP.program_id});if(pp){var cc=prof(pp.coach_id)||{};r={id:pp.id,title:pp.title,description:pp.description,level:pp.level,coach_id:pp.coach_id,coach:((cc.first_name||'')+' '+(cc.last_name||'')).trim()}}}
       else if(n==='list_coaches')r=(T.profiles||[]).filter(function(x){return x.role==='coach'}).map(function(x){return {id:x.id,name:((x.first_name||'')+' '+(x.last_name||'')).trim(),programme:x.programme||'',avatar:null}});

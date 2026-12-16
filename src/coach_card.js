@@ -32,6 +32,17 @@ function sessionsHtml(ss){
     }).join('')+'</article>'
   }).join('')+'</div></details>'
 }
+var PL={vacances:'Vacances',blessure:'Blessure',indisponible:'Non disponible'};
+/* Mode pause : coach (Disponible / Indisponible, visible sur son profil) ou athlète (visible de son coach) */
+function pauseHtml(st,note,until,coach){
+  var pill,ext=[];
+  if(coach){pill=st?'<span class="pill warn">Indisponible</span>':'<span class="pill ok">Disponible</span>'}
+  else{if(!st)return '';pill='<span class="pill warn">'+esc(PL[st]||'Pause')+'</span>'}
+  if(st&&until){var d=fdate(until+'T12:00:00');if(d)ext.push('jusqu’au '+d)}
+  if(st&&note)ext.push(esc(note));
+  return '<div class="pause-b">'+pill+(ext.length?'<span class="small muted">'+ext.join(' · ')+'</span>':'')+'</div>'
+}
+window.MFT_pauseHtml=pauseHtml;window.MFT_pauseLabels=PL;
 window.MFT_sessionsHtml=sessionsHtml;
 window.MFT_coachCard=function(c,opt){
   opt=opt||{};if(!c)return '';
@@ -40,7 +51,7 @@ window.MFT_coachCard=function(c,opt){
   h+='<div class="cp-banner">'+(ban?'<img src="'+esc(ban)+'" alt="">':'')+'</div>';
   h+='<div class="cp-head"><div class="cp-avatar">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</div>'
     +'<div class="cp-id"><h2>'+esc(c.name||'')+'</h2><div class="cp-sub">'+esc(c.programme||'')+(c.level?' · '+esc(LV[c.level]||''):'')+'</div>'
-    +(c.rating_count?'<div class="cp-rate">'+stars(c.rating_avg)+' <b>'+esc(c.rating_avg)+'</b> <span class="muted">('+esc(c.rating_count)+' avis)</span></div>':'<div class="cp-rate muted">Pas encore d’avis</div>')+'</div></div>';
+    +pauseHtml(c.pause_status,c.pause_note,c.pause_until,true)+(c.rating_count?'<div class="cp-rate">'+stars(c.rating_avg)+' <b>'+esc(c.rating_avg)+'</b> <span class="muted">('+esc(c.rating_count)+' avis)</span></div>':'<div class="cp-rate muted">Pas encore d’avis</div>')+'</div></div>';
   h+='<div class="cp-body">';
   if(c.bio)h+='<p class="cp-bio">'+esc(c.bio)+'</p>';
   h+=socials(c);

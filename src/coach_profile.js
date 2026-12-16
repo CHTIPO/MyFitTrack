@@ -183,7 +183,7 @@ function avHtml(url,name,cls){
 }
 function memberRowC(m){
   var n=names[m.id]||{},has=!!athlete(m.athleteId);
-  return '<li class="mem"><div class="nm mem-id">'+avHtml(n.avatar,n.name)+'<b data-uid="'+esc(m.id)+'">'+esc(n.name||'…')+'</b>'+(has?'':' <span class="pill warn">Profil supprimé</span>')+'</div>'
+  return '<li class="mem"><div class="nm mem-id">'+avHtml(n.avatar,n.name)+'<b data-uid="'+esc(m.id)+'">'+esc(n.name||'…')+'</b>'+(has?'':' <span class="pill warn">Profil supprimé</span>')+(m.pause?window.MFT_pauseHtml(m.pause,m.pauseNote,m.pauseUntil,false):'')+'</div>'
     +'<label>Rôle<select data-change="mem-role" data-id="'+esc(m.id)+'">'+roleOpts(m.role)+'</select></label>'
     +'<div class="mem-act"><button type="button" class="btn-o" data-action="mem-pr" data-id="'+esc(m.id)+'">Voir les PR</button><button type="button" class="btn-o" data-action="ath-profile" data-id="'+esc(m.id)+'" data-back="ath">Profil</button>'+delBtn('member',m.id,'Retirer de mes athlètes')+'</div></li>'
 }
@@ -237,7 +237,7 @@ function viewAthProfile(){
   if(!P||P.loading)return h+'<p class="muted">Chargement…</p></div></div></div>';
   if(P.missing)return h+'<section class="empty"><b>Profil indisponible</b></section></div></div></div>';
   var med=function(x){return x&&window.MFT_media?window.MFT_media(x):''},ban=med(P.banner),av=med(P.avatar),ini=((P.name||'?').trim()[0]||'?').toUpperCase();
-  h+='<article class="cp"><div class="cp-banner">'+(ban?'<img src="'+esc(ban)+'" alt="">':'')+'</div><div class="cp-head"><div class="cp-avatar">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</div><div class="cp-id"><h2>'+esc(P.name||'')+'</h2><div class="cp-sub">Athlète</div></div></div><div class="cp-body">'
+  h+='<article class="cp"><div class="cp-banner">'+(ban?'<img src="'+esc(ban)+'" alt="">':'')+'</div><div class="cp-head"><div class="cp-avatar">'+(av?'<img src="'+esc(av)+'" alt="">':'<span>'+esc(ini)+'</span>')+'</div><div class="cp-id"><h2>'+esc(P.name||'')+'</h2><div class="cp-sub">Athlète</div>'+window.MFT_pauseHtml(P.pause_status,P.pause_note,P.pause_until,false)+'</div></div><div class="cp-body">'
     +(P.bio?'<p class="cp-bio">'+esc(P.bio)+'</p>':'')+(P.goal?'<p class="note"><b>Objectif :</b> '+esc(P.goal)+'</p>':'')+'</div></article>';
   return h+'</div></div></div>'
 }

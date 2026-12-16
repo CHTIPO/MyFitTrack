@@ -1,3 +1,4 @@
+if(!window.MFT_LANG){try{window.MFT_LANG=localStorage.getItem('mft-lang')==='en'?'en':'fr'}catch(e){window.MFT_LANG='fr'}window.MFT_LOCALE=window.MFT_LANG==='en'?'en-US':'fr-FR'}
 /* MyFitTrack : couche client GitHub Pages + Supabase.
    Remplace les capacités Claude (db, user) par Supabase (authentification + base Postgres protégée par RLS). */
 (function(){
@@ -18,7 +19,7 @@ function fromRow(r){return Object.assign({},r.data,{id:r.id})}
 function load(c){
   if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
   if(ME.role==='admin'&&(c==='members'||c==='requests'))return Promise.resolve([]);
-  if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0}})})}
+  if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at,pause_status,pause_note,pause_until').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0,pause:p.pause_status||'',pauseNote:p.pause_note||'',pauseUntil:p.pause_until||''}})})}
   if(c==='requests')return Promise.resolve([]);
   return Promise.resolve([]);
 }
@@ -126,6 +127,10 @@ window.MFT_API={
     })
   },
   changePassword:function(cur,next){return sb.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(!u||!u.email)throw {message:'Session expirée : reconnectez-vous.'};return sb.auth.signInWithPassword({email:u.email,password:cur})}).then(function(r){if(r.error)throw {message:'Mot de passe actuel incorrect.'};return sb.auth.updateUser({password:next})}).then(function(r){if(r.error)throw {message:human(r.error)}})},
+  setPause:function(st,note,until){return sb.rpc('set_my_pause',{st:st||null,note:note||'',until:until||null}).then(function(r){if(r.error)throw {message:'Enregistrement impossible pour le moment.'};return sb.from('profiles').select('*').eq('id',tid()).maybeSingle()}).then(function(r){if(r&&r.data){setProf(r.data)}return window.MFT_API.refreshCards?window.MFT_API.refreshCards():null})},
+  sendFeedback:function(kind,subject,message,page,agent){return sb.rpc('send_feedback',{k:kind,subj:subject||'',msg:message,pg:page||'',agent:agent||'',lng:window.MFT_LANG||'fr'}).then(function(r){if(r.error){var m=String(r.error.message||'');throw {message:/Trop de messages/.test(m)?'Trop de messages envoyés, réessayez dans une heure.':/trop court/i.test(m)?'Message trop court.':'Envoi impossible pour le moment.'}}})},
+  adminFeedback:function(){return sb.rpc('admin_feedback').then(function(r){if(r.error)throw {message:'Lecture impossible.'};return r.data||[]})},
+  feedbackDone:function(id,done){return sb.rpc('admin_feedback_done',{fid:id,done:!!done}).then(function(r){if(r.error)throw {message:'Modification impossible.'}})},
   deleteAccount:function(){return sb.rpc('delete_my_account').then(function(r){if(r.error)throw {message:'Suppression impossible pour le moment.'};return sb.auth.signOut().catch(function(){})}).then(function(){location.reload()})},
   saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});setProf(d[0]);return d[0]})},
   accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
@@ -143,7 +148,8 @@ window.claude={use:function(n){return Promise.resolve(n==='db'?DB:n==='user'?USE
 
 /* ----- écran d'authentification ----- */
 var box;
-function card(inner){box.hidden=false;box.innerHTML='<div class="auth-card"><div class="auth-brand">MyFitTrack</div>'+inner+'</div>'}
+function card(inner){box.hidden=false;box.innerHTML='<div class="auth-card"><div class="auth-brand">MyFitTrack</div>'+inner+'<div class="auth-lang" role="group" aria-label="Langue"><button type="button" class="link" data-lang="fr" lang="fr"'+(window.MFT_LANG!=='en'?' aria-current="true"':'')+'>Français</button><span aria-hidden="true">·</span><button type="button" class="link" data-lang="en" lang="en"'+(window.MFT_LANG==='en'?' aria-current="true"':'')+'>English</button></div></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('[data-lang]'),function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-lang')==='en'?'en':'fr';if(l===window.MFT_LANG)return;try{localStorage.setItem('mft-lang',l)}catch(e){}location.reload()})})}
 function msg(t,good){var m=box.querySelector('.msg');if(m){m.textContent=t||'';m.className='msg '+(good?'ok-msg':'err')}}
 function busy(b,on,label){if(b){b.disabled=on;if(label)b.textContent=label}}
 function human(e){

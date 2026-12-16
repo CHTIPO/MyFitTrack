@@ -1,4 +1,8 @@
 import re,sys
+import json
+sys.path.insert(0,'src')
+from i18n_dict import EN, RULES
+I18N_JS=open('src/i18n.js',encoding='utf-8').read().replace('__EN__',json.dumps(EN,ensure_ascii=False)).replace('__RULES__',','.join('[/'+pat+'/,'+json.dumps(rep,ensure_ascii=False)+']' for pat,rep in RULES)).replace('</script','<\\/script')
 SRC='src/cadence.html'; OUT='docs/index.html'
 s=open(SRC,encoding='utf-8').read()
 def sub(pat,repl,flags=re.S,count=1):
@@ -129,14 +133,14 @@ function viewSupervision(){
 }
 function viewSettings(){
   var h=adminHead('Administration','Comptes, coachs et supervision.');
-  var tabs=[['users','Athlètes'],['coachs','Coachs'],['supervision','Supervision']];
-  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():viewSupervision();
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['feedback','Retours'],['supervision','Supervision']];
+  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():adminTab==='feedback'?viewFeedbackAdmin():viewSupervision();
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'
 }
 """
 sub(r"function viewSettings\(\)\{.*?\n\}\n(?=/\* ---------- Gmail)", NEWVIEW)
-lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;if(id==='users')AU.loaded=false;render(true);return}
+lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;if(id==='users')AU.loaded=false;if(id==='feedback')FB.list=null;render(true);return}
   if(act==='sup-role'){SUP.role=id;render(true);return}
   if(act==='sup-w'){SUP.w=id;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
@@ -220,7 +224,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='prog-del'){window.MFT_API.delPro
   if(act==='menu-toggle'){""")
 lit("function viewAsPanel(){","""function coachLink(){return location.origin+location.pathname.replace(/admin\\/?$/,'')+'?coach='+(myId||'')}
 function viewAsPage(){return adminHead('Changer de vue','Affichez MyFitTrack comme un de vos coachés le voit.')+viewAsPanel()+'</div>'}
-""" + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + open("src/settings_menu.js",encoding="utf-8").read() + """function viewAsPanel(){""")
+""" + I18N_JS + open("src/coach_profile.js",encoding="utf-8").read() + open("src/records_view.js",encoding="utf-8").read() + open("src/settings_menu.js",encoding="utf-8").read() + """function viewAsPanel(){""")
 # 5. démarrage différé
 lit("\nboot();\n})();\n</script>","\nwindow.__boot=boot;\n})();\n</script>")
 # 7. déconnexion depuis le profil
@@ -273,7 +277,7 @@ lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.
 lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach')||(SETR.indexOf(r)>=0&&window.__role!=='coach');")
 lit("r==='profil'?viewProfil():","r==='profil'?viewProfilRO():r==='moncoach'?viewMonCoach():SETR.indexOf(r)>=0?viewSet(r):")
 lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'||SETR.indexOf(r)>=0?'profil':r):'')")
-lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}\n  if(kind==='set-pwd'){setPwdSave(fd);return}\n  if(kind==='set-del'){setDelSave(fd);return}")
+lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}\n  if(kind==='set-pwd'){setPwdSave(fd);return}\n  if(kind==='set-del'){setDelSave(fd);return}\n  if(kind==='set-pause'){setPauseSave(fd);return}\n  if(kind==='set-bug'){setFeedbackSave(fd,'bug');return}\n  if(kind==='set-contact'){setFeedbackSave(fd,'contact');return}")
 
 # 16. Coach : même navigation que l'athlète (barre en bas / menu latéral)
 lit("    tabs.hidden=false;tabs.className='burger';","    if(window.__role==='coach'){tabs.hidden=true;tabs.innerHTML='';return}\n    tabs.hidden=false;tabs.className='burger';")
@@ -405,6 +409,18 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 }
 /* roue crantée + menu latéral de réglages */
 .user-app #logout-btn,.user-app #theme-btn,.user-app .hero-top [data-action="theme-toggle"]{display:none!important}
+.auth-lang{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--muted)}.auth-lang [aria-current="true"]{font-weight:700;text-decoration:none;color:var(--ink)}
+.au-form label.chk{flex-direction:row;align-items:flex-start;gap:10px}.au-form label.chk input{margin-top:3px;flex:none}
+.pause-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.sync-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sync-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.sync-list li>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}
+.sync-list button[disabled]{opacity:.55;cursor:not-allowed}
+.au-form textarea{width:100%;min-height:110px;resize:vertical;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.fb-list{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fb{padding:14px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
+.fb.done{opacity:.6}.fb-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fb-m{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb .btn-o{align-self:flex-start}
 .gear-btn{flex:none}.hd .gear-btn{margin-left:auto}
 .hd:has(>.gear-btn){flex-wrap:nowrap;align-items:flex-start}.hd:has(>.gear-btn)>div{flex:1;min-width:0}
 #set-drawer{position:fixed;inset:0;z-index:300}#set-drawer[hidden]{display:none}
@@ -470,6 +486,7 @@ PWA_HEAD=('<link rel="manifest" href="manifest.webmanifest">'
  'document.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest("#install-btn"):null;if(!t)return;if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;t.hidden=true},function(){})}else help()});'
  'if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(_){}})}'
  '})();</script>')
+doc=doc.replace("'fr-FR'","(window.MFT_LOCALE||'fr-FR')")
 anchor='</style></head><body>'
 assert doc.count(anchor)==1, 'tête du document introuvable'
 doc=doc.replace(anchor,'</style>'+PWA_HEAD+'</head><body>',1)  # les balises manifest / theme-color doivent être dans le VRAI <head>
