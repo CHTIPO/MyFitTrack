@@ -416,7 +416,6 @@ b.rv{color:var(--accent);font-weight:700}
 .au-form label.chk{flex-direction:row;align-items:flex-start;gap:10px}.au-form label.chk input{margin-top:3px;flex:none}
 .seg.seg2{grid-template-columns:repeat(2,1fr)}
 .remember{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-weight:600;cursor:pointer}.remember input{width:20px;height:20px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--accent)}
-.remember-h{margin:-4px 0 0}
 .tk-bar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.tk-bar .seg{flex:1 1 280px;width:auto;min-width:0;margin:0}
 .tk-filter{flex:0 0 auto;width:auto;min-width:170px;font:inherit;font-weight:600;padding:0 14px;min-height:51px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
 .tk-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0}
@@ -2593,7 +2592,6 @@ function showLogin(note){
    +'<form id="f-login"><label>Adresse e-mail<input type="email" name="email" required autocomplete="username" maxlength="120" value="'+esc(remembered()?(lsGet('mft-email')||''):'')+'"></label>'
    +'<label>Mot de passe<input type="password" name="password" required autocomplete="current-password" maxlength="200"></label>'
    +'<label class="remember"><input type="checkbox" name="remember" id="remember-me"'+(remembered()?' checked':'')+'><span>Se souvenir de moi</span></label>'
-   +'<p class="small muted remember-h">Vous reste connecté et retient votre e-mail sur cet appareil. Le mot de passe n\'est jamais enregistré par l\'application : votre navigateur peut le proposer.</p>'
    +'<p class="msg err" role="alert"></p><button class="btn" type="submit">Se connecter</button></form>'
    +'<div class="auth-pair"><button type="button" class="btn-o" id="b-forgot">Mot de passe oublié</button><button type="button" class="btn-o" id="b-signup">Créer mon compte</button></div>');
   box.querySelector('#f-login').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Connexion…');
