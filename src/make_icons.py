@@ -1,23 +1,11 @@
 # Génère les icônes PWA (docs/icons). À relancer seulement si le logo change.
-# Athlète en réception de snatch (overhead squat), Slate Blue sur noir, fin contour blanc. Dessin supersamplé x4 (bords lisses).
+# Logo « MFT » stylisé sous une barre de force à disques rectangulaires, Slate Blue sur noir, fin contour blanc. Dessin supersamplé x4 (bords lisses).
 from PIL import Image, ImageDraw
 BG='#000000';FILL='#8198B3';OUT='#FFFFFF'
-import os,numpy as np,cv2
-_REF=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets','pictogram_ref.png')).convert('L'))
-_REF=255-_REF[11:]          # alpha du personnage, sans la barre du haut (lignes 0-10)
-FIG_TOP,FIG_H=15.5,80.5    # position et hauteur du personnage dans le repère 0-100
 def make(size,padfrac):
     SS=4;S=size*SS;pad=S*padfrac;w=S-2*pad;u=w/100
     im=Image.new('RGB',(S,S),BG);d=ImageDraw.Draw(im)
     P=lambda x,y:(pad+x*u,pad+y*u)
-    def fig(col,g):
-        h=int(FIG_H*u);w=int(h*_REF.shape[1]/_REF.shape[0])
-        a=cv2.resize(_REF,(w,h),interpolation=cv2.INTER_AREA)
-        m=np.zeros((S,S),np.uint8);x0=int(pad+50*u-w/2);y0=int(pad+FIG_TOP*u)
-        m[y0:y0+h,x0:x0+w]=a
-        if g:
-            k=int(g*u);m=cv2.dilate((m>127).astype(np.uint8)*255,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*k+1,2*k+1)))
-        im.paste(col,mask=Image.fromarray(m))
     def paint(col,g):
         # g = épaisseur ajoutée autour de chaque forme (contour)
         def line(pts,wd):
@@ -44,8 +32,13 @@ def make(size,padfrac):
             X=lambda x:50+sx*(x-50)
             for (xa,xb,ya,yb) in [(9,12.6,9,23),(13.5,17.5,5.5,26.5),(18.4,23.2,2,30)]:
                 x0,x1=sorted((X(xa),X(xb)));rect(x0,ya,x1,yb,0)
-        # --- personnage : pictogramme fourni par l'utilisateur (src/assets/pictogram_ref.png), barre retirée ---
-        fig(col,g)
+        # --- initiales « MFT » stylisées (italique, angles vifs), sous la barre ---
+        K=0.16;Y1=86
+        Sk=lambda x,y:(x+(Y1-y)*K-6,y)
+        def letter(pts):poly([Sk(x,y) for x,y in pts],0)
+        letter([(10,86),(10,38),(20,38),(25,58),(30,38),(40,38),(40,86),(31,86),(31,62),(28,72),(22,72),(19,62),(19,86)])   # M
+        letter([(45,86),(45,38),(67,38),(67,46),(54,46),(54,58),(64,58),(64,66),(54,66),(54,86)])                              # F
+        letter([(70,38),(94,38),(94,46),(86,46),(86,86),(77,86),(77,46),(70,46)])                                               # T
     paint(OUT,0.85)   # contour blanc fin
     paint(FILL,0)
     return im.resize((size,size),Image.LANCZOS)
