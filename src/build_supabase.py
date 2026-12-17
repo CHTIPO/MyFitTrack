@@ -88,15 +88,16 @@ function auRow(p){
     +(p.role==='admin'?'':(p.suspended?'<button type="button" class="link" data-action="au-unsusp" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Réactiver le compte</button>':auBtn('au-susp:'+p.id,'au-susp',p.id,'Suspendre le compte'))+auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
 }
 var AUP=10;
-AU.s={users:{q:'',p:1},coachs:{q:'',p:1}};
+AU.s={users:{q:'',p:1},coachs:{q:'',p:1},progs:{q:'',p:1}};
 function auNorm(x){return String(x==null?'':x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function auHay(p){return auNorm([p.suspended?'suspendu':'',auName(p),p.first_name,p.last_name,p.email,ROLE_LBL[p.role]||p.role,auCoachOf(p),p.programme,LVL[p.level]||''].join(' '))}
 function auKind(kind){return kind==='coachs'?auCoaches():AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'})}
 function auSearchBar(kind){
-  var ph=kind==='coachs'?'Rechercher un coach, un e-mail, un programme…':'Rechercher un nom, un e-mail, un coach…';
+  var ph=kind==='progs'?'Programmation, coach, athlète…':kind==='coachs'?'Rechercher un coach, un e-mail, un programme…':'Rechercher un nom, un e-mail, un coach…';
   return '<div class="au-tools"><input type="search" id="au-q-'+kind+'" class="au-search" data-au-q="'+kind+'" placeholder="'+ph+'" aria-label="Rechercher" autocomplete="off" maxlength="80" value="'+esc(AU.s[kind].q)+'"></div>'
 }
 function auPage(kind){
+  if(kind==='progs')return apPage();
   var all=auKind(kind),st=AU.s[kind],toks=auNorm(st.q).split(/\s+/).filter(Boolean);
   var list=toks.length?all.filter(function(p){var h=auHay(p);return toks.every(function(t){return h.indexOf(t)>=0})}):all;
   var pages=Math.max(1,Math.ceil(list.length/AUP));st.p=Math.min(Math.max(1,st.p),pages);
@@ -169,15 +170,16 @@ function supFit(){
 if(!window.__supFitBound){window.__supFitBound=true;window.addEventListener('resize',function(){supFit()})}
 function viewSupport(){return adminHead('Support','Bugs et demandes de support des utilisateurs.')+viewFeedbackAdmin()+'</div>'}
 function viewSettings(){
-  var h=adminHead('Administration','Comptes, coachs et supervision.');
-  var tabs=[['users','Athlètes'],['coachs','Coachs'],['supervision','Supervision']];
-  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():viewSupervision();
+  var h=adminHead('Administration','Comptes, coachs, programmations et supervision.');
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['progs','Programmations'],['supervision','Supervision']];
+  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():adminTab==='progs'?viewAdminProgs():viewSupervision();
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'
 }
 """
 sub(r"function viewSettings\(\)\{.*?\n\}\n(?=/\* ---------- Gmail)", NEWVIEW)
-lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;window.__editKind=null;if(id==='users')AU.loaded=false;render(true);return}
+lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;AP.edit=null;if(id==='progs')AP.loaded=false;window.__editCoach=null;window.__editKind=null;if(id==='users')AU.loaded=false;render(true);return}
+  if(apAct(act,id))return;
   if(act==='sup-role'){SUP.role=id;render(true);return}
   if(act==='sup-w'){SUP.w=id;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
@@ -194,8 +196,8 @@ lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=nu
   if(act==='au-reset'){confirmDel('au-reset:'+id,function(){auCall('reset',{id:id},'Mot de passe réinitialisé : un e-mail avec un mot de passe temporaire est parti.')});return}
   if(act==='au-del'){confirmDel('au-del:'+id,function(){auCall('delete',{id:id},'Compte supprimé. Cette adresse peut être réutilisée.')});return}
   if(act==='menu-toggle'){""")
-lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='prog-add'){progAdd();return}\n  if(kind==='review'){reviewSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
-lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU()}\n  if(r==='support'&&lastR!=='support')FB.list=null;\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
+lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='ap-edit'){apSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='prog-add'){progAdd();return}\n  if(kind==='review'){reviewSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
+lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU();if(adminTab==='progs'&&!AP.loaded)loadAP()}\n  if(r==='support'&&lastR!=='support')FB.list=null;\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
 lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
 .adm-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
 .adm-tabs button{text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px 12px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}

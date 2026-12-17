@@ -338,7 +338,7 @@ function viewPublic(){
     detail='<div class="ath-shell wide prog-view">'+heroHtml(esc(a.name),esc(a.goal||'Objectif à préciser'),weekBlock(a.id),{athlete:a,noWho:true,noTheme:true});
     detail+=sess.length?sess.map(coachCard).join(''):'<section class="empty"><b>Aucune séance ce jour</b><span>Utilisez le formulaire ci-dessous pour programmer le '+esc(fmtLong(dayISO))+'.</span></section>';
     detail+=composer(a)
-      +'<section class="panel"><div class="panel-h"><h2>Informations de la programmation</h2></div><form data-form="program-edit" data-id="'+esc(a.progId||'')+'" class="au-form"><label>Nom<input name="name" required maxlength="80" value="'+esc(a.name)+'"></label><label>Objectif<input name="goal" maxlength="300" value="'+esc(a.goal||'')+'"></label><label>Niveau<select name="level">'+progLevelOpts(rec.level||'')+'</select></label><button class="btn-o" type="submit">Enregistrer</button></form></section>'
+      +'<section class="panel"><div class="panel-h"><h2>Informations de la programmation</h2>'+(rec.suspended?'<span class="pill warn">Suspendue</span>':'')+'</div>'+(rec.suspended?'<p class="small muted">Cette programmation a été suspendue par l\'administrateur : elle n\'est plus visible des athlètes. Contactez l\'administrateur pour la réactiver.</p>':'')+'<form data-form="program-edit" data-id="'+esc(a.progId||'')+'" class="au-form"><label>Nom<input name="name" required maxlength="80" value="'+esc(a.name)+'"></label><label>Objectif<input name="goal" maxlength="300" value="'+esc(a.goal||'')+'"></label><label>Niveau<select name="level">'+progLevelOpts(rec.level||'')+'</select></label><button class="btn-o" type="submit">Enregistrer</button></form></section>'
       +'<p class="del-row"><button type="button" class="btn-g'+(PROG_ARM===a.progId?' armed':'')+'" data-action="'+(PROG_ARM===a.progId?'prog-del':'prog-arm')+'" data-id="'+esc(a.progId||'')+'">'+(PROG_ARM===a.progId?'Confirmer : supprimer la programmation et ses séances':'Supprimer cette programmation')+'</button></p></div>'
   }
   var all='<section class="panel"><div class="panel-h"><h2>Programmations de tous les coachs</h2></div><p class="small muted">Ouvertes à tous, sans être rattaché au coach qui les a créées.</p><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="60" autocomplete="off" placeholder="Titre, description ou coach" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section>';
@@ -349,3 +349,75 @@ if(!window.__pubBound){window.__pubBound=true;
 }
 
 function pubRes2(){return ''}
+
+/* ---------- Admin › Programmations ---------- */
+var AP={loaded:false,loading:false,list:[],edit:null,open:{},busy:'',msg:''};
+function loadAP(){
+  if(AP.loading)return;AP.loading=true;
+  window.MFT_API.adminPrograms().then(function(l){AP.list=l;AP.loaded=true;AP.loading=false;AP.msg='';render(true)},function(){AP.loading=false;AP.loaded=true;AP.msg='Chargement des programmations impossible.';render(true)})
+}
+function apBtn(key,act,id,label){var on=armed===key;return '<button type="button" class="link del'+(on?' armed':'')+'" data-action="'+act+'" data-id="'+esc(id)+'"'+(AP.busy?' disabled':'')+'>'+(on?'Confirmer ?':label)+'</button>'}
+function apHay(p){return auNorm([p.suspended?'suspendue':'',p.title,p.description,PROG_LV[p.level]||'',p.coach,p.coach_email,(p.followers||[]).map(function(f){return (f.name||'')+' '+(f.email||'')}).join(' ')].join(' '))}
+function apRow(p){
+  var fl=p.followers||[],nf=fl.length;
+  if(AP.edit===p.id){
+    return '<li class="acct"><form data-form="ap-edit" class="au-form"><input type="hidden" name="id" value="'+esc(p.id)+'">'
+      +'<label>Nom<input name="name" required maxlength="80" value="'+esc(p.title||'')+'"></label>'
+      +'<label>Objectif<input name="goal" maxlength="300" value="'+esc(p.description||'')+'"></label>'
+      +'<label>Niveau<select name="level">'+progLevelOpts(p.level||'')+'</select></label>'
+      +'<div class="au-act"><button class="btn" type="submit"'+(AP.busy?' disabled':'')+'>Enregistrer</button><button type="button" class="link" data-action="ap-cancel">Annuler</button></div></form></li>'
+  }
+  var h='<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(p.title||'Sans nom')+'</b> <span class="pill">'+esc(PROG_LV[p.level]||'Tous niveaux')+'</span>'+(p.suspended?' <span class="pill warn">Suspendue</span>':'')+'</div>'
+    +(p.description?'<div class="small muted">'+esc(p.description)+'</div>':'')
+    +'<div class="small muted">Coach : <b>'+esc(p.coach||'—')+'</b>'+(p.coach_email?' · '+esc(p.coach_email):'')+(p.coach_suspended?' <span class="pill warn">Coach suspendu</span>':'')+'</div>'
+    +'<div class="small muted">'+(p.nsessions||0)+' séance(s) · '+nf+' athlète(s) rattaché(s)</div></div>'
+    +'<div class="au-act">'
+    +(p.coach_id?'<button type="button" class="link" data-action="coach-open" data-id="'+esc(p.coach_id)+'"'+(AP.busy?' disabled':'')+'>Voir le coach</button>':'')
+    +'<button type="button" class="link" data-action="ap-open" data-id="'+esc(p.id)+'" aria-expanded="'+(AP.open[p.id]?'true':'false')+'">'+(AP.open[p.id]?'Masquer les athlètes':'Voir les athlètes')+'</button>'
+    +'<button type="button" class="link" data-action="ap-edit" data-id="'+esc(p.id)+'"'+(AP.busy?' disabled':'')+'>Modifier</button>'
+    +(p.suspended?'<button type="button" class="link" data-action="ap-unsusp" data-id="'+esc(p.id)+'"'+(AP.busy?' disabled':'')+'>Réactiver</button>':apBtn('ap-susp:'+p.id,'ap-susp',p.id,'Suspendre'))
+    +apBtn('ap-del:'+p.id,'ap-del',p.id,'Supprimer')+'</div>';
+  if(AP.open[p.id]){
+    h+='<div class="ap-fol">'+(nf?'<ul class="ap-list">'+fl.map(function(f){return '<li><div class="ap-who"><b>'+esc(f.name||f.email||'Sans nom')+'</b>'+(f.email?'<span class="small muted">'+esc(f.email)+'</span>':'')+'</div><button type="button" class="link" data-action="ath-open" data-id="'+esc(f.id)+'">Profil</button></li>'}).join('')+'</ul>':'<p class="small muted">Aucun athlète rattaché à cette programmation.</p>')+'</div>'
+  }
+  return h+'</li>'
+}
+function apPage(){
+  var st=AU.s.progs,toks=auNorm(st.q).split(/\s+/).filter(Boolean),all=AP.list;
+  var list=toks.length?all.filter(function(p){var h=apHay(p);return toks.every(function(t){return h.indexOf(t)>=0})}):all;
+  var pages=Math.max(1,Math.ceil(list.length/AUP));st.p=Math.min(Math.max(1,st.p),pages);
+  var a=(st.p-1)*AUP,part=list.slice(a,a+AUP);
+  var h=part.length?'<ul class="acct-list">'+part.map(apRow).join('')+'</ul>':'<p class="muted">'+(toks.length?'Aucun résultat.':'Aucune programmation pour le moment.')+'</p>';
+  if(list.length>AUP)h+='<nav class="au-pager" aria-label="Pages"><button type="button" class="btn-o" data-action="au-page" data-id="progs:'+(st.p-1)+'"'+(st.p<=1?' disabled':'')+'>‹ Précédent</button>'
+    +'<span class="small muted num">Page '+st.p+' / '+pages+' · '+(a+1)+'–'+(a+part.length)+' sur '+list.length+'</span>'
+    +'<button type="button" class="btn-o" data-action="au-page" data-id="progs:'+(st.p+1)+'"'+(st.p>=pages?' disabled':'')+'>Suivant ›</button></nav>';
+  return {html:h,count:toks.length?list.length+' / '+all.length:String(all.length)}
+}
+function viewAdminProgs(){
+  var h='<section class="panel"><div class="panel-h"><h2>Programmations</h2><span class="muted small num" id="au-count-progs">'+(AP.loaded?apPage().count:'')+'</span></div>'
+    +'<p class="small muted">Toutes les programmations créées par les coachs. Vous pouvez les modifier, voir leur coach et leurs athlètes rattachés, les suspendre (elles disparaissent pour les athlètes, rien n\'est supprimé) ou les supprimer définitivement (séances et abonnements effacés).</p>'
+    +(AP.msg?'<p class="err" role="alert">'+esc(AP.msg)+'</p>':'');
+  if(!AP.loaded)return h+'<p class="muted">Chargement…</p></section>';
+  h+=auSearchBar('progs')+'<div id="au-wrap-progs">'+apPage().html+'</div>';
+  return h+'<div><button type="button" class="link" data-action="ap-refresh">Actualiser</button></div></section>'
+}
+function apCall(fn,okMsg){
+  AP.busy='1';render(true);
+  fn().then(function(){AP.busy='';AP.edit=null;AP.loaded=false;toast(okMsg);loadAP()},function(e){AP.busy='';render(true);toast((e&&e.message)||'Action impossible.')})
+}
+function apAct(act,id){
+  var API=window.MFT_API;
+  if(act==='ap-refresh'){AP.loaded=false;render(true);return true}
+  if(act==='ap-edit'){AP.edit=id;render(true);return true}
+  if(act==='ap-cancel'){AP.edit=null;render(true);return true}
+  if(act==='ap-open'){AP.open[id]=!AP.open[id];render(true);return true}
+  if(act==='ap-susp'){confirmDel('ap-susp:'+id,function(){apCall(function(){return API.adminProgramSuspend(id,true)},'Programmation suspendue.')});return true}
+  if(act==='ap-unsusp'){apCall(function(){return API.adminProgramSuspend(id,false)},'Programmation réactivée.');return true}
+  if(act==='ap-del'){confirmDel('ap-del:'+id,function(){apCall(function(){return API.adminDelProgram(id)},'Programmation supprimée.')});return true}
+  return false
+}
+function apSave(fd){
+  var t=String(fd.get('name')||'').trim();if(!t){toast('Le nom est obligatoire.');return}
+  var id=String(fd.get('id')||'');
+  apCall(function(){return window.MFT_API.adminUpdateProgram(id,{title:t.slice(0,80),description:String(fd.get('goal')||'').trim().slice(0,300),level:String(fd.get('level')||'')})},'Programmation enregistrée.')
+}
