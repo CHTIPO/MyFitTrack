@@ -239,6 +239,7 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
   return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et lien d\\'inscription'],['Programmations publiques','publiques','Ouvertes à tous'],['Mon profil coach','monprofil','Photo, programmations, avis']];
 }""")
 lit("var m=MENU.find(","var m=menuItems().find(")
+lit("}).join('')+'</ul>';","}).join('')+(window.__role==='admin'?'<li class=\"menu-out-li\"><button type=\"button\" class=\"menu-out\" data-action=\"logout\"><b>Se déconnecter</b></button></li>':'')+'</ul>';")
 lit("""<p class="muted">'+sub+'</p></div></div>'}""","""<p class="muted">'+sub+'</p></div>'+(window.__role==='admin'?'<button type="button" class="btn-o adm-logout" data-action="logout">Se déconnecter</button>':'')+'</div>'}""")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",

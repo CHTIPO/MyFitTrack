@@ -764,6 +764,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 /* le chrono plein écran garde son propre fond */
 .tm-full::before,.tm-full::after{content:none}
 .adm-logout{align-self:flex-start;white-space:nowrap}
+.menu-out-li{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+.menu-out{display:flex;width:100%;padding:12px;border:0;border-radius:8px;background:none;color:var(--danger);font:inherit;text-align:left;cursor:pointer;min-height:44px;align-items:center}
+.menu-out:hover{background:var(--surface-2)}
 
 </style>
 
@@ -2711,7 +2714,7 @@ function renderTabs(acc,r){
     if(window.__role==='coach'){tabs.hidden=true;tabs.innerHTML='';return}
     tabs.hidden=false;tabs.className='burger';
     tabs.innerHTML='<button type="button" class="burger-btn" data-action="menu-toggle" aria-expanded="'+menuOpen+'" aria-controls="menu-list"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span>'+esc(menuLabel(r))+'</span></button>'
-      +'<ul class="burger-list" id="menu-list"'+(menuOpen?'':' hidden')+'>'+menuItems().map(function(m){return '<li><a href="#'+m[1]+'"'+(m[1]===r?' aria-current="page"':'')+'><b>'+m[0]+'</b><small>'+m[2]+'</small></a></li>'}).join('')+'</ul>';
+      +'<ul class="burger-list" id="menu-list"'+(menuOpen?'':' hidden')+'>'+menuItems().map(function(m){return '<li><a href="#'+m[1]+'"'+(m[1]===r?' aria-current="page"':'')+'><b>'+m[0]+'</b><small>'+m[2]+'</small></a></li>'}).join('')+(window.__role==='admin'?'<li class="menu-out-li"><button type="button" class="menu-out" data-action="logout"><b>Se déconnecter</b></button></li>':'')+'</ul>';
     return
   }
   tabs.className='tabs';
