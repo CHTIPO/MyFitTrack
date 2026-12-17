@@ -1752,30 +1752,6 @@ function intAct(act){
   else if(act==='int-off'){IG.busy=true;render(true);window.MFT_API.stravaCall({action:'disconnect',purge:true}).then(function(){IG.busy=false;IG.list=null;IG.acts=null;toast('Strava déconnecté. Les activités importées ont été supprimées.');render(true)},function(e){IG.busy=false;toast(intErr(e));render(true)})}
 }
 /* retour d'autorisation Strava (paramètres gardés par shim_supabase.js) */
-(function(){var n=0,t=setInterval(function(){
-  var raw=null;try{raw=sessionStorage.getItem('mft-strava-cb')}catch(e){}
-  if(!raw){clearInterval(t);return}
-  if(++n>40){clearInterval(t);return}
-  if(window.__role!=='coache'||!window.MFT_API)return;
-  clearInterval(t);try{sessionStorage.removeItem('mft-strava-cb')}catch(e){}
-  var cb;try{cb=JSON.parse(raw)}catch(e){return}
-  OPT.tab='sync';location.hash='#options';
-  if(cb.error||!cb.code){toast('Connexion Strava annulée.');return}
-  window.MFT_API.stravaCall({action:'callback',code:cb.code,state:cb.state,scope:cb.scope}).then(function(){IG.list=null;IG.acts=null;toast('Strava connecté. Touchez « Synchroniser » pour importer vos activités.');render(true)},function(e){toast(intErr(e))})
-},500)})();
-/* retour d'autorisation Spotify / YouTube (paramètres gardés par shim_supabase.js) */
-(function(){var n=0,t=setInterval(function(){
-  var raw=null;try{raw=sessionStorage.getItem('mft-music-cb')}catch(e){}
-  if(!raw){clearInterval(t);return}
-  if(++n>40){clearInterval(t);return}
-  if(window.__role!=='coache'||!window.MFT_API)return;
-  clearInterval(t);try{sessionStorage.removeItem('mft-music-cb')}catch(e){}
-  var cb;try{cb=JSON.parse(raw)}catch(e){return}
-  var id=String(cb.state||'').split('~')[0];if(!/^(spotify|youtube)$/.test(id))return;
-  OPT.tab='sync';location.hash='#options';
-  if(cb.error||!cb.code){toast('Connexion '+musLabel(id)+' annulée.');return}
-  window.MFT_API.musicCall({action:'callback',provider:id,code:cb.code,state:cb.state}).then(function(){IG.list=null;toast(musLabel(id)+' connecté.');render(true)},function(e){toast(intErr(e))})
-},500)})();
 function helpSection(){
   return '<section class="panel"><div class="panel-h"><h2>Signaler un bug</h2></div>'
    +'<p class="small muted">Décrivez ce qui ne fonctionne pas et comment le reproduire. Un ticket Bug est ouvert et vous recevez un e-mail de confirmation.</p>'
@@ -1794,14 +1770,12 @@ function optionsHtml(){
   var t=getTheme(),L=window.MFT_LANG==='en'?'en':'fr',coach=isCoachRole(),ath=!coach&&window.__role==='coache';
   var items=[['affichage','Affichage']];
   if(coach||ath)items.push(['pause','Mode pause']);
-  if(ath)items.push(['sync','Synchronisation']);
   items.push(['aide','Aide et support']);
   var tab=items.some(function(x){return x[0]===OPT.tab})?OPT.tab:'affichage';
   var side='<aside class="panel ut-menu"><div class="panel-h"><h2>Options</h2></div><div class="roster">'
     +items.map(function(x){return '<button type="button" class="ath" data-action="opt-tab" data-id="'+x[0]+'" aria-pressed="'+(tab===x[0])+'"><span><b>'+x[1]+'</b></span></button>'}).join('')+'</div></aside>';
   var main;
   if(tab==='pause')main=pauseSection();
-  else if(tab==='sync')main=syncSection();
   else if(tab==='aide')main=ticketsEntry()+helpSection();
   else main='<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
