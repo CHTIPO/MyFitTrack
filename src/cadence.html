@@ -209,7 +209,7 @@ body.ath-mode .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .day.sel{background:var(--ath);color:var(--ath-ink)}
 .day.sel .dl{color:inherit;opacity:.85}
 .day.sel .dot.todo,.day.sel .dot.ok{background:var(--ath-ink)}
-.wk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--hero-muted)}
+.wk{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--hero-muted)}
 .wk-bar{flex:1;height:6px;border-radius:99px;background:var(--hero-chip);overflow:hidden;min-width:40px}
 .wk-bar i{display:block;height:100%;background:var(--ath-hi);border-radius:99px}
 .wk-today{background:none;border:0;padding:0;color:var(--hero-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
@@ -218,6 +218,7 @@ body.ath-mode .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .wod-h h3{font-size:26px;overflow-wrap:anywhere}
 .wod .ex{margin:0}
 .wod-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wod-actions>.btn-o:only-child{grid-column:1/-1;width:100%}
 .btn-o,.btn-g{display:flex;justify-content:center;align-items:center;gap:6px;padding:11px 12px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;text-align:center;min-width:0}
 .btn-o{background:transparent;border:1.5px solid var(--ath);color:var(--ath)}
 .btn-o:hover{background:var(--ath-soft)}
@@ -649,7 +650,7 @@ function weekBlock(aid){
   }
   return '<p class="hero-month">'+esc(cap(dt(dayISO).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})))+'</p>'
     +'<div class="strip"><button type="button" class="strip-nav" data-action="week-prev" aria-label="Semaine précédente">‹</button><div class="days">'+days+'</div><button type="button" class="strip-nav" data-action="week-next" aria-label="Semaine suivante">›</button></div>'
-    +'<div class="wk"><span class="wk-bar" role="img" aria-label="'+pct+' % de la semaine"><i style="width:'+pct+'%"></i></span><button type="button" class="wk-today" data-action="today">Aujourd\'hui</button></div>'
+    +'<div class="wk"><button type="button" class="wk-today" data-action="today">Aujourd\'hui</button></div>'
 }
 function bottomBar(r){
   var items=[['coache','Séances',ICONS.cal],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];
