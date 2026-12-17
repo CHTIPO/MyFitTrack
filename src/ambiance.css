@@ -135,3 +135,4 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 }
 /* le chrono plein écran garde son propre fond */
 .tm-full::before,.tm-full::after{content:none}
+.adm-logout{align-self:flex-start;white-space:nowrap}
