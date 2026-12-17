@@ -281,7 +281,7 @@ function progLevelOpts(cur){return '<option value="">Tous niveaux</option>'+Obje
 function viewPubAth(){
   if(!PUB.progs)pubLoad();
   var h='<div class="ath-shell">'+heroHtml('Programmations publiques','Ouvertes à tous, sans être rattaché au coach')+'<div class="ath-grid solo"><div class="g-main">';
-  h+='<section class="panel"><div class="panel-h"><h2>'+(PUB.q?'Résultats':'Programmations populaires')+'</h2></div><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="80" autocomplete="off" placeholder="Nom, description, mots-clés (ex. force débutant)" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section>';
+  h+='<section class="panel"><div class="panel-h"><h2>'+(PUB.q?'Résultats':'Programmations populaires')+'</h2></div><label class="cp-search">Rechercher<input type="search" id="pub-q" maxlength="80" autocomplete="off" placeholder="Nom, description, mots-clés" value="'+esc(PUB.q||'')+'"></label><div id="pub-res">'+pubResHtml()+'</div></section>';
   return h+'</div></div></div>'
 }
 function viewPublic(){

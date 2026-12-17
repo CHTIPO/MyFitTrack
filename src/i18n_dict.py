@@ -364,3 +364,5 @@ add([("Variable Cardio : VMA","Cardio variable: MAS"),
  ("VMA","MAS")])
 RULES.extend([(r"^Allure à ([\d,]+) % de la VMA$","Pace at $1% of MAS"),(r"^\(([\d,]+) % de la VMA · ([\d,]+) km\/h\)$","($1% of MAS · $2 km/h)"),(r"^\(VMA · (.+)\)$","(MAS · $1)")])
 add([("Aide et support","Help and support")])
+add([("Chrono","Timer")])
+add([("Nom, description, mots-clés","Name, description, keywords")])

@@ -1,0 +1,58 @@
+/* ===== Harmonisation typographique et adaptation écrans (échelle unique) ===== */
+:root{
+  --fs-xs:12px; --fs-sm:14px; --fs-md:16px; --fs-lg:18px;
+  --fs-xl:clamp(20px,1vw + 16.5px,23px);
+  --fs-2xl:clamp(23px,1.6vw + 17px,30px);
+  --fs-3xl:clamp(28px,2.6vw + 17px,40px);
+  --sp-1:8px; --sp-2:12px; --sp-3:16px; --sp-4:24px;
+  --pad:clamp(14px,1.4vw + 9px,22px);
+  --tap:44px;
+}
+body{font-size:var(--fs-md);line-height:1.55;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{line-height:1.15}
+h3{font-size:var(--fs-lg)}
+p{text-wrap:pretty}
+.small{line-height:1.5}
+.eyebrow{font-size:var(--fs-xs);letter-spacing:.09em}
+input,select,textarea{font-size:var(--fs-md);line-height:1.4;padding:11px 12px}
+textarea{line-height:1.5}
+label{font-size:var(--fs-sm);gap:6px}
+.panel{padding:var(--pad);gap:var(--sp-3)}
+.panel-h{gap:var(--sp-2)}
+.pill{font-size:var(--fs-xs);padding:3px 10px;line-height:1.4}
+.btn,.btn-o,.btn-g{font-size:var(--fs-md);line-height:1.25}
+.btn{padding:12px 18px}
+.chip,.chip-btn{font-size:var(--fs-sm)}
+.seg button{font-size:var(--fs-md)}
+.link{font-size:inherit}
+.burger-list a small{font-size:var(--fs-xs)}
+/* barre du bas (mobile/tablette) : libellés lisibles sans déborder */
+.bar a,.bar button{font-size:var(--fs-xs);line-height:1.2;letter-spacing:0}
+.bar{padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+@media (max-width:820px){
+  body{padding-block:16px 96px}
+  .wrap{gap:var(--sp-3)}
+  .hd{gap:var(--sp-2)}
+  .panel-h h2{line-height:1.15}
+}
+@media (max-width:520px){
+  body{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .panel{border-radius:14px}
+}
+/* cibles tactiles confortables (téléphone, tablette, fenêtre étroite) */
+@media (pointer:coarse),(max-width:820px){
+  .btn,.btn-o,.btn-g,.seg button,.chip,.chip-btn,.burger-btn,.icon-btn,.gear-btn,.tabs a{min-height:var(--tap)}
+  .mini{min-height:40px;min-width:40px}
+  .link.del,.tk-head,.ut-head{min-height:var(--tap);display:inline-flex;align-items:center}
+  .tk-head,.ut-head{display:flex;width:100%}
+  .icon-btn,.gear-btn{min-width:var(--tap)}
+  .chip-btn{display:inline-flex;align-items:center}
+}
+small{font-size:var(--fs-sm)}
+.au-form textarea,.tk-form textarea,.panel textarea{font-size:var(--fs-md);line-height:1.5}
+@media (pointer:coarse),(max-width:820px){
+  .wk-today{padding:10px 8px;min-height:var(--tap)}
+  .avatar.sm.hero-av-b{width:40px;height:40px;font-size:var(--fs-sm)}
+}
+.l-xshort{display:none}
+@media (max-width:480px){.l-xfull{display:none}.l-xshort{display:inline}}

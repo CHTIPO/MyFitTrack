@@ -341,7 +341,7 @@ lit("  if(cpickAct(act,id))return;","  if(cpickAct(act,id))return;\n  if(progAct
 lit("  }else if(kind==='athlete'){","  }else if(progForm(kind,f,val)){\n  }else if(kind==='athlete'){")
 lit("PROG_LV_PLACEHOLDER","") if False else None
 
-lit("  var items=[['coache','Séances',ICONS.cal],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar\" aria-label=\"Navigation athlète\">'","  var items=[['chrono','Chronomètre','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"13.500\" r=\"7.500\"/><path d=\"M12 13.500V9M9.500 2.500h5\"/></svg>'],['coache','Séances',ICONS.cal],['publiques','<span class=\"l-full\">Programmations publiques</span><span class=\"l-short\">Publiques</span>','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"12.200\" r=\"2.100\"/><path d=\"M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200\"/></svg>'],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar bar4 bar5\" aria-label=\"Navigation athlète\">'")
+lit("  var items=[['coache','Séances',ICONS.cal],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar\" aria-label=\"Navigation athlète\">'","  var items=[['chrono','<span class=\"l-xfull\">Chronomètre</span><span class=\"l-xshort\">Chrono</span>','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"13.500\" r=\"7.500\"/><path d=\"M12 13.500V9M9.500 2.500h5\"/></svg>'],['coache','Séances',ICONS.cal],['publiques','<span class=\"l-full\">Programmations publiques</span><span class=\"l-short\">Publiques</span>','<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"12.200\" r=\"2.100\"/><path d=\"M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200\"/></svg>'],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];\n  return '<nav class=\"bar bar4 bar5\" aria-label=\"Navigation athlète\">'")
 
 # 15. Espace athlète : mise en page adaptée (mobile : colonne ; tablette/ordinateur : menu latéral et deux colonnes)
 sub(r"  if\(list\.length\)\{h\+=list\.map\(wodCard\)\.join\(''\)\}\n  else\{.*?\n  return h\+'</div>'\n\}",
@@ -502,6 +502,21 @@ body.drawer-open{overflow:hidden}
 lit('<button type="button" class="logout" id="logout-btn" hidden>','<button type="button" class="logout" id="install-btn" hidden>Installer l\'app</button><button type="button" class="logout" id="logout-btn" hidden>')
 shim=open('src/demo_client.js',encoding='utf-8').read()+'\n'+open('src/coach_card.js',encoding='utf-8').read()+'\n'+open('src/shim_supabase.js',encoding='utf-8').read()
 cfg=open('src/config.js',encoding='utf-8').read()
+# 20. Harmonisation typographique : toutes les tailles en px passent par l'échelle --fs-* (avatars et chrono plein écran exclus)
+def _fs(px):
+    v=float(px)
+    t='xs' if v<=12.5 else 'sm' if v<=14.5 else 'md' if v<=16.5 else 'lg' if v<=19 else 'xl' if v<=23 else '2xl' if v<=31 else '3xl'
+    return 'var(--fs-'+t+')'
+_i=s.index('<style>');_j=s.index('</style>',_i)
+_css=s[_i:_j]
+def _rule(m):
+    sel,body=m.group(1),m.group(2)
+    if re.search(r'avatar|hero-av|\.tm-',sel):return m.group(0)
+    return sel+'{'+re.sub(r'font-size:(\d+(?:\.\d+)?)px',lambda k:'font-size:'+_fs(k.group(1)),body)+'}'
+_css=re.sub(r'([^{}]*)\{([^{}]*)\}',_rule,_css)
+_css+='\n'+open('src/harmony.css',encoding='utf-8').read()+'\n'
+_rest=re.sub(r'(style=\\?"[^"]*?)font-size:(\d+(?:\.\d+)?)px',lambda k:k.group(1)+'font-size:'+_fs(k.group(2)),s[_j:])
+s=s[:_i]+_css+_rest
 s=s.replace('</body>','',1)
 doc='<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>\n'+s+'\n<script>'+cfg+'</script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n<script>'+shim+'</script>\n</body></html>\n'
 # vocabulaire : « coaché » devient « athlète » partout dans l'interface (les identifiants internes sans accent restent inchangés)
