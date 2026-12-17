@@ -593,6 +593,7 @@ def _rule(m):
     return sel+'{'+re.sub(r'font-size:(\d+(?:\.\d+)?)px',lambda k:'font-size:'+_fs(k.group(1)),body)+'}'
 _css=re.sub(r'([^{}]*)\{([^{}]*)\}',_rule,_css)
 _css+='\n'+open('src/harmony.css',encoding='utf-8').read()+'\n'
+_css+='\n'+open('src/ambiance.css',encoding='utf-8').read()+'\n'
 _rest=re.sub(r'(style=\\?"[^"]*?)font-size:(\d+(?:\.\d+)?)px',lambda k:k.group(1)+'font-size:'+_fs(k.group(2)),s[_j:])
 s=s[:_i]+_css+_rest
 s=s.replace('</body>','',1)

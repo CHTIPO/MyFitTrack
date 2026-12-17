@@ -625,6 +625,145 @@ small{font-size:var(--fs-sm)}
 .ap-list li{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .ap-who{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 
+
+/* ===== Ambiance : fonds, profondeur, lueurs (mêmes couleurs de charte, rien ne change de teinte) =====
+   Jetons déclarés sur :root (clair), redéfinis en sombre (préférence système ET choix explicite). */
+:root{
+  --amb-1:rgba(74,98,127,.13); --amb-2:rgba(74,98,127,.06); --amb-grain:.02;
+  --surf-top:#ffffff; --surf-bot:#fafbfc;
+  --hi:inset 0 1px 0 rgba(255,255,255,.9);
+  --sh-1:0 1px 2px rgba(21,28,38,.06),0 1px 1px rgba(21,28,38,.04);
+  --sh-2:0 6px 18px -8px rgba(21,28,38,.18),0 2px 4px rgba(21,28,38,.05);
+  --sh-3:0 22px 48px -16px rgba(21,28,38,.32),0 4px 10px rgba(21,28,38,.08);
+  --glow:0 0 0 3px rgba(74,98,127,.24);
+  --hero-top:#20242a; --hero-bot:#151515; --hero-glow:rgba(129,152,179,.26);
+  --sel-top:#5b7490; --sel-bot:#46607d; --sel-glow:rgba(74,98,127,.55);
+  --btn-top:#587290; --btn-bot:#46607d; --btn-glow:rgba(74,98,127,.45);
+  --bar-glass:rgba(255,255,255,.82);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --amb-1:rgba(129,152,179,.16); --amb-2:rgba(129,152,179,.06); --amb-grain:.03;
+    --surf-top:#1a1a1a; --surf-bot:#131313;
+    --hi:inset 0 1px 0 rgba(255,255,255,.055);
+    --sh-1:0 1px 2px rgba(0,0,0,.6);
+    --sh-2:0 8px 22px -10px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.5);
+    --sh-3:0 24px 56px -16px rgba(0,0,0,.95),0 4px 12px rgba(0,0,0,.6);
+    --glow:0 0 0 3px rgba(129,152,179,.32);
+    --hero-top:#2c2f34; --hero-bot:#1f1f1f; --hero-glow:rgba(129,152,179,.3);
+    --sel-top:#95abc5; --sel-bot:#7890ac; --sel-glow:rgba(129,152,179,.5);
+    --btn-top:#94aac4; --btn-bot:#7890ac; --btn-glow:rgba(129,152,179,.35);
+    --bar-glass:rgba(21,21,21,.78);
+  }
+}
+:root[data-theme="dark"]{
+  --amb-1:rgba(129,152,179,.16); --amb-2:rgba(129,152,179,.06); --amb-grain:.03;
+  --surf-top:#1a1a1a; --surf-bot:#131313;
+  --hi:inset 0 1px 0 rgba(255,255,255,.055);
+  --sh-1:0 1px 2px rgba(0,0,0,.6);
+  --sh-2:0 8px 22px -10px rgba(0,0,0,.85),0 2px 4px rgba(0,0,0,.5);
+  --sh-3:0 24px 56px -16px rgba(0,0,0,.95),0 4px 12px rgba(0,0,0,.6);
+  --glow:0 0 0 3px rgba(129,152,179,.32);
+  --hero-top:#2c2f34; --hero-bot:#1f1f1f; --hero-glow:rgba(129,152,179,.3);
+  --sel-top:#95abc5; --sel-bot:#7890ac; --sel-glow:rgba(129,152,179,.5);
+  --btn-top:#94aac4; --btn-bot:#7890ac; --btn-glow:rgba(129,152,179,.35);
+  --bar-glass:rgba(21,21,21,.78);
+}
+
+/* ---- Fond d'ambiance : halo Slate Blue discret en haut + coin bas, grain anti-bandes ---- */
+html{background:var(--bg)}
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 460px at 50% -140px,var(--amb-1),transparent 72%),
+    radial-gradient(620px 420px at 105% 105%,var(--amb-2),transparent 70%),
+    radial-gradient(520px 360px at -8% 55%,var(--amb-2),transparent 72%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--amb-grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--accent);color:var(--accent-ink)}
+html{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+
+/* ---- Surfaces : dégradé très léger, liseré lumineux, ombre douce ---- */
+.panel,.wod,.cp-card,.tk,.susp-box{background:linear-gradient(180deg,var(--surf-top),var(--surf-bot));box-shadow:var(--hi),var(--sh-1)}
+.panel{border-color:color-mix(in srgb,var(--line) 85%,transparent)}
+.wod{transition:box-shadow .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease)}
+@media (hover:hover){
+  .wod:hover{box-shadow:var(--hi),var(--sh-2);border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+}
+.empty{background:color-mix(in srgb,var(--surface) 55%,transparent);border-color:color-mix(in srgb,var(--accent) 28%,var(--line));border-style:dashed}
+.demo-bar{background:linear-gradient(90deg,transparent,var(--accent-soft) 18%,var(--accent-soft) 82%,transparent);border-radius:0 0 12px 12px;letter-spacing:.01em}
+.burger-list,.toast{box-shadow:var(--sh-3)}
+.burger-list{background:linear-gradient(180deg,var(--surf-top),var(--surf-bot))}
+.susp-box{box-shadow:var(--sh-3)}
+
+/* ---- Héros : fond sombre profond, halo Slate Blue dans le coin, liseré fin ---- */
+.hero{position:relative;overflow:hidden;border:1px solid var(--hero-line);
+  background:
+    radial-gradient(130% 110% at 100% 0%,var(--hero-glow),transparent 58%),
+    radial-gradient(90% 80% at 0% 100%,rgba(129,152,179,.08),transparent 60%),
+    linear-gradient(165deg,var(--hero-top),var(--hero-bot));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--sh-2)}
+.hero>*{position:relative}
+
+/* ---- Jour sélectionné : dégradé + lueur ---- */
+.day{transition:background .2s var(--ease),transform .2s var(--ease)}
+@media (hover:hover){.day:not(.sel):hover{background:rgba(255,255,255,.07)}}
+.day.sel{background:linear-gradient(180deg,var(--sel-top),var(--sel-bot));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px -8px var(--sel-glow)}
+
+/* ---- Boutons : relief léger, lueur, retour tactile ---- */
+.btn{background:linear-gradient(180deg,var(--btn-top),var(--btn-bot));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px -8px var(--btn-glow);
+  transition:filter .2s var(--ease),transform .12s var(--ease),box-shadow .2s var(--ease)}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px) scale(.995);filter:brightness(.97)}
+.btn[disabled],.btn:disabled{box-shadow:none;filter:grayscale(.4) opacity(.7)}
+.btn-o{box-shadow:none;transition:background .2s var(--ease),color .2s var(--ease),transform .12s var(--ease)}
+.btn-o:hover{background:var(--accent-soft)}
+.btn-o:active{transform:translateY(1px)}
+.chip,.chip-btn,.burger-btn,.icon-btn,.gear-btn{transition:background .2s var(--ease),border-color .2s var(--ease),transform .12s var(--ease)}
+.chip:active,.chip-btn:active,.icon-btn:active,.gear-btn:active{transform:scale(.97)}
+.seg button{transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.seg button[aria-pressed="true"],.seg button.on,.seg button[aria-selected="true"]{box-shadow:var(--hi),var(--sh-1)}
+
+/* ---- Champs : focus net et lumineux ---- */
+input,select,textarea{transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--glow)}
+:focus-visible{outline-offset:3px;border-radius:6px}
+.btn:focus-visible,.btn-o:focus-visible,.chip:focus-visible,.day:focus-visible,.bar a:focus-visible{outline:none;box-shadow:var(--glow)}
+
+/* ---- Navigation : verre dépoli en barre du bas, rail latéral sur grand écran ---- */
+.bar{background:var(--surface);box-shadow:0 -10px 28px -16px rgba(0,0,0,.45),var(--hi)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  .bar{background:var(--bar-glass);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+}
+.bar a{position:relative;transition:color .2s var(--ease),background .2s var(--ease)}
+.bar a svg{transition:transform .25s var(--ease)}
+.bar a[aria-current="page"]{background:linear-gradient(180deg,color-mix(in srgb,var(--ath-soft) 100%,transparent),color-mix(in srgb,var(--ath-soft) 55%,transparent))}
+@media (max-width:899.98px){
+  .bar a[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:0 0 3px 3px;background:var(--ath);box-shadow:0 2px 10px var(--sel-glow)}
+  .bar a[aria-current="page"] svg{transform:translateY(-1px) scale(1.06)}
+}
+@media (min-width:900px){
+  .bar{background:linear-gradient(180deg,var(--surf-top),var(--surf-bot));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset -1px 0 0 var(--line),12px 0 32px -24px rgba(0,0,0,.5)}
+  .bar a:hover{background:color-mix(in srgb,var(--surface-2) 70%,transparent)}
+  .bar a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--ath),0 0 18px -12px var(--sel-glow)}
+}
+.tabs{box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.tabs a{transition:background .2s var(--ease),color .2s var(--ease)}
+
+/* ---- Pastilles et avatars : un peu de relief ---- */
+.avatar{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px -4px var(--btn-glow)}
+.pill{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 14%,transparent)}
+
+/* ---- Mouvement réduit ---- */
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+/* le chrono plein écran garde son propre fond */
+.tm-full::before,.tm-full::after{content:none}
+
 </style>
 
 <div class="wrap">
