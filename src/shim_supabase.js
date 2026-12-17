@@ -14,6 +14,17 @@ var AUTHSTORE={
   setItem:function(k,v){try{if(remembered()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(e){}},
   removeItem:function(k){try{sessionStorage.removeItem(k)}catch(e){}try{localStorage.removeItem(k)}catch(e){}}
 };
+if(!window.MFT_DEMO&&!(window.supabase&&window.supabase.createClient)){
+  /* bibliothèque Supabase non chargée (hors ligne, réseau filtré…) : message clair au lieu d'une page vide */
+  var en=window.MFT_LANG==='en';
+  var errBox=document.createElement('div');errBox.setAttribute('role','alert');
+  errBox.style.cssText='margin:24px auto;max-width:420px;padding:20px;border:1px solid #929292;border-radius:14px;font:16px/1.5 system-ui,sans-serif;text-align:center';
+  var h=document.createElement('b');h.textContent=en?'Unable to load the app':'Impossible de charger l\u2019application';
+  var m=document.createElement('p');m.textContent=en?'A required component could not be loaded. Check your connection, then reload the page.':'Un composant n\u2019a pas pu être chargé. Vérifiez votre connexion, puis rechargez la page.';
+  var bt=document.createElement('button');bt.type='button';bt.textContent=en?'Reload':'Recharger';bt.style.cssText='min-height:44px;padding:0 20px;font:inherit;cursor:pointer';bt.onclick=function(){location.reload()};
+  errBox.appendChild(h);errBox.appendChild(m);errBox.appendChild(bt);document.body.appendChild(errBox);
+  return;
+}
 var sb=window.MFT_DEMO?window.MFT_demoClient(window.MFT_DEMO):window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:AUTHSTORE}});
 function tid(){return window.__editCoach&&ME&&ME.role==='admin'?window.__editCoach:ME.id}
 function setProf(d){if(window.__editCoach&&ME.role==='admin')window.__editProfile=d;else window.__myProfile=d}

@@ -239,7 +239,7 @@ lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coac
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration','support']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['chrono','coache','records','profil','moncoach','publiques'].concat(SETR);")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration','support']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['coache','chrono','records','profil','moncoach','publiques'].concat(SETR);")
 lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='support'?viewSupport():r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():SETR.indexOf(r)>=0?viewSet(r):viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",

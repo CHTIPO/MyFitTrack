@@ -382,6 +382,7 @@ RULES.extend([(r"^Dernier tour : (.*)$","Last lap: $1"),(r"^Tour (\d+)$","Lap $1
 
 add([("Aucun ticket résolu.","No resolved tickets."),("Aucun bug ouvert.","No open bugs."),("Aucune demande de support ouverte.","No open support requests.")])
 RULES.append((r"^Tickets résolus \((\d+)\)$","Resolved tickets ($1)"))
+RULES.append((r"^jusqu[’']au (.+?)( · .*)?$","until $1$2"))
 
 add([("Suspendu","Suspended"),("Suspendre le compte","Suspend account"),("Réactiver le compte","Reactivate account"),("Suspension du compte","Account suspension"),("← Retour aux athlètes","← Back to athletes"),("Compte suspendu.","Account suspended."),("Compte réactivé.","Account reactivated."),("Profil de l'athlète enregistré.","Athlete profile saved."),("Prénom, nom et e-mail sont obligatoires.","First name, last name and email are required."),
 ("Ce compte est suspendu. Contactez l'administrateur.","This account is suspended. Contact the administrator."),("Ce compte ne peut pas être suspendu.","This account cannot be suspended."),

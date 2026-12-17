@@ -348,8 +348,4 @@ if(!window.__pubBound){window.__pubBound=true;
   document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='pub-q')return;PUB.q=t.value;clearTimeout(PUB.t);PUB.t=setTimeout(pubLoad,250)})
 }
 
-if(!window.__pdBound){window.__pdBound=true;
-  var h=function(e){var t=e.target;if(!t||!t.getAttribute)return;if(t.id==='pg-pick'&&e.type==='change'){pdLoad(t.value);render(true);return}var k=t.getAttribute('data-pd');if(k)pdSet(k,t.value)};
-  document.addEventListener('input',h);document.addEventListener('change',h)
-}
 function pubRes2(){return ''}
