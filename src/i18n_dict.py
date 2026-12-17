@@ -331,11 +331,11 @@ add([
  ("Un nouveau travail au début de chaque intervalle.","New work at the start of every interval."),
  ("Alternance de travail et de repos.","Alternating work and rest."),
  ("Un compte à rebours simple.","A simple countdown."),
- ("Minutes","Minutes"),("Secondes","Seconds"),
- ("Temps limite en minutes (0 = aucun)","Time cap in minutes (0 = none)"),
- ("Intervalle en secondes","Interval in seconds"),("Nombre de rounds","Number of rounds"),
- ("Travail en secondes","Work in seconds"),("Repos en secondes","Rest in seconds"),
- ("Compte à rebours de départ en secondes","Start countdown in seconds"),
+ 
+ 
+ ("Intervalle en secondes","Interval in seconds"),
+ 
+ 
  ("Sons et vibrations","Sounds and vibration"),
  ("Fermer le chronomètre","Close timer"),("Pause","Pause"),("Reprendre","Resume"),
  ("+1 round","+1 round"),("Terminé","Done"),("Terminé !","Done!"),("Recommencer","Restart"),("Fermer","Close"),
@@ -345,7 +345,7 @@ add([
 RULES.extend([
  (r"^Round (\d+) \/ (\d+)$","Round $1 / $2"),(r"^Rounds : (\d+)$","Rounds: $1"),(r"^Temps : (.*)$","Time: $1"),
 ])
-add([("Intervalle : minutes","Interval: minutes"),("Intervalle : secondes","Interval: seconds")])
+add([])
 RULES.extend([(r"^VMA estimée : (.+?)(?: \(VO2 max ÷ 3,5\))?$","Estimated MAS: $1")])
 add([("VMA estimée :","Estimated MAS:"),("(VO2 max ÷ 3,5)","(VO2 max ÷ 3.5)")])
 add([("Variable de séance :","Session variable:"),("Mes records","My records"),("Toutes les variables Lift","All Lift variables"),("Toutes les variables Gym","All Gym variables"),
@@ -363,3 +363,11 @@ add([("Chrono","Timer")])
 add([("Nom, description, mots-clés","Name, description, keywords")])
 
 add([("Déconnecter","Disconnect"),("Enregistrement impossible.","Could not save."),("Action impossible pour le moment.","Action not possible right now.")])
+
+add([("Démarrer le timer","Start timer"),("Ajouter des notes","Add notes"),("Notes","Notes"),("Masquer les notes","Hide notes"),
+ ("Autant de tours que possible en","As many rounds as possible in"),("Compte à rebours de","Countdown of"),
+ ("Le plus vite possible, avec un temps limite de (0 = aucun)","As fast as possible, with a time cap of (0 = none)"),
+ ("Un nouveau travail toutes les","New work every"),("pendant","for"),("Travail","Work"),("Repos","Rest"),("Nombre de rounds","Number of rounds"),
+ ("Compte à rebours de départ","Start countdown"),("minutes","minutes"),("secondes","seconds"),("rounds","rounds"),
+ ("Ex. : 10 pompes, 15 squats, 20 abdos","E.g. 10 push-ups, 15 squats, 20 sit-ups"),
+ ("Visibles pendant le chrono (bouton « Notes »).","Shown while the timer runs (“Notes” button).")])

@@ -7,34 +7,38 @@ var TM_MODES={
   tabata:{name:'TABATA',color:'var(--accent)',fg:'var(--accent-ink)',run:'#8198B3',desc:'Alternance de travail et de repos.'},
   minuteur:{name:'Minuteur',color:'var(--surface-2)',fg:'var(--ink)',run:'#F2F3F4',desc:'Un compte à rebours simple.'}
 };
-var TM_DEF={ready:10,sound:true,amrap:{min:12,sec:0},fortime:{cap:0},emom:{iv:60,rounds:10},tabata:{work:20,rest:10,rounds:8},minuteur:{min:5,sec:0}};
+var TM_DEF={ready:10,sound:true,notes:{},amrap:{min:12,sec:0},fortime:{cap:0},emom:{iv:60,rounds:10},tabata:{work:20,rest:10,rounds:8},minuteur:{min:5,sec:0}};
 function tmCfg(){
   var c={};try{c=JSON.parse(localStorage.getItem('mft-timer-cfg')||'{}')||{}}catch(e){c={}}
   var o={ready:TM_DEF.ready,sound:TM_DEF.sound};
+  o.notes={};if(c.notes&&typeof c.notes==='object')Object.keys(c.notes).forEach(function(k){if(TM_MODES[k]&&typeof c.notes[k]==='string')o.notes[k]=c.notes[k].slice(0,1500)});
   if(typeof c.ready==='number')o.ready=c.ready;if(typeof c.sound==='boolean')o.sound=c.sound;
   ['amrap','fortime','emom','tabata','minuteur'].forEach(function(k){o[k]=Object.assign({},TM_DEF[k],c[k]&&typeof c[k]==='object'?c[k]:{})});
   return o
 }
 function tmSave(c){try{localStorage.setItem('mft-timer-cfg',JSON.stringify(c))}catch(e){}}
 function tmNum(id,min,max,def){var e=document.getElementById(id),v=e?parseInt(e.value,10):NaN;if(isNaN(v))v=def;return Math.max(min,Math.min(max,v))}
-function tmFld(id,label,val,max){return '<label class="tm-f">'+label+'<input id="'+id+'" type="number" inputmode="numeric" min="0" max="'+max+'" value="'+val+'"></label>'}
+function tmBox(id,val,max,unit,sm){return '<label class="tm-bx'+(sm?' sm':'')+'"><input id="'+id+'" type="number" inputmode="numeric" min="0" max="'+max+'" value="'+val+'" aria-label="'+unit+'"><span>'+unit+'</span></label>'}
+function tmGrp(lead,boxes,sm){return '<div class="tm-grp'+(sm?' sm':'')+'"><p class="tm-lead">'+lead+'</p><div class="tm-row">'+boxes+'</div></div>'}
 
 function viewChrono(){
   var h;
   if(!TM.mode){
     h='<div class="tm-list">'+['amrap','fortime','emom','tabata','minuteur'].map(function(k){var m=TM_MODES[k];return '<button type="button" class="tm-pill" style="background:'+m.color+';color:'+m.fg+'" data-action="tm-pick" data-id="'+k+'">'+m.name+'</button>'}).join('')+'</div>';
   }else{
-    var k=TM.mode,m=TM_MODES[k],c=tmCfg(),f='';
-    if(k==='amrap')f=tmFld('tm-min','Minutes',c.amrap.min,180)+tmFld('tm-sec','Secondes',c.amrap.sec,59);
-    else if(k==='minuteur')f=tmFld('tm-min','Minutes',c.minuteur.min,180)+tmFld('tm-sec','Secondes',c.minuteur.sec,59);
-    else if(k==='fortime')f=tmFld('tm-cap','Temps limite en minutes (0 = aucun)',c.fortime.cap,180);
-    else if(k==='emom')f=tmFld('tm-min','Intervalle : minutes',Math.floor(c.emom.iv/60),10)+tmFld('tm-sec','Intervalle : secondes',c.emom.iv%60,59)+tmFld('tm-rounds','Nombre de rounds',c.emom.rounds,99);
-    else f=tmFld('tm-work','Travail en secondes',c.tabata.work,600)+tmFld('tm-rest','Repos en secondes',c.tabata.rest,600)+tmFld('tm-rounds','Nombre de rounds',c.tabata.rounds,99);
+    var k=TM.mode,m=TM_MODES[k],c=tmCfg(),f='',nt=c.notes[k]||'';
+    if(k==='amrap')f=tmGrp('Autant de tours que possible en',tmBox('tm-min',c.amrap.min,180,'minutes')+tmBox('tm-sec',c.amrap.sec,59,'secondes'));
+    else if(k==='minuteur')f=tmGrp('Compte à rebours de',tmBox('tm-min',c.minuteur.min,180,'minutes')+tmBox('tm-sec',c.minuteur.sec,59,'secondes'));
+    else if(k==='fortime')f=tmGrp('Le plus vite possible, avec un temps limite de (0 = aucun)',tmBox('tm-cap',c.fortime.cap,180,'minutes'));
+    else if(k==='emom')f=tmGrp('Un nouveau travail toutes les',tmBox('tm-min',Math.floor(c.emom.iv/60),10,'minutes')+tmBox('tm-sec',c.emom.iv%60,59,'secondes'))+tmGrp('pendant',tmBox('tm-rounds',c.emom.rounds,99,'rounds'));
+    else f=tmGrp('Travail',tmBox('tm-work',c.tabata.work,600,'secondes'))+tmGrp('Repos',tmBox('tm-rest',c.tabata.rest,600,'secondes'))+tmGrp('Nombre de rounds',tmBox('tm-rounds',c.tabata.rounds,99,'rounds'));
     h='<div><a class="link" href="#chrono" data-action="tm-back">← Retour</a></div>'
-      +'<section class="panel tm-cfg"><div class="tm-badge" style="background:'+m.color+';color:'+m.fg+'">'+m.name+'</div><p class="muted">'+m.desc+'</p>'
-      +'<div class="tm-fields">'+f+tmFld('tm-ready','Compte à rebours de départ en secondes',c.ready,30)+'</div>'
+      +'<section class="panel tm-cfg"><h2 class="tm-title">'+m.name+'</h2>'
+      +f+tmGrp('Compte à rebours de départ',tmBox('tm-ready',c.ready,30,'secondes',true),true)
+      +'<button type="button" class="tm-notes-btn" data-action="tm-notes-edit" aria-expanded="'+(nt?'true':'false')+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Ajouter des notes</span></button>'
+      +'<div class="tm-notes-ed"'+(nt?'':' hidden')+'><textarea id="tm-notes" rows="5" maxlength="1500" placeholder="Ex. : 10 pompes, 15 squats, 20 abdos">'+esc(nt)+'</textarea><small class="muted">Visibles pendant le chrono (bouton « Notes »).</small></div>'
       +'<label class="remember"><input type="checkbox" id="tm-sound"'+(c.sound?' checked':'')+'><span>Sons et vibrations</span></label>'
-      +'<button type="button" class="btn tm-go" style="background:'+m.color+';color:'+m.fg+'" data-action="tm-start">Démarrer</button></section>';
+      +'<button type="button" class="btn tm-go" style="background:'+m.color+';color:'+m.fg+'" data-action="tm-start">Démarrer le timer</button></section>';
   }
   return '<div class="ath-shell">'+heroHtml('Chronomètre','',null,{noTheme:true})+'<div class="ath-grid solo"><div class="g-main">'+h+'</div></div></div>'
 }
@@ -97,16 +101,19 @@ function tmStart(mode){
   else if(mode==='emom'){var iv=tmNum('tm-min',0,10,1)*60+tmNum('tm-sec',0,59,0);if(iv<1){toast('Choisissez une durée supérieure à zéro.');return}c.emom={iv:iv,rounds:tmNum('tm-rounds',1,99,10)}}
   else if(mode==='tabata'){c.tabata={work:tmNum('tm-work',1,600,20),rest:tmNum('tm-rest',0,600,10),rounds:tmNum('tm-rounds',1,99,8)}}
   c.ready=tmNum('tm-ready',0,30,10);var sd=document.getElementById('tm-sound');c.sound=sd?sd.checked:true;
+  var nt=document.getElementById('tm-notes');c.notes=Object.assign({},c.notes);if(nt){var nv=nt.value.trim().slice(0,1500);if(nv)c.notes[mode]=nv;else delete c.notes[mode]}
   tmSave(c);tmRun(mode,c)
 }
 function tmRun(mode,c){
   tmClose();
   var segs=tmSegs(mode,c),el=document.createElement('div');
   el.className='tm-run';el.setAttribute('role','dialog');el.setAttribute('aria-label',TM_MODES[mode].name);
-  el.innerHTML='<div class="tm-top"><b>'+TM_MODES[mode].name+'</b><button type="button" class="tm-x" data-action="tm-close" aria-label="Fermer le chronomètre">✕</button></div>'
-    +'<div class="tm-panel"><div class="tm-phase"></div><div class="tm-time" aria-live="off">00:00</div><div class="tm-sub"></div>'
+  var note=c.notes&&c.notes[mode]||'';
+  el.innerHTML='<div class="tm-top"><b>'+TM_MODES[mode].name+'</b><span class="tm-tr">'+(note?'<button type="button" class="tm-nb" data-action="tm-notes" aria-pressed="false">Notes</button>':'')+'<button type="button" class="tm-x" data-action="tm-close" aria-label="Fermer le chronomètre">✕</button></span></div>'
+    +'<div class="tm-notes" hidden></div><div class="tm-panel"><div class="tm-phase"></div><div class="tm-time" aria-live="off">00:00</div><div class="tm-sub"></div>'
     +'<button type="button" class="tm-plus" data-action="tm-plus" hidden>+1 round</button><button type="button" class="tm-fin" data-action="tm-fin" hidden>Terminé</button>'
     +'<div class="tm-ctl"><button type="button" data-action="tm-pause">Pause</button></div></div>';
+  el.querySelector('.tm-notes').textContent=note;
   document.body.appendChild(el);document.documentElement.classList.add('tm-open');
   var R={mode:mode,cfg:c,segs:segs,el:el,t0:performance.now(),off:0,paused:false,pausedAt:0,idx:-1,lastKey:'',rounds:0,done:false,readyLen:c.ready>0?c.ready:0};
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&c.sound)R.ac=new AC()}catch(e){}
@@ -118,6 +125,8 @@ function tmAct(act,id){
   if(act==='tm-pick'){TM.mode=TM_MODES[id]?id:null;render(true)}
   else if(act==='tm-back'){TM.mode=null;render(true)}
   else if(act==='tm-start'){tmStart(TM.mode)}
+  else if(act==='tm-notes-edit'){var ed=document.querySelector('.tm-notes-ed'),bt=document.querySelector('.tm-notes-btn');if(ed){ed.hidden=!ed.hidden;if(bt)bt.setAttribute('aria-expanded',String(!ed.hidden));if(!ed.hidden){var ta=document.getElementById('tm-notes');if(ta)ta.focus()}}}
+  else if(act==='tm-notes'&&R){var nb=R.el.querySelector('.tm-notes'),on=nb.hidden;nb.hidden=!on;R.el.classList.toggle('tm-shownotes',on);var b2=R.el.querySelector('.tm-nb');if(b2){b2.setAttribute('aria-pressed',String(on));b2.textContent=on?'Masquer les notes':'Notes'}}
   else if(act==='tm-close'){tmClose()}
   else if(act==='tm-again'&&R){tmRun(R.mode,R.cfg)}
   else if(act==='tm-plus'&&R&&!R.done){R.rounds++;tmTick();try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}}
