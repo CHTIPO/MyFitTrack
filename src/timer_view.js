@@ -122,7 +122,7 @@ function tmFrame(){
   R.raf=requestAnimationFrame(tmFrame)
 }
 function tmFinish(R,total){
-  if(R.done)return;R.done=true;clearInterval(R.iv);cancelAnimationFrame(R.raf);tmBeep(R,true);
+  if(R.done)return;R.done=true;R.el.classList.remove('tm-idle','tm-paused');clearInterval(R.iv);cancelAnimationFrame(R.raf);tmBeep(R,true);
   var mode=R.mode;
   R.el.style.setProperty('--tm',TM_MODES[mode].run);
   var line=mode==='fortime'?'Temps : '+tmFmt(total):mode==='amrap'?'Rounds : '+R.laps.length:mode==='emom'||mode==='tabata'?'Rounds : '+(R.cfg[mode].rounds):'';
@@ -133,8 +133,8 @@ function tmFinish(R,total){
   R.el.querySelector('.tm-ctl').innerHTML='<button type="button" data-action="tm-again">Recommencer</button><button type="button" data-action="tm-close">Fermer</button>';
   var cb=R.el.querySelector('.tm-cnt-b');if(cb)cb.disabled=true
 }
-function tmTick(){
-  var R=TM.run;if(!R||R.done||R.paused)return;
+function tmTick(force){
+  var R=TM.run;if(!R||R.done||(R.paused&&force!==true))return;
   var e=tmElapsed(R),acc=0,i=0,seg=null;
   for(;i<R.segs.length;i++){if(e<acc+R.segs[i].d){seg=R.segs[i];break}acc+=R.segs[i].d}
   if(!seg){tmFinish(R,e-R.readyLen);return}
@@ -172,9 +172,9 @@ function tmRun(mode,c){
   el.innerHTML='<div class="tm-top"><button type="button" class="tm-ib" data-action="tm-close" aria-label="Fermer le chronomètre"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><b>'+TM_MODES[mode].name+'</b><button type="button" class="tm-ib tm-snd" data-action="tm-sound" aria-label="Son">'+tmIcSound(c.sound)+'</button></div>'
     +'<div class="tm-sheetp" hidden></div>'
     +'<div class="tm-head"><div class="tm-total"></div><div class="tm-last"></div></div>'
-    +'<div class="tm-ring"><svg class="tm-svg" viewBox="-150 -150 300 300" aria-hidden="true">'+ticks+'<g class="tm-dotg"><circle cx="0" cy="-138" r="8"/></g></svg>'
-    +'<div class="tm-center"><div class="tm-phase"></div><div class="tm-time" aria-live="off">00:00</div><div class="tm-sub"></div></div></div>'
-    +'<div class="tm-bot"><div class="tm-ctl"><button type="button" data-action="tm-pause">Pause</button><button type="button" class="tm-fin" data-action="tm-fin" hidden>Terminé</button></div>'
+    +'<div class="tm-ring"><button type="button" class="tm-hit" data-action="tm-center" aria-label="Lancer ou mettre en pause"></button><svg class="tm-svg" viewBox="-150 -150 300 300" aria-hidden="true">'+ticks+'<g class="tm-dotg"><circle cx="0" cy="-138" r="8"/></g></svg>'
+    +'<div class="tm-center"><div class="tm-phase"></div><div class="tm-time" aria-live="off">00:00</div><div class="tm-sub"></div><div class="tm-cb"><span class="tm-ic tm-ic-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="tm-ic tm-ic-pause" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span><button type="button" class="tm-stop" data-action="tm-fin">Terminer</button></div></div></div>'
+    +'<div class="tm-bot"><div class="tm-ctl"><button type="button" class="tm-fin" data-action="tm-fin" hidden>Terminé</button></div>'
     +(laps?'<div class="tm-cnt"><button type="button" class="tm-cnt-b" data-action="tm-lap" aria-label="Ajouter un tour"><span class="tm-n">0</span></button><span>compteur de tours</span></div>':'')+'</div>'
     +'<button type="button" class="tm-tog" data-action="tm-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>Affiche l\'entraînement</span></button>';
   el.querySelector('.tm-total').textContent=tmTotalLabel(mode,c);
@@ -183,7 +183,8 @@ function tmRun(mode,c){
   R.ticks=el.querySelectorAll('.tm-tk');R.dot=el.querySelector('.tm-dotg');R.part=null;
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&c.sound)R.ac=new AC()}catch(e){}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){R.wl=l},function(){})}catch(e){}
-  TM.run=R;tmSheet(R);tmTick();R.iv=setInterval(tmTick,100);tmFrame()
+  TM.run=R;tmSheet(R);if(mode!=='minuteur'){R.paused=true;R.idle=true;R.pausedAt=R.t0;el.classList.add('tm-idle')}
+  tmTick(true);R.iv=setInterval(tmTick,100);tmFrame()
 }
 function tmLap(R){
   if(!R||R.done||R.paused||!R.cur||R.mode!=='amrap'||R.cur.k==='ready')return;
@@ -205,10 +206,13 @@ function tmAct(act,id){
   else if(act==='tm-close'){tmClose()}
   else if(act==='tm-again'&&R){tmRun(R.mode,R.cfg)}
   else if(act==='tm-fin'&&R&&!R.done){tmFinish(R,tmElapsed(R)-R.readyLen)}
-  else if(act==='tm-pause'&&R&&!R.done){
-    var b=R.el.querySelector('[data-action="tm-pause"]');
-    if(R.paused){R.off+=performance.now()-R.pausedAt;R.paused=false;if(b)b.textContent='Pause'}
-    else{R.pausedAt=performance.now();R.paused=true;if(b)b.textContent='Reprendre'}
+  else if(act==='tm-center'&&R&&!R.done){
+    var now=performance.now();
+    if(R.paused){
+      if(R.idle){R.t0=now;R.off=0;R.idle=false;try{if(R.ac&&R.ac.resume)R.ac.resume()}catch(e){}}
+      else R.off+=now-R.pausedAt;
+      R.paused=false;R.el.classList.remove('tm-idle','tm-paused')
+    }else{R.pausedAt=now;R.paused=true;R.el.classList.add('tm-paused')}
   }
 }
 document.addEventListener('click',function(e){

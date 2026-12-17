@@ -340,7 +340,7 @@ add([
  
  
  ("Sons et vibrations","Sounds and vibration"),
- ("Fermer le chronomètre","Close timer"),("Pause","Pause"),("Reprendre","Resume"),
+ ("Terminer","Finish"),("Lancer ou mettre en pause","Start or pause"),("Fermer le chronomètre","Close timer"),("Pause","Pause"),("Reprendre","Resume"),
  ("Terminé","Done"),("Terminé !","Done!"),("Recommencer","Restart"),("Fermer","Close"),
  ("PRÊT","READY"),("REPOS","REST"),("TRAVAIL","WORK"),
  ("Choisissez une durée supérieure à zéro.","Choose a duration greater than zero."),
