@@ -135,7 +135,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 }
 /* le chrono plein écran garde son propre fond */
 .tm-full::before,.tm-full::after{content:none}
-.adm-logout{align-self:flex-start;white-space:nowrap}
 .menu-out-li{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
 .menu-out{display:flex;width:100%;padding:12px;border:0;border-radius:8px;background:none;color:var(--danger);font:inherit;text-align:left;cursor:pointer;min-height:44px;align-items:center}
 .menu-out:hover{background:var(--surface-2)}
