@@ -379,3 +379,6 @@ add([("Affiche l'entraînement","Show workout"),("Cache l'entraînement","Hide w
  ("Aucun tour pour le moment.","No laps yet."),("Ajouter un tour","Add a lap"),("Fermer le chronomètre","Close timer"),("Son","Sound"),("Terminé","Done"),("Terminé !","Done!")])
 RULES.extend([(r"^Dernier tour : (.*)$","Last lap: $1"),(r"^Tour (\d+)$","Lap $1"),(r"^début (.+)$","start $1"),
  (r"^(\d+) rounds · toutes les (.+)$","$1 rounds · every $2"),(r"^Temps limite : (\d+) min$","Time cap: $1 min")])
+
+add([("Aucun ticket résolu.","No resolved tickets."),("Aucun bug ouvert.","No open bugs."),("Aucune demande de support ouverte.","No open support requests.")])
+RULES.append((r"^Tickets résolus \((\d+)\)$","Resolved tickets ($1)"))
