@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 
 security_patch.md
+bugs_patch.md
