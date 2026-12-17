@@ -158,7 +158,7 @@ window.MFT_API={
   },
   deleteAccount:function(){return sb.rpc('delete_my_account').then(function(r){if(r.error)throw {message:'Suppression impossible pour le moment.'};return sb.auth.signOut().catch(function(){})}).then(function(){location.reload()})},
   saveMyProfile:function(f){return sb.from('profiles').update(f).eq('id',tid()).select('*').then(function(r){var d=ok(r);if(!d.length)fail({message:'Refusé'});setProf(d[0]);return d[0]})},
-  accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
+  accounts:function(){return sb.from('profiles').select('id,email,first_name,last_name,role,athlete_id,coach_id,phone,programme,level,contact,must_change,created_at,suspended').order('created_at',{ascending:true}).then(function(r){return ok(r)})},
   call:function(action,payload){
     return sb.functions.invoke('admin-users',{body:Object.assign({action:action},payload)}).then(function(r){
       if(r.error){
@@ -179,6 +179,7 @@ function msg(t,good){var m=box.querySelector('.msg');if(m){m.textContent=t||'';m
 function busy(b,on,label){if(b){b.disabled=on;if(label)b.textContent=label}}
 function human(e){
   var m=String((e&&e.message)||'');
+  if(/banned|suspended/i.test(m))return 'Ce compte est suspendu. Contactez l\'administrateur.';
   if(/invalid login/i.test(m))return 'Adresse e-mail ou mot de passe incorrect.';
   if(/email not confirmed/i.test(m))return 'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail.';
   if(/already registered|already been registered/i.test(m))return 'Un compte existe déjà avec cette adresse. Connectez-vous ou réinitialisez le mot de passe.';
@@ -295,9 +296,10 @@ function start(){
     var s=r.data&&r.data.session;
     if(!s){showLogin();return}
     if(recovery){showChange();return}
-    sb.from('profiles').select('id,first_name,last_name,email,role,must_change').eq('id',s.user.id).maybeSingle().then(function(p){
+    sb.from('profiles').select('id,first_name,last_name,email,role,must_change,suspended').eq('id',s.user.id).maybeSingle().then(function(p){
       if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
       ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
+      if(p.data.suspended&&p.data.role!=='admin'){sb.auth.signOut().then(function(){(ADMIN?showAdminLogin:showLogin)('Ce compte est suspendu. Contactez l\'administrateur.')});return}
       if(p.data.must_change){showChange(true);return}
       if(ME.role==='pending'&&!ADMIN){sb.rpc('activate_me').then(function(r){if(r&&r.data){ME.role=r.data}enter()},function(){enter()});return}
       if(ADMIN&&ME.role!=='admin'){sb.auth.signOut().then(function(){showAdminLogin('Ce compte n’a pas accès à l’administration.')});return}

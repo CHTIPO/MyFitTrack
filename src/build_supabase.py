@@ -83,15 +83,15 @@ function auRow(p){
   if(p.role==='coach')line='<div class="small muted">'+esc(p.programme||'—')+(p.level?' · '+esc(LVL[p.level]||''):'')+' · '+AU.list.filter(function(x){return x.coach_id===p.id&&x.role==='coache'}).length+' coaché(s)</div>';
   else if(p.role==='admin')line='<div class="small muted">Gestion des comptes uniquement</div>';
   else line='<div class="small muted">Rattaché à : <b>'+esc(auCoachOf(p)||'aucun coach')+'</b></div>';
-  return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+'</div>'
+  return '<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(auName(p))+'</b> <span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.must_change?' <span class="pill warn">Mot de passe temporaire</span>':'')+(p.suspended?' <span class="pill warn">Suspendu</span>':'')+'</div>'
     +'<div class="small muted">'+esc(p.email||'')+'</div>'+line+'</div>'
-    +'<div class="au-act"><button type="button" class="link" data-action="'+(p.role==='coach'?'coach-open':'au-edit')+'" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
-    +(p.role==='admin'?'':auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
+    +'<div class="au-act"><button type="button" class="link" data-action="'+(p.role==='coach'?'coach-open':'ath-open')+'" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Modifier</button>'
+    +(p.role==='admin'?'':(p.suspended?'<button type="button" class="link" data-action="au-unsusp" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Réactiver le compte</button>':auBtn('au-susp:'+p.id,'au-susp',p.id,'Suspendre le compte'))+auBtn('au-reset:'+p.id,'au-reset',p.id,'Réinitialiser le mot de passe')+auBtn('au-del:'+p.id,'au-del',p.id,'Supprimer le compte'))+'</div></li>'
 }
 var AUP=10;
 AU.s={users:{q:'',p:1},coachs:{q:'',p:1}};
 function auNorm(x){return String(x==null?'':x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-function auHay(p){return auNorm([auName(p),p.first_name,p.last_name,p.email,ROLE_LBL[p.role]||p.role,auCoachOf(p),p.programme,LVL[p.level]||''].join(' '))}
+function auHay(p){return auNorm([p.suspended?'suspendu':'',auName(p),p.first_name,p.last_name,p.email,ROLE_LBL[p.role]||p.role,auCoachOf(p),p.programme,LVL[p.level]||''].join(' '))}
 function auKind(kind){return kind==='coachs'?auCoaches():AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'})}
 function auSearchBar(kind){
   var ph=kind==='coachs'?'Rechercher un coach, un e-mail, un programme…':'Rechercher un nom, un e-mail, un coach…';
@@ -115,6 +115,7 @@ function auRefresh(kind){
 }
 if(!window.__auBound){window.__auBound=true;document.addEventListener('input',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-au-q');if(k&&AU.s[k]){AU.s[k].q=t.value;AU.s[k].p=1;auRefresh(k)}})}
 function viewAdminUsers(){
+  if(window.__editCoach&&window.__editKind==='ath')return viewAdminAthEdit();
   var ath=AU.list.filter(function(x){return x.role!=='coach'&&x.role!=='admin'});
   var h='<section class="panel"><div class="panel-h"><h2>Athlètes</h2><span class="muted small num" id="au-count-users">'+auPage('users').count+'</span></div>'
    +'<p class="small muted">Modifiez les informations du compte (nom, prénom, e-mail) et voyez le coach auquel chaque athlète est rattaché. Réinitialiser le mot de passe envoie un mot de passe temporaire par e-mail ; l\'athlète devra en choisir un nouveau à la connexion. Supprimer un compte efface ses séances mais conserve ses records (ses statistiques) ; l\'adresse peut ensuite être réutilisée.</p>'
@@ -124,7 +125,7 @@ function viewAdminUsers(){
   return h+'<div><button type="button" class="link" data-action="au-refresh">Actualiser</button></div></section>'
 }
 function viewAdminCoachs(){
-  if(window.__editCoach)return viewAdminCoachEdit();
+  if(window.__editCoach&&window.__editKind!=='ath')return viewAdminCoachEdit();
   var cs=AU.loaded?auCoaches():[];
   var h='<section class="panel"><div class="panel-h"><h2>Coachs</h2><span class="muted small num" id="au-count-coachs">'+auPage('coachs').count+'</span></div><p class="small muted">Les coachs inscrits. Vous pouvez modifier leurs informations, réinitialiser leur mot de passe ou supprimer leur compte (leurs athlètes repassent alors en attente).</p>';
   if(!AU.loaded)return h+'<p class="muted">Chargement…</p></section>';
@@ -177,12 +178,16 @@ function viewSettings(){
 }
 """
 sub(r"function viewSettings\(\)\{.*?\n\}\n(?=/\* ---------- Gmail)", NEWVIEW)
-lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;if(id==='users')AU.loaded=false;if(id==='feedback')FB.list=null;render(true);return}
+lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;window.__editKind=null;if(id==='users')AU.loaded=false;if(id==='feedback')FB.list=null;render(true);return}
   if(act==='sup-role'){SUP.role=id;render(true);return}
   if(act==='sup-w'){SUP.w=id;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
-  if(act==='coach-open'){window.__editCoach=id;window.__editCard=null;window.__editProfile=null;adminTab='coachs';render(true);window.MFT_API.refreshCards().then(function(){render(true)});return}
-  if(act==='coach-back'){window.__editCoach=null;AU.loaded=false;render(true);return}
+  if(act==='ath-open'){window.__editCoach=id;window.__editKind='ath';window.__editCard=null;window.__editProfile=null;adminTab='users';render(true);window.MFT_API.refreshCards().then(function(){render(true)});return}
+  if(act==='ath-back'){window.__editCoach=null;window.__editKind=null;AU.loaded=false;render(true);return}
+  if(act==='au-susp'){confirmDel('au-susp:'+id,function(){auSusp(id,true)});return}
+  if(act==='au-unsusp'){auSusp(id,false);return}
+  if(act==='coach-open'){window.__editKind='coach';window.__editCoach=id;window.__editCard=null;window.__editProfile=null;adminTab='coachs';render(true);window.MFT_API.refreshCards().then(function(){render(true)});return}
+  if(act==='coach-back'){window.__editCoach=null;window.__editKind=null;AU.loaded=false;render(true);return}
   if(act==='rev-del'){window.MFT_API.delReviewById(id).then(function(){return window.MFT_API.refreshCards()}).then(function(){toast('Avis supprimé.');render(true)},function(){toast('Suppression impossible.')});return}
   if(act==='au-page'){var pp=String(id).split(':');if(AU.s[pp[0]]){AU.s[pp[0]].p=parseInt(pp[1],10)||1;auRefresh(pp[0])}return}
   if(act==='au-cancel'){AU.edit=null;render(true);return}
@@ -319,7 +324,7 @@ lit(".coach-card{display:flex",""".sup-seg{display:flex;gap:6px;flex-wrap:wrap}.
 lit("var ATH=r==='coache'||r==='records'||r==='profil';","var ATH=r==='coache'||r==='chrono'||r==='records'||r==='profil'||r==='moncoach'||(r==='publiques'&&window.__role!=='coach')||(SETR.indexOf(r)>=0&&window.__role!=='coach');")
 lit("r==='profil'?viewProfil():","r==='chrono'?viewChrono():r==='profil'?viewProfilRO():r==='moncoach'?viewMonCoach():SETR.indexOf(r)>=0?viewSet(r):")
 lit("(ATH?bottomBar(r):'')","(ATH?bottomBar(r==='moncoach'||SETR.indexOf(r)>=0?'profil':r):'')")
-lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}\n  if(kind==='set-pwd'){setPwdSave(fd);return}\n  if(kind==='set-del'){setDelSave(fd);return}\n  if(kind==='set-pause'){setPauseSave(fd);return}\n  if(kind==='set-bug'){setFeedbackSave(fd,'bug');return}\n  if(kind==='set-contact'){setFeedbackSave(fd,'contact');return}")
+lit("  if(kind==='my-coach'){myCoachSave(fd);return}","  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='my-ath'){athSave(fd);return}\n  if(kind==='adm-ath'){admAthSave(fd);return}\n  if(kind==='set-pwd'){setPwdSave(fd);return}\n  if(kind==='set-del'){setDelSave(fd);return}\n  if(kind==='set-pause'){setPauseSave(fd);return}\n  if(kind==='set-bug'){setFeedbackSave(fd,'bug');return}\n  if(kind==='set-contact'){setFeedbackSave(fd,'contact');return}")
 
 # 16. Coach : même navigation que l'athlète (barre en bas / menu latéral)
 lit("    tabs.hidden=false;tabs.className='burger';","    if(window.__role==='coach'){tabs.hidden=true;tabs.innerHTML='';return}\n    tabs.hidden=false;tabs.className='burger';")

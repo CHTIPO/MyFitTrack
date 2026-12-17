@@ -111,6 +111,7 @@ window.MFT_demoClient=function(role){
       var b=(o&&o.body)||{},p=prof(b.id);
       if(n==='admin-users'&&p){
         if(b.action==='update')Object.assign(p,{first_name:b.first||p.first_name,last_name:b.last||p.last_name,email:b.email||p.email,phone:b.phone||'',programme:b.programme!==undefined?b.programme:p.programme,level:b.level!==undefined?b.level:p.level},b.coach_id!==undefined?{coach_id:b.coach_id||null}:{});
+        if(b.action==='suspend'||b.action==='unsuspend'){if(p.role==='admin')return Promise.resolve({data:null,error:{message:'Ce compte ne peut pas être suspendu.'}});p.suspended=b.action==='suspend';p.suspended_at=p.suspended?new Date().toISOString():null}
         if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
       }
       if(n==='feedback'){

@@ -1,4 +1,39 @@
 function viewAdminCoachEdit(){return coachEditor(true)}
+function suspPanel(p){
+  var co=p.role==='coach',d=p.suspended_at?new Date(p.suspended_at).toLocaleDateString(window.MFT_LOCALE||'fr-FR'):'';
+  return '<section class="panel"><div class="panel-h"><h2>Suspension du compte</h2>'+(p.suspended?'<span class="pill warn">Suspendu</span>':'')+'</div>'
+    +(p.suspended?'<p class="small muted">Ce compte est suspendu : la connexion est refusée et il n\'a plus accès à ses données. Rien n\'est supprimé ; vous pouvez le réactiver à tout moment.</p>'+(d?'<p class="small muted">Suspendu depuis le '+esc(d)+'</p>':'')
+      :'<p class="small muted">Suspendre un compte refuse sa connexion et coupe son accès, sans rien supprimer. Vous pouvez le réactiver à tout moment.'+(co?' Un coach suspendu n\'apparaît plus dans les listes de coachs ni dans les programmations publiques.':'')+'</p>')
+    +'<div class="au-act">'+(p.suspended?'<button type="button" class="btn-o" data-action="au-unsusp" data-id="'+esc(p.id)+'"'+(AU.busy?' disabled':'')+'>Réactiver le compte</button>':auBtn('au-susp:'+p.id,'au-susp',p.id,'Suspendre le compte'))+'</div></section>'
+}
+function viewAdminAthEdit(){
+  var p=window.__editProfile,h='<div class="col"><div><button type="button" class="link" data-action="ath-back">← Retour aux athlètes</button></div>';
+  if(!p||p.id!==window.__editCoach)return h+'<p class="muted">Chargement du profil…</p></div>';
+  if(!AU.loaded&&!AU.loading)loadAU();
+  var pc=p.role==='coache'?'pill ok':p.role==='pending'?'pill warn':'pill demo';
+  h+='<section class="panel"><div class="panel-h"><h2>'+esc(auName(p))+'</h2><span class="'+pc+'">'+esc(ROLE_LBL[p.role]||p.role)+'</span>'+(p.suspended?'<span class="pill warn">Suspendu</span>':'')+'</div><p class="small muted">'+esc(p.email||'')+'</p></section>'
+   +'<section class="panel"><div class="panel-h"><h2>Photo et bannière</h2></div><div class="row">'
+   +'<label>Photo de profil<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="avatar"></label>'
+   +'<label>Bannière<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="banner"></label></div>'
+   +'<div class="au-act">'+(p.avatar_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="avatar">Retirer la photo</button>':'')+(p.banner_url?'<button type="button" class="btn-g" data-action="img-clear" data-id="banner">Retirer la bannière</button>':'')+'</div>'
+   +'<p class="small muted">JPEG, PNG ou WebP. L\'image est recadrée et réduite automatiquement.</p></section>'
+   +'<section class="panel"><div class="panel-h"><h2>Informations</h2></div><form data-form="adm-ath" class="au-form"><div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
+   +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"></label></div>'
+   +'<label>Coach rattaché<select name="coach_id"><option value="">Aucun</option>'+auCoaches().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.coach_id?' selected':'')+'>'+esc(auName(c))+'</option>'}).join('')+'</select></label>'
+   +'<label>Présentation<textarea name="bio" rows="3" maxlength="500" placeholder="Parcours, objectifs…">'+esc(p.bio||'')+'</textarea></label>'
+   +'<button class="btn" type="submit">Enregistrer</button></form></section>'
+   +suspPanel(p);
+  return h+'</div>'
+}
+function admAthSave(fd){
+  var g=function(k){return String(fd.get(k)||'').trim()},id=window.__editCoach;
+  if(!g('first')||!g('last')||!g('email')){toast('Prénom, nom et e-mail sont obligatoires.');return}
+  window.MFT_API.call('update',{id:id,first:g('first'),last:g('last'),email:g('email'),coach_id:g('coach_id')})
+    .then(function(){return window.MFT_API.saveMyProfile({bio:g('bio').slice(0,500)})}).then(function(){return window.MFT_API.refreshCards()}).then(function(){AU.loaded=false;toast('Profil de l\'athlète enregistré.');render(true)},function(e){toast((e&&e.message)||'Enregistrement impossible.')})
+}
+function auSusp(id,on){
+  window.MFT_API.call(on?'suspend':'unsuspend',{id:id}).then(function(){AU.loaded=false;toast(on?'Compte suspendu.':'Compte réactivé.');return window.MFT_API.refreshCards()}).then(function(){loadAU();render(true)},function(e){toast((e&&e.message)||'Action impossible.')})
+}
 function coachEditor(adm,formsOnly){
   var p=adm?(window.__editProfile||{}):(window.__myProfile||{}),card=adm?window.__editCard:window.__myCard;
   var h=adm?'<div class="col"><div><button type="button" class="link" data-action="coach-back">← Retour aux coachs</button></div>':adminHead('Mon profil coach','Votre profil public : il s\'affiche sur votre lien d\'inscription et chez vos athlètes.');
@@ -20,6 +55,7 @@ function coachEditor(adm,formsOnly){
     +'<label>LinkedIn<input type="url" name="linkedin" maxlength="200" value="'+esc(p.linkedin||'')+'" placeholder="https://www.linkedin.com/in/votre-profil"></label>'
     +'<label>Lien personnalisé<input type="url" name="website" maxlength="300" value="'+esc(p.website||'')+'" placeholder="https://votre-site.fr"></label>'
     +'<button class="btn" type="submit">Enregistrer</button></form></section>';
+  if(adm)h+=suspPanel(Object.assign({role:'coach'},p));
   return h+'</div>'
 }
 function myCoachSave(fd){

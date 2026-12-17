@@ -382,3 +382,10 @@ RULES.extend([(r"^Dernier tour : (.*)$","Last lap: $1"),(r"^Tour (\d+)$","Lap $1
 
 add([("Aucun ticket résolu.","No resolved tickets."),("Aucun bug ouvert.","No open bugs."),("Aucune demande de support ouverte.","No open support requests.")])
 RULES.append((r"^Tickets résolus \((\d+)\)$","Resolved tickets ($1)"))
+
+add([("Suspendu","Suspended"),("Suspendre le compte","Suspend account"),("Réactiver le compte","Reactivate account"),("Suspension du compte","Account suspension"),("← Retour aux athlètes","← Back to athletes"),("Compte suspendu.","Account suspended."),("Compte réactivé.","Account reactivated."),("Profil de l'athlète enregistré.","Athlete profile saved."),("Prénom, nom et e-mail sont obligatoires.","First name, last name and email are required."),
+("Ce compte est suspendu. Contactez l'administrateur.","This account is suspended. Contact the administrator."),("Ce compte ne peut pas être suspendu.","This account cannot be suspended."),
+("Ce compte est suspendu : la connexion est refusée et il n'a plus accès à ses données. Rien n'est supprimé ; vous pouvez le réactiver à tout moment.","This account is suspended: sign-in is refused and it can no longer access its data. Nothing is deleted; you can reactivate it at any time."),
+("Suspendre un compte refuse sa connexion et coupe son accès, sans rien supprimer. Vous pouvez le réactiver à tout moment.","Suspending an account refuses its sign-in and cuts its access, without deleting anything. You can reactivate it at any time."),
+("Suspendre un compte refuse sa connexion et coupe son accès, sans rien supprimer. Vous pouvez le réactiver à tout moment. Un coach suspendu n'apparaît plus dans les listes de coachs ni dans les programmations publiques.","Suspending an account refuses its sign-in and cuts its access, without deleting anything. You can reactivate it at any time. A suspended coach no longer appears in coach lists or public programs.")])
+RULES.append((r"^Suspendu depuis le (.+)$","Suspended since $1"))
