@@ -338,7 +338,7 @@ add([
  
  ("Sons et vibrations","Sounds and vibration"),
  ("Fermer le chronomètre","Close timer"),("Pause","Pause"),("Reprendre","Resume"),
- ("+1 round","+1 round"),("Terminé","Done"),("Terminé !","Done!"),("Recommencer","Restart"),("Fermer","Close"),
+ ("Terminé","Done"),("Terminé !","Done!"),("Recommencer","Restart"),("Fermer","Close"),
  ("PRÊT","READY"),("REPOS","REST"),("TRAVAIL","WORK"),
  ("Choisissez une durée supérieure à zéro.","Choose a duration greater than zero."),
 ])
@@ -371,3 +371,8 @@ add([("Démarrer le timer","Start timer"),("Ajouter des notes","Add notes"),("No
  ("Compte à rebours de départ","Start countdown"),("minutes","minutes"),("secondes","seconds"),("rounds","rounds"),
  ("Ex. : 10 pompes, 15 squats, 20 abdos","E.g. 10 push-ups, 15 squats, 20 sit-ups"),
  ("Visibles pendant le chrono (bouton « Notes »).","Shown while the timer runs (“Notes” button).")])
+
+add([("Affiche l'entraînement","Show workout"),("Cache l'entraînement","Hide workout"),("compteur de tours","lap counter"),
+ ("Aucun tour pour le moment.","No laps yet."),("Ajouter un tour","Add a lap"),("Fermer le chronomètre","Close timer"),("Son","Sound"),("Terminé","Done"),("Terminé !","Done!")])
+RULES.extend([(r"^Dernier tour : (.*)$","Last lap: $1"),(r"^Tour (\d+)$","Lap $1"),(r"^début (.+)$","start $1"),
+ (r"^(\d+) rounds · toutes les (.+)$","$1 rounds · every $2"),(r"^Temps limite : (\d+) min$","Time cap: $1 min")])

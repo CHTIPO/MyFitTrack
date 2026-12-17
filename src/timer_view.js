@@ -66,15 +66,60 @@ function tmClose(){
   if(R.el&&R.el.parentNode)R.el.parentNode.removeChild(R.el);
   document.documentElement.classList.remove('tm-open');TM.run=null
 }
+function tmClock(sec){return tmFmt(Math.round(sec))}
+function tmAvg(sec){var m=Math.floor(sec/60),r=sec-m*60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r.toFixed(2)}
+function tmTotalLabel(mode,c){
+  if(mode==='amrap'){var t=c.amrap.min*60+c.amrap.sec;return t%60===0?(t/60)+' minutes':tmFmt(t)}
+  if(mode==='minuteur'){var u=c.minuteur.min*60+c.minuteur.sec;return u%60===0?(u/60)+' minutes':tmFmt(u)}
+  if(mode==='emom')return c.emom.rounds+' rounds · toutes les '+tmFmt(c.emom.iv);
+  if(mode==='tabata')return c.tabata.rounds+' rounds · '+c.tabata.work+' s / '+c.tabata.rest+' s';
+  return c.fortime.cap>0?'Temps limite : '+c.fortime.cap+' min':'FOR TIME'
+}
+function tmHasLaps(mode){return mode!=='minuteur'}
+function tmSheet(R){
+  var mode=R.mode,c=R.cfg,note=c.notes&&c.notes[mode]||'';
+  var box=R.el.querySelector('.tm-sheetp');
+  box.textContent='';
+  var t=document.createElement('h3');t.textContent=TM_MODES[mode].name;box.appendChild(t);
+  var sub=document.createElement('p');sub.className='tm-sheet-sub';sub.textContent=tmTotalLabel(mode,c);box.appendChild(sub);
+  if(note){var n=document.createElement('div');n.className='tm-note';n.textContent=note;box.appendChild(n)}
+  if(!tmHasLaps(mode))return;
+  var rows=[],laps=R.laps,sum=0;
+  if(mode==='emom'||mode==='tabata'){
+    var upto=R.curRound||0;
+    for(var r=1;r<=upto;r++){var l=laps.filter(function(x){return x.r===r})[0];var st=mode==='emom'?(r-1)*c.emom.iv:(r-1)*(c.tabata.work+c.tabata.rest);rows.push({n:r,l:l,start:st})}
+  }else rows=laps.map(function(l,i){return {n:i+1,l:l}});
+  if(!rows.length){var e=document.createElement('p');e.className='muted';e.textContent='Aucun tour pour le moment.';box.appendChild(e);return}
+  var tb=document.createElement('table');tb.className='tm-laps';var prev=null,cnt=0;
+  rows.forEach(function(r){
+    var tr=document.createElement('tr'),td;
+    td=document.createElement('td');td.textContent='Tour '+r.n;tr.appendChild(td);
+    td=document.createElement('td');td.textContent=r.l?tmClock(r.l.split):'—';tr.appendChild(td);
+    td=document.createElement('td');td.className='tm-d';
+    if(r.l){sum+=r.l.split;cnt++;if(prev!==null){var d=Math.round(r.l.split-prev);td.textContent=d===0?'0 s':(d>0?'+':'−')+Math.abs(d)+' s';td.className='tm-d '+(d>0?'slow':d<0?'fast':'')}prev=r.l.split}
+    tr.appendChild(td);
+    if(r.start!=null){td=document.createElement('td');td.className='tm-st';td.textContent='début '+tmFmt(r.start);tr.appendChild(td)}
+    tb.appendChild(tr)
+  });
+  box.appendChild(tb);
+  if(cnt>0){var av=document.createElement('p');av.className='tm-avg';av.textContent='Ø '+tmAvg(sum/cnt);box.appendChild(av)}
+}
+function tmRing(R,p){
+  var n=Math.max(0,Math.min(60,Math.floor(p*60+0.0001)));
+  if(n!==R.lit){R.lit=n;for(var i=0;i<R.ticks.length;i++)R.ticks[i].classList.toggle('on',i<n)}
+  R.dot.setAttribute('transform','rotate('+(Math.max(0,Math.min(1,p))*360).toFixed(1)+')')
+}
 function tmFinish(R,total){
   if(R.done)return;R.done=true;clearInterval(R.iv);tmBeep(R,true);
-  var pl=R.el.querySelector('.tm-panel'),mode=R.mode;
+  var mode=R.mode;
   R.el.style.setProperty('--tm',TM_MODES[mode].run);
-  var line=mode==='fortime'?'Temps : '+tmFmt(total):mode==='amrap'?'Rounds : '+R.rounds:mode==='emom'||mode==='tabata'?'Rounds : '+(R.cfg[mode].rounds):'';
+  var line=mode==='fortime'?'Temps : '+tmFmt(total):mode==='amrap'?'Rounds : '+R.laps.length:mode==='emom'||mode==='tabata'?'Rounds : '+(R.cfg[mode].rounds):'';
   R.el.querySelector('.tm-time').textContent=mode==='fortime'?tmFmt(total):'00:00';
   R.el.querySelector('.tm-phase').textContent='Terminé !';
   R.el.querySelector('.tm-sub').textContent=line;
-  R.el.querySelector('.tm-ctl').innerHTML='<button type="button" data-action="tm-again">Recommencer</button><button type="button" data-action="tm-close">Fermer</button>'
+  tmRing(R,1);
+  R.el.querySelector('.tm-ctl').innerHTML='<button type="button" data-action="tm-again">Recommencer</button><button type="button" data-action="tm-close">Fermer</button>';
+  var cb=R.el.querySelector('.tm-cnt-b');if(cb)cb.disabled=true
 }
 function tmTick(){
   var R=TM.run;if(!R||R.done||R.paused)return;
@@ -82,15 +127,16 @@ function tmTick(){
   for(;i<R.segs.length;i++){if(e<acc+R.segs[i].d){seg=R.segs[i];break}acc+=R.segs[i].d}
   if(!seg){tmFinish(R,e-R.readyLen);return}
   var inSeg=e-acc,left=seg.k==='up'?0:seg.d-inSeg,mode=R.mode;
-  if(i!==R.idx){if(R.idx>=0)tmBeep(R,true);R.idx=i;R.lastKey=''}
+  R.cur={k:seg.k,r:seg.r||0,inSeg:inSeg,work:Math.max(0,e-R.readyLen)};
+  if(i!==R.idx){if(R.idx>=0)tmBeep(R,true);R.idx=i;R.lastKey='';if(seg.k==='work'&&seg.r){R.curRound=seg.r;tmSheet(R)}}
   var key=i+':'+Math.ceil(left);
   if(seg.k!=='up'&&left<=3&&left>0&&key!==R.lastKey){R.lastKey=key;tmBeep(R,false)}
   var col=seg.k==='ready'?'#F2F3F4':seg.k==='rest'?'#929292':TM_MODES[mode].run;
   R.el.style.setProperty('--tm',col);
   R.el.querySelector('.tm-time').textContent=seg.k==='up'?tmFmt(inSeg):tmFmt(Math.ceil(left));
   R.el.querySelector('.tm-phase').textContent=seg.k==='ready'?'PRÊT':seg.k==='rest'?'REPOS':(mode==='emom'||mode==='tabata')?'TRAVAIL':'';
-  R.el.querySelector('.tm-sub').textContent=seg.r?'Round '+seg.r+' / '+R.cfg[mode].rounds:(mode==='amrap'&&seg.k==='work'?'Rounds : '+R.rounds:'');
-  var plus=R.el.querySelector('.tm-plus');if(plus)plus.hidden=!(mode==='amrap'&&seg.k==='work');
+  R.el.querySelector('.tm-sub').textContent=seg.r?'Round '+seg.r+' / '+R.cfg[mode].rounds:'';
+  tmRing(R,seg.k==='up'?(inSeg%60)/60:inSeg/seg.d);
   var fin=R.el.querySelector('.tm-fin');if(fin)fin.hidden=!(mode==='fortime'&&seg.k==='up')
 }
 function tmStart(mode){
@@ -104,21 +150,43 @@ function tmStart(mode){
   var nt=document.getElementById('tm-notes');c.notes=Object.assign({},c.notes);if(nt){var nv=nt.value.trim().slice(0,1500);if(nv)c.notes[mode]=nv;else delete c.notes[mode]}
   tmSave(c);tmRun(mode,c)
 }
+function tmIcSound(on){return on?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>'}
 function tmRun(mode,c){
   tmClose();
-  var segs=tmSegs(mode,c),el=document.createElement('div');
+  var segs=tmSegs(mode,c),el=document.createElement('div'),ticks='';
+  for(var i=0;i<60;i++){ticks+='<line class="tm-tk" x1="0" y1="-146" x2="0" y2="-'+(i%5===0?'130':'134')+'" transform="rotate('+(i*6)+')"/>'}
   el.className='tm-run';el.setAttribute('role','dialog');el.setAttribute('aria-label',TM_MODES[mode].name);
-  var note=c.notes&&c.notes[mode]||'';
-  el.innerHTML='<div class="tm-top"><b>'+TM_MODES[mode].name+'</b><span class="tm-tr">'+(note?'<button type="button" class="tm-nb" data-action="tm-notes" aria-pressed="false">Notes</button>':'')+'<button type="button" class="tm-x" data-action="tm-close" aria-label="Fermer le chronomètre">✕</button></span></div>'
-    +'<div class="tm-notes" hidden></div><div class="tm-panel"><div class="tm-phase"></div><div class="tm-time" aria-live="off">00:00</div><div class="tm-sub"></div>'
-    +'<button type="button" class="tm-plus" data-action="tm-plus" hidden>+1 round</button><button type="button" class="tm-fin" data-action="tm-fin" hidden>Terminé</button>'
-    +'<div class="tm-ctl"><button type="button" data-action="tm-pause">Pause</button></div></div>';
-  el.querySelector('.tm-notes').textContent=note;
+  var laps=tmHasLaps(mode);
+  el.innerHTML='<div class="tm-top"><button type="button" class="tm-ib" data-action="tm-close" aria-label="Fermer le chronomètre"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><b>'+TM_MODES[mode].name+'</b><button type="button" class="tm-ib tm-snd" data-action="tm-sound" aria-label="Son">'+tmIcSound(c.sound)+'</button></div>'
+    +'<div class="tm-sheetp" hidden></div>'
+    +'<div class="tm-head"><div class="tm-total"></div><div class="tm-last"></div></div>'
+    +'<div class="tm-ring"><svg class="tm-svg" viewBox="-150 -150 300 300" aria-hidden="true">'+ticks+'<g class="tm-dotg"><circle cx="0" cy="-138" r="8"/></g></svg>'
+    +'<div class="tm-center"><div class="tm-phase"></div><div class="tm-time" aria-live="off">00:00</div><div class="tm-sub"></div></div></div>'
+    +'<div class="tm-bot"><div class="tm-ctl"><button type="button" data-action="tm-pause">Pause</button><button type="button" class="tm-fin" data-action="tm-fin" hidden>Terminé</button></div>'
+    +(laps?'<div class="tm-cnt"><button type="button" class="tm-cnt-b" data-action="tm-lap" aria-label="Ajouter un tour"><span class="tm-n">0</span></button><span>compteur de tours</span></div>':'')+'</div>'
+    +'<button type="button" class="tm-tog" data-action="tm-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>Affiche l\'entraînement</span></button>';
+  el.querySelector('.tm-total').textContent=tmTotalLabel(mode,c);
   document.body.appendChild(el);document.documentElement.classList.add('tm-open');
-  var R={mode:mode,cfg:c,segs:segs,el:el,t0:performance.now(),off:0,paused:false,pausedAt:0,idx:-1,lastKey:'',rounds:0,done:false,readyLen:c.ready>0?c.ready:0};
+  var R={mode:mode,cfg:c,segs:segs,el:el,t0:performance.now(),off:0,paused:false,pausedAt:0,idx:-1,lastKey:'',laps:[],curRound:0,cur:null,done:false,lit:-1,readyLen:c.ready>0?c.ready:0};
+  R.ticks=el.querySelectorAll('.tm-tk');R.dot=el.querySelector('.tm-dotg');
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&c.sound)R.ac=new AC()}catch(e){}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){R.wl=l},function(){})}catch(e){}
-  TM.run=R;tmTick();R.iv=setInterval(tmTick,100)
+  TM.run=R;tmSheet(R);tmTick();R.iv=setInterval(tmTick,100)
+}
+function tmLap(R){
+  if(!R||R.done||R.paused||!R.cur||!tmHasLaps(R.mode))return;
+  var m=R.mode,cu=R.cur,last=R.laps.length?R.laps[R.laps.length-1].cum:0,lap;
+  if(m==='emom'||m==='tabata'){
+    if(cu.k!=='work'||!cu.r||R.laps.some(function(x){return x.r===cu.r})){try{if(navigator.vibrate)navigator.vibrate(20)}catch(e){}return}
+    lap={r:cu.r,split:cu.inSeg,cum:cu.work}
+  }else{
+    if(cu.k==='ready')return;
+    lap={split:cu.work-last,cum:cu.work}
+  }
+  R.laps.push(lap);
+  R.el.querySelector('.tm-n').textContent=R.laps.length;
+  R.el.querySelector('.tm-last').textContent='Dernier tour : '+tmClock(lap.split);
+  tmSheet(R);try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}
 }
 function tmAct(act,id){
   var R=TM.run;
@@ -126,10 +194,11 @@ function tmAct(act,id){
   else if(act==='tm-back'){TM.mode=null;render(true)}
   else if(act==='tm-start'){tmStart(TM.mode)}
   else if(act==='tm-notes-edit'){var ed=document.querySelector('.tm-notes-ed'),bt=document.querySelector('.tm-notes-btn');if(ed){ed.hidden=!ed.hidden;if(bt)bt.setAttribute('aria-expanded',String(!ed.hidden));if(!ed.hidden){var ta=document.getElementById('tm-notes');if(ta)ta.focus()}}}
-  else if(act==='tm-notes'&&R){var nb=R.el.querySelector('.tm-notes'),on=nb.hidden;nb.hidden=!on;R.el.classList.toggle('tm-shownotes',on);var b2=R.el.querySelector('.tm-nb');if(b2){b2.setAttribute('aria-pressed',String(on));b2.textContent=on?'Masquer les notes':'Notes'}}
+  else if(act==='tm-sheet'&&R){var sh=R.el.querySelector('.tm-sheetp'),op=sh.hidden;sh.hidden=!op;R.el.classList.toggle('tm-sheeton',op);var tg=R.el.querySelector('.tm-tog');tg.setAttribute('aria-expanded',String(op));tg.querySelector('span').textContent=op?'Cache l\'entraînement':'Affiche l\'entraînement';var ic=tg.querySelector('svg path');if(ic)ic.setAttribute('d',op?'m6 9 6 6 6-6':'m6 15 6-6 6 6')}
+  else if(act==='tm-lap'&&R){tmLap(R)}
+  else if(act==='tm-sound'&&R){R.cfg.sound=!R.cfg.sound;if(R.cfg.sound&&!R.ac){try{var AC2=window.AudioContext||window.webkitAudioContext;if(AC2)R.ac=new AC2()}catch(e){}}var sb=R.el.querySelector('.tm-snd');if(sb)sb.innerHTML=tmIcSound(R.cfg.sound);if(R.cfg.sound)tmBeep(R,false)}
   else if(act==='tm-close'){tmClose()}
   else if(act==='tm-again'&&R){tmRun(R.mode,R.cfg)}
-  else if(act==='tm-plus'&&R&&!R.done){R.rounds++;tmTick();try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}}
   else if(act==='tm-fin'&&R&&!R.done){tmFinish(R,tmElapsed(R)-R.readyLen)}
   else if(act==='tm-pause'&&R&&!R.done){
     var b=R.el.querySelector('[data-action="tm-pause"]');
