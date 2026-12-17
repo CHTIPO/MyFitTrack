@@ -47,7 +47,7 @@ add([
 
 # ---- records
 add([
-("Lift","Lift"),("Gym","Gym"),("Cardio","Cardio"),("Benchmarks","Benchmarks"),("Squats","Squats"),("Cleans","Cleans"),("Snatches","Snatches"),("Presses","Presses"),
+("Lift","Lift"),("Gym","Gym"),("Cardio","Cardio"),("Benchmarks","Benchmarks"),("Squats","Squats"),("Cleans","Cleans"),("Snatchs","Snatches"),("Presses","Presses"),
 ("Jerks","Jerks"),("Deadlifts","Deadlifts"),("Autres lifts","Other lifts"),("+ Mouvement personnalisé","+ Custom movement"),("Mouvement personnalisé","Custom movement"),
 ("Rechercher un mouvement","Search a movement"),("Nom du mouvement","Movement name"),("Mes mouvements","My movements"),("Unité","Unit"),
 ("+ Nouveau record","+ New record"),("Nouveau record !","New record!"),("Record","Record"),("Enregistrer une performance","Save a performance"),

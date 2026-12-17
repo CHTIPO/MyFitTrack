@@ -3,7 +3,7 @@ var REC_CAT=[
  {t:'Lift',cats:[
   {c:'Squats',u:'kg',i:['Back Squat','Front Squat','Overhead Squat','Box Squat','Pause Squat','Zercher Squat','Bulgarian Split Squat','Safety Bar Squat']},
   {c:'Cleans',u:'kg',i:['Clean','Power Clean','Hang Clean','Hang Power Clean','Muscle Clean','Clean Pull','Clean Deadlift']},
-  {c:'Snatches',u:'kg',i:['Snatch','Power Snatch','Hang Snatch','Hang Power Snatch','Muscle Snatch','Snatch Pull','Snatch Balance']},
+  {c:'Snatchs',u:'kg',i:['Snatch','Power Snatch','Hang Snatch','Hang Power Snatch','Muscle Snatch','Snatch Pull','Snatch Balance']},
   {c:'Presses',u:'kg',i:['Strict Press','Push Press','Behind the Neck Press','Bench Press','Incline Bench Press','Floor Press','Z Press']},
   {c:'Jerks',u:'kg',i:['Push Jerk','Split Jerk','Squat Jerk','Clean and Jerk','Jerk Balance']},
   {c:'Deadlifts',u:'kg',i:['Deadlift','Sumo Deadlift','Snatch Grip Deadlift','Romanian Deadlift','Stiff-Leg Deadlift','Deficit Deadlift','Trap Bar Deadlift']},
