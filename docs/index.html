@@ -961,7 +961,7 @@ function weekBlock(aid){
   }
   return '<p class="hero-month">'+esc(cap(dt(dayISO).toLocaleDateString((window.MFT_LOCALE||'fr-FR'),{month:'long',year:'numeric'})))+'</p>'
     +'<div class="strip"><button type="button" class="strip-nav" data-action="week-prev" aria-label="Semaine précédente">‹</button><div class="days">'+days+'</div><button type="button" class="strip-nav" data-action="week-next" aria-label="Semaine suivante">›</button></div>'
-    +'<div class="wk"><span class="num">'+(wk.length?done+'/'+wk.length+' séances faites':'Semaine libre')+'</span><span class="wk-bar" role="img" aria-label="'+pct+' % de la semaine"><i style="width:'+pct+'%"></i></span><button type="button" class="wk-today" data-action="today">Aujourd\'hui</button></div>'
+    +'<div class="wk"><span class="wk-bar" role="img" aria-label="'+pct+' % de la semaine"><i style="width:'+pct+'%"></i></span><button type="button" class="wk-today" data-action="today">Aujourd\'hui</button></div>'
 }
 function bottomBar(r){
   var items=[['chrono','<span class="l-xfull">Chronomètre</span><span class="l-xshort">Chrono</span>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9M9.500 2.500h5"/></svg>'],['coache','Séances',ICONS.cal],['publiques','<span class="l-full">Programmations publiques</span><span class="l-short">Publiques</span>','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4"/><circle cx="12" cy="12.200" r="2.100"/><path d="M8.300 19c.5-2.100 2-3.200 3.700-3.200s3.200 1.100 3.700 3.200"/></svg>'],['records','Records',ICONS.cup],['profil','Profil',ICONS.user]];
@@ -975,7 +975,7 @@ function coachBar(r){
 }
 function wodCard(s){
   var late=!s.done&&s.date<today(),open=rateOpen===s.id,nrec=groups(s.athleteId).length;
-  var h='<article class="wod"><div class="wod-h"><h3>'+esc(s.title||'Séance')+'</h3>'+(s.done?'<span class="pill ok">Faite</span>':late?'<span class="pill warn">En retard</span>':'<span class="pill">À faire</span>')+'</div>';
+  var h='<article class="wod"><div class="wod-h"><h3>'+esc(s.title||'Séance')+'</h3>'+(s.done?'<span class="pill ok">Faite</span>':late?'<span class="pill warn">En retard</span>':'')+'</div>';
   h+=blocksHtml(s);
   if(s.note)h+='<p class="note"><b>Coach :</b> '+rt(s.note,s).html+'</p>';
   if(s.done&&!open)h+='<p class="small muted">Ressenti <b class="num">'+esc(s.rpe)+'/10</b>'+(s.feedback?' · « '+esc(s.feedback)+' »':'')+'</p>';
@@ -986,7 +986,7 @@ function wodCard(s){
       +'<div class="wod-actions"><button class="btn" type="submit">Enregistrer</button><button type="button" class="btn-g" data-action="rate-cancel">Annuler</button></div></form>'
   }else{
     h+='<div class="wod-actions">'+(RO?'<span></span>':'<button type="button" class="btn-o" data-action="rate" data-id="'+esc(s.id)+'">'+(s.done?'Modifier ma note':'Noter')+'</button>')
-      +'<a class="btn-g" href="#records"><b class="num">'+nrec+'</b> record'+(nrec>1?'s':'')+'</a></div>'
+      +'</div>'
   }
   return h+'</article>'
 }
