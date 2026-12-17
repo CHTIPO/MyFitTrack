@@ -368,7 +368,7 @@ add([("Démarrer le timer","Start timer"),("Ajouter des notes","Add notes"),("No
  ("Autant de tours que possible en","As many rounds as possible in"),("Compte à rebours de","Countdown of"),
  ("Le plus vite possible, avec un temps limite de (0 = aucun)","As fast as possible, with a time cap of (0 = none)"),
  ("Un nouveau travail toutes les","New work every"),("pendant","for"),("Travail","Work"),("Repos","Rest"),("Nombre de rounds","Number of rounds"),
- ("Compte à rebours de départ","Start countdown"),("minutes","minutes"),("secondes","seconds"),("rounds","rounds"),
+ ("minutes","minutes"),("secondes","seconds"),("rounds","rounds"),
  ("Ex. : 10 pompes, 15 squats, 20 abdos","E.g. 10 push-ups, 15 squats, 20 sit-ups"),
  ("Visibles pendant le chrono (bouton « Notes »).","Shown while the timer runs (“Notes” button).")])
 

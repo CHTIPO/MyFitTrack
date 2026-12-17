@@ -385,12 +385,10 @@ lit(".mem{flex-wrap:wrap}",""".ath-grid{display:flex;flex-direction:column;gap:1
 .tm-title{font-size:30px;font-weight:800;letter-spacing:.03em;margin:4px 0 0;text-transform:uppercase}
 .tm-grp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .tm-lead{margin:0;font-size:17px;font-weight:600}
-.tm-grp.sm .tm-lead{font-size:14px;font-weight:500;color:var(--muted)}
 .tm-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px}
 .tm-bx{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
 .tm-bx input{width:68px;height:56px;min-height:56px;padding:0;text-align:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:14px;border:2px solid var(--accent);background:transparent;color:var(--ink);-moz-appearance:textfield}
 .tm-bx input::-webkit-outer-spin-button,.tm-bx input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.tm-bx.sm input{width:54px;height:44px;min-height:44px;font-size:20px;border-radius:12px}
 .tm-notes-btn{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:6px 8px}
 .tm-notes-ed{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
 .tm-notes-ed textarea{width:100%;min-height:110px;resize:vertical;font-size:16px}
