@@ -366,3 +366,8 @@ RULES.extend([(r"^Allure à ([\d,]+) % de la VMA$","Pace at $1% of MAS"),(r"^\((
 add([("Aide et support","Help and support")])
 add([("Chrono","Timer")])
 add([("Nom, description, mots-clés","Name, description, keywords")])
+add([("Lecture seule. Déconnexion à tout moment.","Read-only. Disconnect at any time."),("Vos sorties course, vélo et natation.","Your runs, rides and swims."),
+ ("Vos playlists pour vous entraîner.","Your playlists for training."),("Vos playlists YouTube.","Your YouTube playlists."),("Playlists","Playlists"),
+ ("Aucune playlist.","No playlists."),("Aucune activité pour le moment.","No activity yet."),("Playlist","Playlist")])
+RULES.extend([(r"^(\d+) titres?$","$1 track(s)"),(r"^(Spotify|YouTube Music) connecté\.$","$1 connected."),(r"^(Spotify|YouTube Music) déconnecté\.$","$1 disconnected."),
+ (r"^(Spotify|YouTube Music) n'est pas encore configuré sur le serveur\.$","$1 is not configured on the server yet."),(r"^Connexion (Spotify|YouTube Music) annulée\.$","$1 connection cancelled.")])

@@ -87,7 +87,7 @@ window.MFT_demoClient=function(role){
       else if(n==='athlete_profile'){var pq=prof(a.uid)||{};r={id:a.uid,name:((pq.first_name||'')+' '+(pq.last_name||'')).trim()||'Léa Martin',avatar:'',banner:'',bio:'Passionnée de CrossFit.',sport:'CrossFit',goal:'Premier muscle-up',pause_status:pq.pause_status||null,pause_note:pq.pause_note||'',pause_until:pq.pause_until||null}}
       else if(n==='set_my_pause'){var st=a.st||null;if(meP.role==='coach'&&st)st='indisponible';meP.pause_status=st;meP.pause_note=st?String(a.note||'').slice(0,200):'';meP.pause_until=st?(a.until||null):null}
       else if(n==='send_feedback'){T.feedback=T.feedback||[];if(String(a.msg||'').trim().length<5)return Promise.resolve({data:null,error:{message:'Message trop court'}});T.feedback.unshift({id:'f'+(++seq),kind:a.k,role:meP.role,name:(meP.first_name+' '+meP.last_name).trim(),email:meP.email,subject:a.subj||'',message:a.msg,page:a.pg||'',ua:a.agent||'',lang:a.lng||'fr',status:'new',created_at:new Date().toISOString()})}
-      else if(n==='my_integrations')r=T.integ?[JSON.parse(JSON.stringify(T.integ))]:[]
+      else if(n==='my_integrations')r=(T.integ?[JSON.parse(JSON.stringify(T.integ))]:[]).concat(Object.keys(T.music||{}).map(function(k){return JSON.parse(JSON.stringify(T.music[k]))}))
       else if(n==='my_activities')r=(T.acts||[]).slice(0,(a&&a.lim)||8)
       else if(n==='my_tickets')r=(T.feedback||[]).filter(function(f){return f.user_id===me}).map(function(f){return JSON.parse(JSON.stringify(f))})
       else if(n==='admin_feedback')r=meP.role==='admin'?(T.feedback||[]):null
@@ -114,6 +114,16 @@ window.MFT_demoClient=function(role){
       if(n==='admin-users'&&p){
         if(b.action==='update')Object.assign(p,{first_name:b.first||p.first_name,last_name:b.last||p.last_name,email:b.email||p.email,phone:b.phone||'',programme:b.programme!==undefined?b.programme:p.programme,level:b.level!==undefined?b.level:p.level},b.coach_id!==undefined?{coach_id:b.coach_id||null}:{});
         if(b.action==='delete')T.profiles=T.profiles.filter(function(x){return x.id!==p.id});
+      }
+      if(n==='music'){
+        var ME=function(m){return Promise.resolve({data:{error:m},error:null})},pv=b.provider;T.music=T.music||{};
+        if(pv!=='spotify'&&pv!=='youtube')return ME('Service inconnu.');
+        var LB=pv==='spotify'?'Spotify':'YouTube Music';
+        if(b.action==='start'){T.music[pv]={provider:pv,name:'Compte '+LB+' (démo)',connected_at:new Date().toISOString(),last_sync:null};return Promise.resolve({data:{connected:true},error:null})}
+        if(!T.music[pv])return ME(LB+' n\'est pas connecté.');
+        if(b.action==='playlists')return Promise.resolve({data:{ok:true,playlists:[{id:'1',name:'Running 170 BPM',url:pv==='spotify'?'https://open.spotify.com/playlist/demo1':'https://music.youtube.com/playlist?list=demo1',count:42},{id:'2',name:'Séance jambes',url:pv==='spotify'?'https://open.spotify.com/playlist/demo2':'https://music.youtube.com/playlist?list=demo2',count:28},{id:'3',name:'Étirements',url:'',count:1}]},error:null})
+        if(b.action==='disconnect'){delete T.music[pv];return Promise.resolve({data:{ok:true},error:null})}
+        return ME('Action invalide.')
       }
       if(n==='strava'){
         var SE=function(m){return Promise.resolve({data:{error:m},error:null})};

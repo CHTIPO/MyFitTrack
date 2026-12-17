@@ -56,3 +56,9 @@ small{font-size:var(--fs-sm)}
 }
 .l-xshort{display:none}
 @media (max-width:480px){.l-xfull{display:none}.l-xshort{display:inline}}
+.sync-list .mus-pl{flex:1 1 100%;min-width:0;border-top:1px solid var(--line);padding-top:10px}
+.sync-list .mus-pl .act-list li{flex-direction:row;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border:0;background:none}
+.sync-list .mus-pl .link{overflow-wrap:anywhere}
+.sync-list .mus-pl .act-list li{flex-wrap:nowrap}
+.sync-list .mus-pl .act-list .link{min-height:0;display:inline;flex:1 1 auto;min-width:0;padding:6px 0}
+.sync-list .mus-pl .act-list .muted{flex:none;white-space:nowrap}
