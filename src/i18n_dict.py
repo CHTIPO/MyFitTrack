@@ -5,6 +5,7 @@ def add(pairs):
 
 # ---- navigation, titres, boutons communs
 add([
+("Rechercher un nom, un e-mail, un coach…","Search a name, an email, a coach…"),("Rechercher un coach, un e-mail, un programme…","Search a coach, an email, a program…"),("Aucun résultat.","No results."),("‹ Précédent","‹ Previous"),("Suivant ›","Next ›"),
 ("Séances","Sessions"),("Records","Records"),("Profil","Profile"),("Mon profil","My profile"),("Mes records","My records"),
 ("Programmation","Programming"),("Programmations","Programs"),("Programmations publiques","Public programs"),("Publiques","Public"),
 ("Athlètes","Athletes"),("Athlète","Athlete"),("Coach","Coach"),("Coachs","Coaches"),("Observateur","Observer"),("Observateur (lecture seule)","Observer (read-only)"),
@@ -267,6 +268,8 @@ RULES.extend([
  (r"^\(sans titre\)$","(untitled)"),
 ])
 add([("Tickets","Tickets")])
+add([("Rechercher un nom, un e-mail, un coach…","Search a name, an email, a coach…"),("Rechercher un coach, un e-mail, un programme…","Search a coach, an email, a program…"),("Aucun résultat.","No results."),("‹ Précédent","‹ Previous"),("Suivant ›","Next ›")])
+RULES.append((r"^Page (\d+) \/ (\d+) · (\d+)–(\d+) sur (\d+)$","Page $1 / $2 · $3–$4 of $5"))
 add([
 ("Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l'utilisateur reçoit une confirmation, puis une notification à chaque réponse et à la résolution.","Each reported bug or support request opens a numbered ticket. You receive an email when it is created; the user receives a confirmation, then a notification for each reply and on resolution."),
 ("Réponse à l'utilisateur","Reply to the user"),("Votre réponse…","Your reply…"),("Envoyer la réponse","Send reply"),
