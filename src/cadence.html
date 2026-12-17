@@ -689,8 +689,8 @@ function viewCoachee(){
       +(nxt?'<button type="button" class="btn-o" data-action="pick-day" data-id="'+esc(nxt.date)+'">Voir cette séance</button>':'')+'</section>'
   }
   if(late.length){
-    h+='<section class="panel"><div class="panel-h"><h2>À rattraper</h2><span class="pill warn num">'+late.length+'</span></div><ul class="late">'
-      +late.map(function(s){return '<li><button type="button" class="late-b" data-action="pick-day" data-id="'+esc(s.date)+'"><span><b>'+esc(s.title)+'</b><small class="muted">'+esc(fmtLong(s.date))+'</small></span><span class="pill warn">En retard</span></button></li>'}).join('')+'</ul></section>'
+    h+='<section class="panel"><div class="panel-h"><h2>À rattraper</h2></div><ul class="late">'
+      +late.map(function(s){return '<li><button type="button" class="late-b" data-action="pick-day" data-id="'+esc(s.date)+'"><span><b>'+esc(s.title)+'</b><small class="muted">'+esc(fmtLong(s.date))+'</small></span></button></li>'}).join('')+'</ul></section>'
   }
   return h+'</div>'
 }
