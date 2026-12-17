@@ -29,7 +29,7 @@ function fromRow(r){return Object.assign({},r.data,{id:r.id})}
 function load(c){
   if(DOC.indexOf(c)>=0)return sb.from(c).select('id,data').then(function(r){return ok(r).map(fromRow)});
   if(ME.role==='admin'&&(c==='members'||c==='requests'))return Promise.resolve([]);
-  if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at,pause_status,pause_note,pause_until').in('role',['coache','observateur']);if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0,pause:p.pause_status||'',pauseNote:p.pause_note||'',pauseUntil:p.pause_until||''}})})}
+  if(c==='members'){var qm=sb.from('profiles').select('id,role,athlete_id,created_at,pause_status,pause_note,pause_until').eq('role','coache');if(ME.role==='coach')qm=qm.eq('coach_id',ME.id);return qm.then(function(r){return ok(r).map(function(p){return {id:p.id,role:p.role,athleteId:p.athlete_id,addedAt:Date.parse(p.created_at)||0,pause:p.pause_status||'',pauseNote:p.pause_note||'',pauseUntil:p.pause_until||''}})})}
   if(c==='requests')return Promise.resolve([]);
   return Promise.resolve([]);
 }
@@ -43,7 +43,7 @@ function write(c,id,v){
       row.id=id;if(c==='athletes')row.coach_id=ME.id;return sb.from(c).insert(row).then(ok)
     })
   }
-  if(c==='members')return sb.from('profiles').update({role:v.role==='observateur'?'observateur':'coache',athlete_id:v.athleteId||null}).eq('id',id).select('id').then(function(r){if(!ok(r).length)fail({message:'Refusé'})});
+  if(c==='members')return sb.from('profiles').update({role:'coache',athlete_id:v.athleteId||null}).eq('id',id).select('id').then(function(r){if(!ok(r).length)fail({message:'Refusé'})});
   return Promise.resolve();
 }
 function remove(c,id){
@@ -76,7 +76,7 @@ var USER={
   },
   search:function(q){
     if(ME.role!=='admin')return Promise.resolve([]);
-    var s=String(q||'').replace(/[%,()*\\]/g,' ').trim(),qb=sb.from('profiles').select('id,first_name,last_name,email').in('role',['pending','refused','coache','observateur']).limit(20);
+    var s=String(q||'').replace(/[%,()*\\]/g,' ').trim(),qb=sb.from('profiles').select('id,first_name,last_name,email').in('role',['pending','refused','coache']).limit(20);
     if(s)qb=qb.or('first_name.ilike.%'+s+'%,last_name.ilike.%'+s+'%,email.ilike.%'+s+'%');
     return qb.then(function(r){return (r.data||[]).map(function(p){return {id:p.id,name:((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email}})},function(){return []})
   }

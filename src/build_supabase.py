@@ -21,7 +21,6 @@ lit("Tapez un nom pour chercher parmi les personnes de votre organisation.","Tap
 lit("Aucun résultat. Vérifiez l\\'orthographe et que la personne a reçu l\\'accès dans Partager.","Aucun résultat. Vérifiez l\\'orthographe.")
 lit('<span class="pill">Éditeur</span>','<span class="pill">Administrateur</span>')
 lit('<span class="pill">Contributeur</span>','<span class="pill">Son profil</span>')
-lit('<span class="pill demo">Lecteur</span>','<span class="pill demo">Lecture seule</span>')
 sub(r"\+'<p class=\"small muted\">Le niveau \(Éditeur.*?</p></section>';","+'<p class=\"small muted\">Ici, vous associez chaque compte à un profil de coaché. Tant qu\\'un compte n\\'est pas associé, il voit un écran d\\'attente. Un observateur ne peut rien modifier.</p></section>';")
 # 3. pas d'e-mail dans cette version : menu réduit, pas de case de confirmation
 lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Mails / Notifications','notifications','Messages aux coachés'],['Administration','administration','Vue coaché et niveaux d\\'accès']];","var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché et niveaux d\\'accès']];")
@@ -35,8 +34,8 @@ sub(r"roster\+='<div class=\"roster\">'.*?Ajouter</button></form></aside>';",
 lit("<b>Commencez par ajouter un coaché</b><span>Une fois ajouté, vous pourrez lui programmer des séances.</span>","<b>Aucun coaché pour l\\'instant</b><span>Partagez votre lien d\\'inscription (menu Athlètes) : l\\'athlète apparaîtra ici.</span>")
 lit("  if(k==='pick-me'){","  if(k==='coach-pick'){sel.coach=t.value;if(draft&&draft.id)draft=null;render(true);return}\n  if(k==='pick-me'){")
 lit("    var ra=document.querySelector('[data-req-ath=\"'+id+'\"]'),rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n    if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}\n","    var rr=document.querySelector('[data-req-role=\"'+id+'\"]');\n")
-lit("    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){",
-    "    if(!rq){return}\n    var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};\n    put('athletes',na).then(function(ok0){if(!ok0)return;put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:na.id,addedAt:Date.now()}).then(function(ok){if(ok){")
+lit("    put('members',{id:id,role:'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){",
+    "    if(!rq){return}\n    var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};\n    put('athletes',na).then(function(ok0){if(!ok0)return;put('members',{id:id,role:'coache',athleteId:na.id,addedAt:Date.now()}).then(function(ok){if(ok){")
 lit("      })}})\n  }\n  else if(act==='gm-connect')","      })}})})\n  }\n  else if(act==='gm-connect')")
 lit("""    +'<label>Profil<select data-req-ath="'+esc(r.id)+'"><option value="" selected disabled>Choisir…</option>'+athOpts('')+'</select></label>'\n""","")
 # 10. plus de choix de profil : le coaché est rattaché au coach qui valide son compte
@@ -46,11 +45,11 @@ lit("""  var free=ath.filter(function(a){return !S.members.some(function(m){retu
 lit("""Associez chacune à un profil de coaché, changez son rôle ou retirez son accès.""","""Un athlète inscrit avec votre lien est rattaché à vous automatiquement. Vous pouvez retirer son accès.""")
 lit("""  if(!ath.length){h+='<p class="muted">Ajoutez d\\'abord un coaché dans l\\'espace coach.</p>'}\n  else if(!adm.pick){""","""  if(!adm.pick){""")
 lit("""<label>Profil de coaché<select name="ath" required>'+athOpts(ex?ex.athleteId:sel.coach)+'</select></label></div>""","""</div>""")
-lit("""    var mAth=val('ath'),mRole=val('role')==='observateur'?'observateur':'coache';
+lit("""    var mAth=val('ath'),mRole='coache';
     if(!athlete(mAth)){toast('Choisissez un profil de coaché.');return}
     var mName=adm.pick.name;
     put('members',{id:adm.pick.id,role:mRole,athleteId:mAth,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})""",
-"""    var mRole=val('role')==='observateur'?'observateur':'coache',mName=adm.pick.name,mId=adm.pick.id;
+"""    var mRole='coache',mName=adm.pick.name,mId=adm.pick.id;
     var exm=S.members.find(function(x){return x.id===mId}),have=exm&&athlete(exm.athleteId)?exm.athleteId:null;
     var link=function(aid){put('members',{id:mId,role:mRole,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})};
     if(have)link(have);else{var nb={id:uid(),name:mName,sport:'',goal:'',createdAt:Date.now()};put('athletes',nb).then(function(ok0){if(ok0)link(nb.id)})}""")
@@ -61,7 +60,7 @@ function loadAU(){
   if(AU.loading)return;AU.loading=true;
   window.MFT_API.accounts().then(function(l){AU.list=l;AU.loaded=true;AU.loading=false;AU.msg='';render(true)},function(){AU.loading=false;AU.loaded=true;AU.msg='Chargement des comptes impossible.';render(true)})
 }
-var ROLE_LBL={admin:'Admin',coach:'Coach',coache:'Coaché',observateur:'Observateur',pending:'En attente',refused:'Refusé'};
+var ROLE_LBL={admin:'Admin',coach:'Coach',coache:'Coaché',pending:'En attente',refused:'Refusé'};
 function auName(p){return ((p.first_name||'')+' '+(p.last_name||'')).trim()||p.email||'Sans nom'}
 function auCoaches(){return AU.list.filter(function(x){return x.role==='coach'})}
 function auCoachOf(p){var c=AU.list.find(function(x){return x.id===p.coach_id});return c?auName(c):''}
@@ -72,7 +71,7 @@ function auRow(p){
   if(AU.edit===p.id){
     var extra='';
     if(p.role==='coach')extra='<div class="row"><label>Programme proposé<input name="programme" required maxlength="80" value="'+esc(p.programme||'')+'"></label><label>Niveau<select name="level" required>'+lvlOpts(p.level)+'</select></label></div>';
-    else if(p.role==='coache'||p.role==='observateur'||p.role==='pending')extra='<label>Coach rattaché<select name="coach_id"><option value="">Aucun</option>'+auCoaches().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.coach_id?' selected':'')+'>'+esc(auName(c))+'</option>'}).join('')+'</select></label>';
+    else if(p.role==='coache'||p.role==='pending')extra='<label>Coach rattaché<select name="coach_id"><option value="">Aucun</option>'+auCoaches().map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===p.coach_id?' selected':'')+'>'+esc(auName(c))+'</option>'}).join('')+'</select></label>';
     return '<li class="acct"><form data-form="au-edit" class="au-form"><input type="hidden" name="id" value="'+esc(p.id)+'">'
       +'<div class="row"><label>Prénom<input name="first" required maxlength="60" value="'+esc(p.first_name||'')+'"></label><label>Nom<input name="last" required maxlength="60" value="'+esc(p.last_name||'')+'"></label></div>'
       +'<div class="row"><label>Adresse e-mail<input type="email" name="email" required maxlength="120" value="'+esc(p.email||'')+'"'+(p.role==='admin'?' readonly':'')+'></label></div>'
@@ -145,8 +144,7 @@ var SUP={role:'coach',w:'desktop'};
 var SUP_ROLES={
   admin:{label:'Admin',pill:'Gestion',sees:['Administration : onglets Athlètes, Coachs et Supervision'],can:['Modifier les informations de tous les comptes','Réinitialiser un mot de passe (envoi d\'un mot de passe temporaire)','Voir le coach de chaque athlète et changer le rattachement','Modifier le profil complet d\'un coach et modérer ses avis','Supprimer un compte'],no:['Séances, records et fiches des athlètes (données d\'entraînement)']},
   coach:{label:'Coach',pill:'Programmation',sees:['Coach : programmation des séances','Athlètes : lien d\'inscription, mes athlètes, records (PR)','Mon profil coach : photo, bannière, programmations, avis'],can:['Programmer des séances par blocs','Consulter les PR de ses athlètes','Retirer un athlète (ses records sont conservés)','Gérer son profil public et ses liens'],no:['Les athlètes des autres coachs','L\'administration des comptes','L\'identité des auteurs d\'avis']},
-  coache:{label:'Athlète',pill:'Son profil',sees:['Mon espace : ses séances','Mes records','Profil : son coach, ses programmations, les avis'],can:['Valider une séance avec son ressenti et un commentaire','Enregistrer ses records','Laisser un avis anonyme sur son coach'],no:['Les autres athlètes','La programmation et la liste des athlètes du coach','L\'identité des auteurs d\'avis']},
-  observateur:{label:'Observateur',pill:'Lecture seule',sees:['Les séances, records et profil de l\'athlète observé'],can:['Consulter uniquement'],no:['Toute modification','Les autres athlètes']}
+  coache:{label:'Athlète',pill:'Son profil',sees:['Mon espace : ses séances','Mes records','Profil : son coach, ses programmations, les avis'],can:['Valider une séance avec son ressenti et un commentaire','Enregistrer ses records','Laisser un avis anonyme sur son coach'],no:['Les autres athlètes','La programmation et la liste des athlètes du coach','L\'identité des auteurs d\'avis']}
 };
 function supList(a){return '<ul class="sup-list">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
 function viewSupervision(){
@@ -254,8 +252,7 @@ sub(r"else if\(act==='req-ok'\)\{.*?\n  \}\n(?=  else if\(act==='gm-connect'\))"
 """else if(act==='req-ok'){
     var rr=document.querySelector('[data-req-role="'+id+'"]'),ra=document.querySelector('[data-req-ath="'+id+'"]');
     var rq=S.requests.find(function(x){return x.id===id});if(!rq)return;
-    var role=rr&&rr.value==='observateur'?'observateur':'coache',existing=ra&&ra.value?ra.value:'';
-    if(role==='observateur'&&!existing){toast('Choisissez le coaché observé.');return}
+    var role='coache',existing=ra&&ra.value?ra.value:'';
     var link=function(aid){put('members',{id:id,role:role,athleteId:aid,addedAt:Date.now()}).then(function(ok){if(ok){render(true);toast('Accès accordé.')}})};
     var fresh=function(){var na={id:uid(),name:((rq.firstName||'')+' '+(rq.lastName||'')).trim()||rq.email||'Coaché',sport:'',goal:'',createdAt:Date.now()};put('athletes',na).then(function(ok0){if(ok0)link(na.id)})};
     if(existing)link(existing);

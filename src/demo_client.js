@@ -1,12 +1,12 @@
-/* Mode démonstration (?demo=admin|coach|coache|observateur) : le site tourne sur un faux client Supabase en mémoire,
+/* Mode démonstration (?demo=admin|coach|coache) : le site tourne sur un faux client Supabase en mémoire,
    avec des données fictives. Aucun accès réseau, aucune donnée réelle, rien n'est enregistré. */
 (function(){
-var m=/[?&]demo=(admin|coach|coache|observateur)\b/.exec(location.search);
+var m=/[?&]demo=(admin|coach|coache)\b/.exec(location.search);
 if(!m)return;
 window.MFT_DEMO=m[1];
 function iso(off){var d=new Date(Date.now()+off*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 window.MFT_demoClient=function(role){
-  var IDS={admin:'d-admin',coach:'d-coach',coache:'d-ath1',observateur:'d-obs'},me=IDS[role],now=Date.now(),seq=0;
+  var IDS={admin:'d-admin',coach:'d-coach',coache:'d-ath1'},me=IDS[role],now=Date.now(),seq=0;
   function P(id,f,l,r,x){return Object.assign({id:id,first_name:f,last_name:l,email:f.toLowerCase()+'.'+l.toLowerCase()+'@demo.fr',role:r,athlete_id:null,coach_id:null,phone:'',programme:'',level:'',contact:'',must_change:false,created_at:new Date(now-30*86400000+(seq++)*3600000).toISOString(),avatar_url:'',banner_url:'',bio:'',instagram:'',facebook:'',linkedin:'',website:''},x||{})}
   var T={
     profiles:[
@@ -14,7 +14,6 @@ window.MFT_demoClient=function(role){
       P('d-coach','Camille','Durand','coach',{programme:'Préparation physique',level:'confirme',bio:'Coach depuis 8 ans : force, endurance et préparation de compétitions.',instagram:'https://www.instagram.com/camille.coach',website:'https://camille-coach.fr',phone:'06 12 34 56 78'}),
       P('d-ath1','Léa','Martin','coache',{athlete_id:'a1',coach_id:'d-coach',phone:'06 00 11 22 33'}),
       P('d-ath2','Tom','Bernard','coache',{athlete_id:'a2',coach_id:'d-coach',pause_status:'vacances',pause_note:'Retour début janvier',pause_until:iso(20)}),
-      P('d-obs','Paul','Martin','observateur',{athlete_id:'a1',coach_id:'d-coach'}),
       P('d-pend','Sarah','Lopez','pending',{coach_id:'d-coach'}),
       P('d-coach2','Nadia','Roux','coach',{programme:'CrossFit',level:'expert'})
     ],

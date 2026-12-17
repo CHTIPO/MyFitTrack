@@ -46,7 +46,7 @@ function viewMyCoach(){
   return h+'</div></div></div>'
 }
 function viewProfilRO(){
-  if(window.__role!=='coache'&&window.__role!=='observateur')return viewProfil();
+  if(window.__role!=='coache')return viewProfil();
   if(!sortedAthletes().length)return noAthletes();
   var a=athlete(sel.me);
   var h='<div class="ath-shell">'+heroHtml('Profil','',null,{noTheme:true}).replace('</h1><span></span>','</h1>'+gearBtn())+'<div class="ath-grid solo"><div class="g-main">';
@@ -62,7 +62,7 @@ function viewSet(r){
   var body='';
   if(r==='modifier'){
     if(isCoachRole())return coachEditor(false,true);
-    body=window.__role==='coache'?visNote()+athleteEditHtml():'<section class="panel"><p class="muted">Votre profil d\'observateur n\'a aucune information modifiable.</p></section>'
+    body=visNote()+athleteEditHtml()
   }
   else if(r==='mdp')body='<section class="panel"><form data-form="set-pwd" class="au-form"><p class="small muted">10 caractères minimum, avec des lettres et des chiffres.</p>'
     +'<label>Mot de passe actuel<input type="password" name="cur" required autocomplete="current-password" maxlength="200"></label>'

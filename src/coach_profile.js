@@ -87,7 +87,7 @@ function reviewSave(fd){
 function coachCardHtml(){
   var c=window.__coachCard;if(!c)return '';
   var form='';
-  if(window.__role==='coache'||window.__role==='observateur'){
+  if(window.__role==='coache'){
     var m=window.__myReview||{};
     form='<form data-form="review" class="au-form cp-revform"><h4>'+(m.rating?'Modifier mon avis':'Laisser un avis')+'</h4><p class="small muted">Votre avis est anonyme : les autres athlètes et les coachs ne voient pas qui l\'a écrit.</p>'+'<div class="row"><label>Note<select name="rating" required><option value="" disabled'+(m.rating?'':' selected')+'>Choisir…</option>'
       +[5,4,3,2,1].map(function(n){return '<option value="'+n+'"'+(m.rating===n?' selected':'')+'>'+n+' sur 5</option>'}).join('')+'</select></label></div>'
@@ -222,7 +222,6 @@ function avHtml(url,name,cls){
 function memberRowC(m){
   var n=names[m.id]||{},has=!!athlete(m.athleteId);
   return '<li class="mem"><div class="nm mem-id">'+avHtml(n.avatar,n.name)+'<b data-uid="'+esc(m.id)+'">'+esc(n.name||'…')+'</b>'+(has?'':' <span class="pill warn">Profil supprimé</span>')+(m.pause?window.MFT_pauseHtml(m.pause,m.pauseNote,m.pauseUntil,false):'')+'</div>'
-    +'<label>Rôle<select data-change="mem-role" data-id="'+esc(m.id)+'">'+roleOpts(m.role)+'</select></label>'
     +'<div class="mem-act"><button type="button" class="btn-o" data-action="mem-pr" data-id="'+esc(m.id)+'">Voir les PR</button><button type="button" class="btn-o" data-action="ath-profile" data-id="'+esc(m.id)+'" data-back="ath">Profil</button>'+delBtn('member',m.id,'Retirer de mes athlètes')+'</div></li>'
 }
 function folLoad(){window.MFT_API.programFollowers().then(function(l){UT.fol=l;render(true)},function(){UT.fol=[];render(true)})}

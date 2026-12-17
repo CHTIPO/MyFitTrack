@@ -732,7 +732,7 @@ function viewProfil(){
   h+='<section class="panel"><div class="panel-h"><h2>Apparence</h2></div><div class="seg" role="group" aria-label="Thème">'
     +[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(function(o){return '<button type="button" data-action="theme-set" data-id="'+o[0]+'" aria-pressed="'+(t===o[0])+'">'+o[1]+'</button>'}).join('')
     +'</div><p class="small muted">Auto suit le réglage de votre appareil.</p></section>';
-  if(ACC.kind!=='admin')h+='<section class="panel"><span class="eyebrow">Votre accès</span><p>'+(RO?'Observateur : vous consultez ce profil en lecture seule.':'Coaché : vous gérez vos séances et vos records.')+'</p></section>';
+  if(ACC.kind!=='admin')h+='<section class="panel"><span class="eyebrow">Votre accès</span><p>'+('Coaché : vous gérez vos séances et vos records.')+'</p></section>';
   return h+'</div>'
 }
 
@@ -740,7 +740,7 @@ function viewProfil(){
 function computeAccess(){
   if(!usingDb||isAdmin)return {kind:'admin'};
   var m=myId?S.members.find(function(x){return x.id===myId}):null;
-  if(m&&athlete(m.athleteId))return {kind:m.role==='observateur'?'observateur':'coache',athleteId:m.athleteId};
+  if(m&&athlete(m.athleteId))return {kind:'coache',athleteId:m.athleteId};
   return {kind:'none'};
 }
 function whoBlock(){
@@ -749,7 +749,7 @@ function whoBlock(){
   return '<div class="who"><span class="pill'+(RO?' demo':'')+'">'+(RO?'Lecture seule':'Votre profil')+'</span><b>'+esc(a?a.name:'')+'</b></div>'
 }
 function roleOpts(cur){
-  return [['coache','Coaché'],['observateur','Observateur (lecture seule)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'}).join('')
+  return [['coache','Coaché']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'}).join('')
 }
 function athOpts(cur){
   return sortedAthletes().map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')
@@ -846,8 +846,7 @@ function viewSettings(){
   h+=viewAsPanel();
   h+='<section class="panel"><div class="panel-h"><h2>Niveaux d\'accès</h2></div><ul class="levels">'
     +'<li><b>Coach</b><span class="pill">Éditeur</span><span>Gère les coachés, programme les séances et administre les accès. Aucune association nécessaire.</span></li>'
-    +'<li><b>Coaché</b><span class="pill">Contributeur</span><span>Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li>'
-    +'<li><b>Observateur</b><span class="pill demo">Lecteur</span><span>Consulte un profil en lecture seule, par exemple un parent ou un kiné.</span></li></ul>'
+    +'<li><b>Coaché</b><span class="pill">Contributeur</span><span>Voit et valide ses séances, enregistre ses records, sur son profil uniquement.</span></li></ul>'
     +'<p class="small muted">Le niveau (Éditeur, Contributeur, Lecteur) se règle dans le menu Partager de la page. Ici, vous associez chaque personne à un profil. Tant qu\'elle n\'est pas associée, elle voit un écran d\'attente. Les rôles s\'appliquent à l\'écran : pour bloquer aussi les écritures d\'un observateur, gardez-le en Lecteur dans Partager.</p></section>';
   return h+'</div>'
 }
@@ -1017,7 +1016,7 @@ function render(force){
   pending=false;caret=null;
   document.body.classList.remove('ath-mode','ath-only');applyTheme();
   if(isLoading()){document.getElementById('tabs').hidden=true;app.innerHTML='<section class="empty"><b>Chargement…</b><span>Récupération des séances et des records.</span></section>';return}
-  var acc=computeAccess();ACC=acc;RO=acc.kind==='observateur';
+  var acc=computeAccess();ACC=acc;RO=false;
   var r=route(acc);
   renderTabs(acc,r);
   if(acc.kind==='none'){app.innerHTML=noneHtml();ensureRequest();return}
@@ -1088,7 +1087,7 @@ document.addEventListener('click',function(e){
     var ra=document.querySelector('[data-req-ath="'+id+'"]'),rr=document.querySelector('[data-req-role="'+id+'"]');
     if(!ra||!ra.value){toast('Choisissez un profil de coaché.');return}
     var rq=S.requests.find(function(x){return x.id===id}),mc=document.querySelector('[data-req-mail="'+id+'"]'),wantMail=!!(mc&&mc.checked);
-    put('members',{id:id,role:rr&&rr.value==='observateur'?'observateur':'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){
+    put('members',{id:id,role:'coache',athleteId:ra.value,addedAt:Date.now()}).then(function(ok){if(ok){
       remove('requests',id).then(function(){render(true);toast('Accès accordé.');
         if(rq&&rq.email&&wantMail)doSend({to:rq.email,subject:'Votre compte MyFitTrack est activé',body:'Bonjour '+(rq.firstName||'')+',\n\nVotre compte MyFitTrack est activé. Vous pouvez ouvrir l’application avec votre compte Claude :\n'+APP_URL+'\n\nAucun mot de passe n’est nécessaire.\n\nÀ bientôt,\n'+(myName||'Votre coach')})
       })}})
@@ -1172,7 +1171,7 @@ document.addEventListener('submit',function(e){
   }
   if(kind==='member'){
     if(!adm.pick)return;
-    var mAth=val('ath'),mRole=val('role')==='observateur'?'observateur':'coache';
+    var mAth=val('ath'),mRole='coache';
     if(!athlete(mAth)){toast('Choisissez un profil de coaché.');return}
     var mName=adm.pick.name;
     put('members',{id:adm.pick.id,role:mRole,athleteId:mAth,addedAt:Date.now()}).then(function(ok){if(ok){adm.pick=null;render(true);toast('Accès donné à '+mName+'.')}})
