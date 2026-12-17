@@ -389,3 +389,7 @@ add([("Suspendu","Suspended"),("Suspendre le compte","Suspend account"),("Réact
 ("Suspendre un compte refuse sa connexion et coupe son accès, sans rien supprimer. Vous pouvez le réactiver à tout moment.","Suspending an account refuses its sign-in and cuts its access, without deleting anything. You can reactivate it at any time."),
 ("Suspendre un compte refuse sa connexion et coupe son accès, sans rien supprimer. Vous pouvez le réactiver à tout moment. Un coach suspendu n'apparaît plus dans les listes de coachs ni dans les programmations publiques.","Suspending an account refuses its sign-in and cuts its access, without deleting anything. You can reactivate it at any time. A suspended coach no longer appears in coach lists or public programs.")])
 RULES.append((r"^Suspendu depuis le (.+)$","Suspended since $1"))
+
+add([("Compte suspendu","Account suspended"),("Le compte est suspendu. Merci de vous rapprocher de l'administrateur.","The account is suspended. Please contact the administrator."),("OK","OK"),
+("Compte suspendu. E-mail d'information envoyé.","Account suspended. Information email sent."),("Compte suspendu. L'e-mail d'information n'a pas pu être envoyé.","Account suspended. The information email could not be sent."),
+("Compte réactivé. E-mail d'information envoyé.","Account reactivated. Information email sent."),("Compte réactivé. L'e-mail d'information n'a pas pu être envoyé.","Account reactivated. The information email could not be sent.")])

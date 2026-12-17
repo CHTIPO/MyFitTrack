@@ -177,9 +177,18 @@ function card(inner){box.hidden=false;box.innerHTML='<div class="auth-card"><div
   Array.prototype.forEach.call(box.querySelectorAll('[data-lang]'),function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-lang')==='en'?'en':'fr';if(l===window.MFT_LANG)return;try{localStorage.setItem('mft-lang',l)}catch(e){}location.reload()})})}
 function msg(t,good){var m=box.querySelector('.msg');if(m){m.textContent=t||'';m.className='msg '+(good?'ok-msg':'err')}}
 function busy(b,on,label){if(b){b.disabled=on;if(label)b.textContent=label}}
+var SUSP_MSG='Le compte est suspendu. Merci de vous rapprocher de l\'administrateur.';
+function showSuspended(){
+  if(document.getElementById('susp-ov'))return;
+  var o=document.createElement('div');o.id='susp-ov';o.className='susp-ov';
+  o.innerHTML='<div class="susp-box" role="alertdialog" aria-modal="true" aria-labelledby="susp-t" aria-describedby="susp-d"><h2 id="susp-t">Compte suspendu</h2><p id="susp-d"></p><button type="button" class="btn" id="susp-ok">OK</button></div>';
+  o.querySelector('#susp-d').textContent=SUSP_MSG;
+  document.body.appendChild(o);
+  var ok=o.querySelector('#susp-ok');ok.onclick=function(){o.remove()};ok.focus()
+}
 function human(e){
   var m=String((e&&e.message)||'');
-  if(/banned|suspended/i.test(m))return 'Ce compte est suspendu. Contactez l\'administrateur.';
+  if(/banned|suspended/i.test(m))return SUSP_MSG;
   if(/invalid login/i.test(m))return 'Adresse e-mail ou mot de passe incorrect.';
   if(/email not confirmed/i.test(m))return 'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail.';
   if(/already registered|already been registered/i.test(m))return 'Un compte existe déjà avec cette adresse. Connectez-vous ou réinitialisez le mot de passe.';
@@ -205,7 +214,7 @@ function showLogin(note){
   box.querySelector('#f-login').onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true,'Connexion…');
     var rem=!!f.remember.checked,em=f.email.value.trim(),pw=f.password.value;
     lsSet('mft-remember',rem?'1':'0');if(rem)lsSet('mft-email',em);else lsDel('mft-email');
-    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){msg(human(r.error));busy(b,false,'Se connecter')}else{
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){if(/banned|suspended/i.test(String(r.error.message||'')+' '+String(r.error.code||''))){msg('');showSuspended()}else msg(human(r.error));busy(b,false,'Se connecter')}else{
       try{if(rem&&window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:em,password:pw,name:em}))}catch(e){}
       start()}})};
   box.querySelector('#b-signup').onclick=function(){showSignup()};
@@ -299,7 +308,7 @@ function start(){
     sb.from('profiles').select('id,first_name,last_name,email,role,must_change,suspended').eq('id',s.user.id).maybeSingle().then(function(p){
       if(!p.data){showLogin('Profil introuvable. Reconnectez-vous.');return}
       ME={id:p.data.id,role:p.data.role,name:((p.data.first_name||'')+' '+(p.data.last_name||'')).trim()||p.data.email};
-      if(p.data.suspended&&p.data.role!=='admin'){sb.auth.signOut().then(function(){(ADMIN?showAdminLogin:showLogin)('Ce compte est suspendu. Contactez l\'administrateur.')});return}
+      if(p.data.suspended&&p.data.role!=='admin'){sb.auth.signOut().then(function(){(ADMIN?showAdminLogin:showLogin)();showSuspended()});return}
       if(p.data.must_change){showChange(true);return}
       if(ME.role==='pending'&&!ADMIN){sb.rpc('activate_me').then(function(r){if(r&&r.data){ME.role=r.data}enter()},function(){enter()});return}
       if(ADMIN&&ME.role!=='admin'){sb.auth.signOut().then(function(){showAdminLogin('Ce compte n’a pas accès à l’administration.')});return}

@@ -32,7 +32,7 @@ function admAthSave(fd){
     .then(function(){return window.MFT_API.saveMyProfile({bio:g('bio').slice(0,500)})}).then(function(){return window.MFT_API.refreshCards()}).then(function(){AU.loaded=false;toast('Profil de l\'athlète enregistré.');render(true)},function(e){toast((e&&e.message)||'Enregistrement impossible.')})
 }
 function auSusp(id,on){
-  window.MFT_API.call(on?'suspend':'unsuspend',{id:id}).then(function(){AU.loaded=false;toast(on?'Compte suspendu.':'Compte réactivé.');return window.MFT_API.refreshCards()}).then(function(){loadAU();render(true)},function(e){toast((e&&e.message)||'Action impossible.')})
+  window.MFT_API.call(on?'suspend':'unsuspend',{id:id}).then(function(r){AU.loaded=false;var m=r&&r.mail;toast((on?'Compte suspendu.':'Compte réactivé.')+(m===true?' E-mail d\'information envoyé.':m===false?' L\'e-mail d\'information n\'a pas pu être envoyé.':''));return window.MFT_API.refreshCards()}).then(function(){loadAU();render(true)},function(e){toast((e&&e.message)||'Action impossible.')})
 }
 function coachEditor(adm,formsOnly){
   var p=adm?(window.__editProfile||{}):(window.__myProfile||{}),card=adm?window.__editCard:window.__myCard;
