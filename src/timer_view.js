@@ -135,7 +135,7 @@ function tmTick(){
   R.el.querySelector('.tm-time').textContent=seg.k==='up'?tmFmt(inSeg):tmFmt(Math.ceil(left));
   R.el.querySelector('.tm-phase').textContent=seg.k==='ready'?'PRÊT':seg.k==='rest'?'REPOS':(mode==='emom'||mode==='tabata')?'TRAVAIL':'';
   R.el.querySelector('.tm-sub').textContent=seg.r?'Round '+seg.r+' / '+R.cfg[mode].rounds:'';
-  tmRing(R,seg.k==='up'?(inSeg%60)/60:inSeg/seg.d);
+  tmRing(R,seg.k==='up'?(isFinite(seg.d)?inSeg/seg.d:(inSeg%60)/60):inSeg/seg.d);
   var fin=R.el.querySelector('.tm-fin');if(fin)fin.hidden=!(mode==='fortime'&&seg.k==='up')
 }
 function tmStart(mode){
