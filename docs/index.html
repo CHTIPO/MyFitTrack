@@ -976,7 +976,7 @@ function coachBar(r){
 }
 function wodCard(s){
   var late=!s.done&&s.date<today(),open=rateOpen===s.id,nrec=groups(s.athleteId).length;
-  var h='<article class="wod"><div class="wod-h"><h3>'+esc(s.title||'Séance')+'</h3>'+(s.done?'<span class="pill ok">Faite</span>':late?'<span class="pill warn">En retard</span>':'')+'</div>';
+  var h='<article class="wod"><div class="wod-h"><h3>'+esc(s.title||'Séance')+'</h3>'+'</div>';
   h+=blocksHtml(s);
   if(s.note)h+='<p class="note"><b>Coach :</b> '+rt(s.note,s).html+'</p>';
   if(s.done&&!open)h+='<p class="small muted">Ressenti <b class="num">'+esc(s.rpe)+'/10</b>'+(s.feedback?' · « '+esc(s.feedback)+' »':'')+'</p>';
