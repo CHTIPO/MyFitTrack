@@ -62,7 +62,7 @@ function tmBeep(R,long){
 function tmElapsed(R){return ((R.paused?R.pausedAt:performance.now())-R.t0-R.off)/1000}
 function tmClose(){
   var R=TM.run;if(!R)return;
-  clearInterval(R.iv);try{if(R.wl)R.wl.release()}catch(e){}try{if(R.ac&&R.ac.close)R.ac.close()}catch(e){}
+  clearInterval(R.iv);cancelAnimationFrame(R.raf);try{if(R.wl)R.wl.release()}catch(e){}try{if(R.ac&&R.ac.close)R.ac.close()}catch(e){}
   if(R.el&&R.el.parentNode)R.el.parentNode.removeChild(R.el);
   document.documentElement.classList.remove('tm-open');TM.run=null
 }
@@ -104,12 +104,25 @@ function tmSheet(R){
   if(mode==='amrap'&&cnt>0){var av=document.createElement('p');av.className='tm-avg';av.textContent='Ø '+tmAvg(sum/cnt);box.appendChild(av)}
 }
 function tmRing(R,p){
-  var n=Math.max(0,Math.min(60,Math.floor(p*60+0.0001)));
+  p=Math.max(0,Math.min(1,p));var x=p*60,n=Math.min(60,Math.floor(x+0.0001)),f=x-n;
   if(n!==R.lit){R.lit=n;for(var i=0;i<R.ticks.length;i++)R.ticks[i].classList.toggle('on',i<n)}
-  R.dot.setAttribute('transform','rotate('+(Math.max(0,Math.min(1,p))*360).toFixed(1)+')')
+  var t=R.ticks[n];if(R.part&&R.part!==t){R.part.style.stroke='';R.part=null}
+  if(t&&n<60){t.style.stroke='color-mix(in srgb,var(--tm) '+Math.round(f*100)+'%,#3b3b3b)';R.part=t}
+  R.dot.setAttribute('transform','rotate('+(p*360).toFixed(2)+')')
+}
+function tmProg(R){
+  var e=tmElapsed(R),acc=0,seg=null;
+  for(var i=0;i<R.segs.length;i++){if(e<acc+R.segs[i].d){seg=R.segs[i];break}acc+=R.segs[i].d}
+  if(!seg)return 1;var inSeg=e-acc;
+  return seg.k==='up'?(isFinite(seg.d)?inSeg/seg.d:(inSeg%60)/60):inSeg/seg.d
+}
+function tmFrame(){
+  var R=TM.run;if(!R||R.done)return;
+  if(!R.paused)tmRing(R,tmProg(R));
+  R.raf=requestAnimationFrame(tmFrame)
 }
 function tmFinish(R,total){
-  if(R.done)return;R.done=true;clearInterval(R.iv);tmBeep(R,true);
+  if(R.done)return;R.done=true;clearInterval(R.iv);cancelAnimationFrame(R.raf);tmBeep(R,true);
   var mode=R.mode;
   R.el.style.setProperty('--tm',TM_MODES[mode].run);
   var line=mode==='fortime'?'Temps : '+tmFmt(total):mode==='amrap'?'Rounds : '+R.laps.length:mode==='emom'||mode==='tabata'?'Rounds : '+(R.cfg[mode].rounds):'';
@@ -135,7 +148,6 @@ function tmTick(){
   R.el.querySelector('.tm-time').textContent=seg.k==='up'?tmFmt(inSeg):tmFmt(Math.ceil(left));
   R.el.querySelector('.tm-phase').textContent=seg.k==='ready'?'PRÊT':seg.k==='rest'?'REPOS':(mode==='emom'||mode==='tabata')?'TRAVAIL':'';
   R.el.querySelector('.tm-sub').textContent=seg.r?'Round '+seg.r+' / '+R.cfg[mode].rounds:'';
-  tmRing(R,seg.k==='up'?(isFinite(seg.d)?inSeg/seg.d:(inSeg%60)/60):inSeg/seg.d);
   var fin=R.el.querySelector('.tm-fin');if(fin)fin.hidden=!(mode==='fortime'&&seg.k==='up')
 }
 function tmStart(mode){
@@ -167,10 +179,10 @@ function tmRun(mode,c){
   el.querySelector('.tm-total').textContent=tmTotalLabel(mode,c);
   document.body.appendChild(el);document.documentElement.classList.add('tm-open');
   var R={mode:mode,cfg:c,segs:segs,el:el,t0:performance.now(),off:0,paused:false,pausedAt:0,idx:-1,lastKey:'',laps:[],curRound:0,cur:null,done:false,lit:-1,readyLen:c.ready>0?c.ready:0};
-  R.ticks=el.querySelectorAll('.tm-tk');R.dot=el.querySelector('.tm-dotg');
+  R.ticks=el.querySelectorAll('.tm-tk');R.dot=el.querySelector('.tm-dotg');R.part=null;
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&c.sound)R.ac=new AC()}catch(e){}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){R.wl=l},function(){})}catch(e){}
-  TM.run=R;tmSheet(R);tmTick();R.iv=setInterval(tmTick,100)
+  TM.run=R;tmSheet(R);tmTick();R.iv=setInterval(tmTick,100);tmFrame()
 }
 function tmLap(R){
   if(!R||R.done||R.paused||!R.cur||R.mode!=='amrap'||R.cur.k==='ready')return;
