@@ -169,16 +169,17 @@ function supFit(){
   i.style.width=w+'px';i.style.height=Math.round(H/k)+'px';i.style.transform=k<1?'scale('+k+')':'none'
 }
 if(!window.__supFitBound){window.__supFitBound=true;window.addEventListener('resize',function(){supFit()})}
+function viewSupport(){return adminHead('Support','Bugs et demandes de support des utilisateurs.')+viewFeedbackAdmin()+'</div>'}
 function viewSettings(){
   var h=adminHead('Administration','Comptes, coachs et supervision.');
-  var tabs=[['users','Athlètes'],['coachs','Coachs'],['feedback','Tickets'],['supervision','Supervision']];
-  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():adminTab==='feedback'?viewFeedbackAdmin():viewSupervision();
+  var tabs=[['users','Athlètes'],['coachs','Coachs'],['supervision','Supervision']];
+  var body=adminTab==='users'?viewAdminUsers():adminTab==='coachs'?viewAdminCoachs():viewSupervision();
   h+='<div class="adm-layout"><nav class="adm-tabs" aria-label="Administration">'+tabs.map(function(t){return '<button type="button" data-action="adm-tab" data-id="'+t[0]+'"'+(adminTab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('')+'</nav><div class="adm-body">'+body+'</div></div>';
   return h+'</div>'
 }
 """
 sub(r"function viewSettings\(\)\{.*?\n\}\n(?=/\* ---------- Gmail)", NEWVIEW)
-lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;window.__editKind=null;if(id==='users')AU.loaded=false;if(id==='feedback')FB.list=null;render(true);return}
+lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=null;window.__editCoach=null;window.__editKind=null;if(id==='users')AU.loaded=false;render(true);return}
   if(act==='sup-role'){SUP.role=id;render(true);return}
   if(act==='sup-w'){SUP.w=id;render(true);return}
   if(act==='au-edit'){AU.edit=id;render(true);return}
@@ -196,7 +197,7 @@ lit("  if(act==='menu-toggle'){","""  if(act==='adm-tab'){adminTab=id;AU.edit=nu
   if(act==='au-del'){confirmDel('au-del:'+id,function(){auCall('delete',{id:id},'Compte supprimé. Cette adresse peut être réutilisée.')});return}
   if(act==='menu-toggle'){""")
 lit("  if(RO)return;\n  if(kind==='mail'){","  if(kind==='au-edit'){auSave(fd);return}\n  if(kind==='my-coach'){myCoachSave(fd);return}\n  if(kind==='prog-add'){progAdd();return}\n  if(kind==='review'){reviewSave(fd);return}\n  if(RO)return;\n  if(kind==='mail'){")
-lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU()}\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
+lit("  if(r==='utilisateurs')resolveNames(","  if(r==='administration'){if(lastR!=='administration')AU.loaded=false;if(adminTab==='users'&&!AU.loaded)loadAU()}\n  if(r==='support'&&lastR!=='support')FB.list=null;\n  lastR=r;\n  if(r==='utilisateurs')resolveNames(")
 lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
 .adm-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
 .adm-tabs button{text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px 12px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
@@ -234,14 +235,14 @@ lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-te
 # 13. rôles distincts : Admin (comptes) et Coach (programmation, lien d'inscription, profil public)
 lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché et niveaux d\\'accès']];",
 """function menuItems(){
-  if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès']];
+  if(window.__role==='admin')return [['Administration','administration','Comptes, coachs et accès'],['Support','support','Tickets : bugs et demandes']];
   return [['Coach','coach','Programmation des séances'],['Athlètes','utilisateurs','Mes athlètes et lien d\\'inscription'],['Programmations publiques','publiques','Ouvertes à tous'],['Mon profil coach','monprofil','Photo, programmations, avis']];
 }""")
 lit("var m=MENU.find(","var m=menuItems().find(")
 lit("'+MENU.map(function(m){","'+menuItems().map(function(m){")
 lit("var ok=acc.kind==='admin'?['coach','utilisateurs','notifications','administration','coache','records','profil']:['coache','records','profil'];",
-    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['chrono','coache','records','profil','moncoach','publiques'].concat(SETR);")
-lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():SETR.indexOf(r)>=0?viewSet(r):viewSettings()")
+    "var ok=acc.kind==='admin'?(window.__role==='admin'?['administration','support']:['coach','utilisateurs','publiques','monprofil','prs','athprofil','coache','records','profil'].concat(SETR)):['chrono','coache','records','profil','moncoach','publiques'].concat(SETR);")
+lit("r==='utilisateurs'?viewUsers():r==='notifications'?viewNotifs():viewSettings()","r==='support'?viewSupport():r==='utilisateurs'?viewUsers():r==='monprofil'?viewMyCoach():r==='publiques'?viewPublic():r==='prs'?viewAthPR():r==='athprofil'?viewAthProfile():SETR.indexOf(r)>=0?viewSet(r):viewSettings()")
 lit('<span class="eyebrow">Espace coach</span><h1>\'+t+\'</h1>','<span class="eyebrow">\'+(window.__role===\'admin\'?\'Administration\':\'Espace coach\')+\'</span><h1>\'+t+\'</h1>')
 lit("  var h=adminHead('Utilisateurs','Les personnes qui ont accès à MyFitTrack.');",
 """  var h=adminHead('Athlètes','Vos athlètes et votre lien d\\'inscription.');

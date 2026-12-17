@@ -393,3 +393,5 @@ RULES.append((r"^Suspendu depuis le (.+)$","Suspended since $1"))
 add([("Compte suspendu","Account suspended"),("Le compte est suspendu. Merci de vous rapprocher de l'administrateur.","The account is suspended. Please contact the administrator."),("OK","OK"),
 ("Compte suspendu. E-mail d'information envoyé.","Account suspended. Information email sent."),("Compte suspendu. L'e-mail d'information n'a pas pu être envoyé.","Account suspended. The information email could not be sent."),
 ("Compte réactivé. E-mail d'information envoyé.","Account reactivated. Information email sent."),("Compte réactivé. L'e-mail d'information n'a pas pu être envoyé.","Account reactivated. The information email could not be sent.")])
+
+add([("Tickets : bugs et demandes","Tickets: bugs and requests"),("Bugs et demandes de support des utilisateurs.","Users' bug reports and support requests.")])
