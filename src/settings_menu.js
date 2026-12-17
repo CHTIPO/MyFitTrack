@@ -24,10 +24,6 @@ if(!window.__setBound){window.__setBound=true;
     if(lg){e.stopPropagation();var nl=lg.getAttribute('data-id')==='en'?'en':'fr';if(nl!==window.MFT_LANG){try{localStorage.setItem('mft-lang',nl)}catch(x){}location.reload()}return}
     var ot=e.target.closest&&e.target.closest('[data-action="opt-tab"]');
     if(ot){e.stopPropagation();OPT.tab=ot.getAttribute('data-id');render(true);return}
-    var mb=e.target.closest&&e.target.closest('[data-action^="mus-"]');
-    if(mb){e.stopPropagation();musAct(mb.getAttribute('data-action'),mb.getAttribute('data-id'));return}
-    var ib=e.target.closest&&e.target.closest('[data-action^="int-"]');
-    if(ib){e.stopPropagation();intAct(ib.getAttribute('data-action'));return}
     var tkb=e.target.closest&&e.target.closest('[data-action^="tk-"]');
     if(tkb){e.stopPropagation();tkAct(tkb.getAttribute('data-action'),tkb.getAttribute('data-id'));return}
     var b=e.target.closest&&e.target.closest('[data-set]');if(!b)return;
@@ -97,7 +93,7 @@ function viewSet(r){
   return '<div class="ath-shell">'+heroHtml(title,'',null,{noTheme:true})+'<div class="ath-grid solo"><div class="g-main">'+setBack(r)+body+'</div></div></div>'
 }
 
-/* ---------- Options : langue, mode pause, synchronisation, bug, contact ---------- */
+/* ---------- Options : langue, mode pause, bug, contact ---------- */
 var FB={list:null,loading:false,tab:'bug',open:{},st:'all'};
 var TK={list:null,loading:false,f:'open',open:{}};
 var TK_ST={new:'New',taken:'Pris en charge',resolved:'Résolu'};
@@ -113,56 +109,6 @@ function pauseSection(){
    +'<button class="btn" type="submit">Enregistrer</button></form></section>';
   return h
 }
-var IG={list:null,acts:null,loading:false,busy:false};
-function intLoad(){if(!IG.list&&!IG.loading){IG.loading=true;Promise.all([window.MFT_API.integrations(),window.MFT_API.activities(8)]).then(function(r){IG.list=r[0];IG.acts=r[1];IG.loading=false;render(true)},function(){IG.list=[];IG.acts=[];IG.loading=false;render(true)})}}
-function intFmt(a){var km=a.distance_m!=null?(a.distance_m/1000).toFixed(a.distance_m>=10000?1:2).replace(/\.?0+$/,'').replace('.',window.MFT_LANG==='en'?'.':',')+' km':'';var m=a.moving_s!=null?Math.floor(a.moving_s/3600)+' h '+String(Math.floor(a.moving_s%3600/60)).padStart(2,'0'):'';return [km,m,a.avg_hr?Math.round(a.avg_hr)+' bpm':''].filter(Boolean).join(' · ')}
-var MS={pl:{},open:{},busy:false};
-var MUS=[['spotify','Spotify','Vos playlists pour vous entraîner.'],['youtube','YouTube Music','Vos playlists YouTube.']];
-function musLabel(id){return (MUS.filter(function(m){return m[0]===id})[0]||[])[1]||id}
-function musUrl(u){u=String(u||'');return /^https:\/\/(open\.spotify\.com|music\.youtube\.com)\//.test(u)?u:''}
-function musList(id){
-  var l=MS.pl[id];
-  if(!l)return '<p class="small muted">Chargement…</p>';
-  if(!l.length)return '<p class="small muted">Aucune playlist.</p>';
-  return '<ul class="act-list">'+l.map(function(x){var u=musUrl(x.url);return '<li>'+(u?'<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.name||'Playlist')+'</a>':'<b>'+esc(x.name||'Playlist')+'</b>')+(x.count!=null?'<span class="muted small">'+esc(x.count)+' titre'+(x.count>1?'s':'')+'</span>':'')+'</li>'}).join('')+'</ul>'
-}
-function syncSection(){
-  if(isCoachRole()||window.__role!=='coache')return '';
-  intLoad();
-  var L=IG.list||[],st=L.filter(function(x){return x.provider==='strava'})[0];
-  var h='<section class="panel"><div class="panel-h"><h2>Synchronisation</h2></div>'
-   +'<p class="small muted">Lecture seule. Déconnexion à tout moment.</p><ul class="sync-list">';
-  h+='<li class="sync-strava"><div><b>Strava</b><small class="muted">'+(st?'Connecté : '+esc(st.name||'compte Strava'):'Vos sorties course, vélo et natation.')+'</small></div>'
-   +(IG.list===null?'<span class="muted small">Chargement…</span>':st?'<div class="sync-act"><button type="button" class="btn-o" data-action="int-sync"'+(IG.busy?' disabled':'')+'>Synchroniser</button><button type="button" class="btn-o" data-action="int-off"'+(IG.busy?' disabled':'')+'>Déconnecter</button></div>':'<button type="button" class="btn-o" data-action="int-connect"'+(IG.busy?' disabled':'')+'>Connecter</button>')+'</li>';
-  MUS.forEach(function(m){
-    var it=L.filter(function(x){return x.provider===m[0]})[0],d=MS.busy?' disabled':'';
-    h+='<li class="sync-music"><div><b>'+esc(m[1])+'</b><small class="muted">'+(it?'Connecté : '+esc(it.name||'compte'):esc(m[2]))+'</small></div>'
-     +(IG.list===null?'<span class="muted small">Chargement…</span>':it?'<div class="sync-act"><button type="button" class="btn-o" data-action="mus-pl" data-id="'+m[0]+'" aria-expanded="'+!!MS.open[m[0]]+'"'+d+'>Playlists</button><button type="button" class="btn-o" data-action="mus-off" data-id="'+m[0]+'"'+d+'>Déconnecter</button></div>':'<button type="button" class="btn-o" data-action="mus-connect" data-id="'+m[0]+'"'+d+'>Connecter</button>')
-     +(it&&MS.open[m[0]]?'<div class="mus-pl">'+musList(m[0])+'</div>':'')+'</li>'
-  });
-  h+='</ul>';
-  if(st&&IG.acts&&IG.acts.length)h+='<h3>Dernières activités importées</h3><ul class="act-list">'+IG.acts.map(function(a){return '<li><b>'+esc(a.name||a.type||'Activité')+'</b><span class="muted small">'+esc(a.type||'')+' · '+esc(a.start_date?tkWhen(a.start_date):'')+(intFmt(a)?' · '+esc(intFmt(a)):'')+'</span></li>'}).join('')+'</ul>';
-  else if(st&&IG.acts)h+='<p class="small muted">Aucune activité pour le moment.</p>';
-  return h+'</section>'
-}
-function musLoad(id){
-  window.MFT_API.musicCall({action:'playlists',provider:id}).then(function(r){MS.pl[id]=r.playlists||[];MS.busy=false;render(true)},function(e){MS.busy=false;MS.open[id]=false;if(e&&e.reconnect){IG.list=null;IG.acts=null}toast(intErr(e));render(true)})
-}
-function musAct(act,id){
-  if(MS.busy||!/^(spotify|youtube)$/.test(id))return;
-  var lb=musLabel(id);
-  if(act==='mus-connect'){MS.busy=true;render(true);window.MFT_API.musicCall({action:'start',provider:id}).then(function(r){MS.busy=false;if(r.url){location.href=r.url;return}IG.list=null;toast(lb+' connecté.');render(true)},function(e){MS.busy=false;toast(e&&e.code==='not_configured'?lb+' n\'est pas encore configuré sur le serveur.':intErr(e));render(true)})}
-  else if(act==='mus-pl'){MS.open[id]=!MS.open[id];if(MS.open[id]){MS.pl[id]=null;MS.busy=true;render(true);musLoad(id)}else render(true)}
-  else if(act==='mus-off'){MS.busy=true;render(true);window.MFT_API.musicCall({action:'disconnect',provider:id}).then(function(){MS.busy=false;MS.open[id]=false;MS.pl[id]=null;IG.list=null;toast(lb+' déconnecté.');render(true)},function(e){MS.busy=false;toast(intErr(e));render(true)})}
-}
-function intErr(e){return (e&&e.message)||'Action impossible pour le moment.'}
-function intAct(act){
-  if(IG.busy)return;
-  if(act==='int-connect'){IG.busy=true;render(true);window.MFT_API.stravaCall({action:'start'}).then(function(r){IG.busy=false;if(r.url){location.href=r.url;return}IG.list=null;IG.acts=null;toast('Strava connecté.');render(true)},function(e){IG.busy=false;toast(e&&e.code==='not_configured'?'Strava n\'est pas encore configuré sur le serveur.':intErr(e));render(true)})}
-  else if(act==='int-sync'){IG.busy=true;render(true);window.MFT_API.stravaCall({action:'sync'}).then(function(r){IG.busy=false;IG.list=null;IG.acts=null;toast(r.imported?r.imported+' activité'+(r.imported>1?'s':'')+' synchronisée'+(r.imported>1?'s':'')+'.':'Aucune nouvelle activité.');render(true)},function(e){IG.busy=false;if(e&&e.reconnect){IG.list=null;IG.acts=null}toast(intErr(e));render(true)})}
-  else if(act==='int-off'){IG.busy=true;render(true);window.MFT_API.stravaCall({action:'disconnect',purge:true}).then(function(){IG.busy=false;IG.list=null;IG.acts=null;toast('Strava déconnecté. Les activités importées ont été supprimées.');render(true)},function(e){IG.busy=false;toast(intErr(e));render(true)})}
-}
-/* retour d'autorisation Strava (paramètres gardés par shim_supabase.js) */
 function helpSection(){
   return '<section class="panel"><div class="panel-h"><h2>Signaler un bug</h2></div>'
    +'<p class="small muted">Décrivez ce qui ne fonctionne pas et comment le reproduire. Un ticket Bug est ouvert et vous recevez un e-mail de confirmation.</p>'

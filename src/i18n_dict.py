@@ -131,10 +131,10 @@ add([
 ("Votre disponibilité est affichée sur votre profil coach, visible par les athlètes.","Your availability is shown on your coach profile, visible to athletes."),
 ("Jusqu'au (facultatif)","Until (optional)"),("Précision (facultatif)","Details (optional)"),("Ex. : de retour le 5 janvier","E.g. back on January 5"),("Ex. : tendinite au genou, reprise douce","E.g. knee tendonitis, gentle return"),
 ("Mode pause enregistré.","Pause mode saved."),("Mode pause désactivé.","Pause mode turned off."),("Date invalide.","Invalid date."),
-("Synchronisation","Sync"),("Bientôt disponible","Coming soon"),("Importer vos activités de course, vélo et natation.","Import your running, cycling and swimming activities."),
-("Récupérer vos entraînements et votre fréquence cardiaque.","Retrieve your workouts and heart rate."),("Synchroniser vos séances depuis l'iPhone et l'Apple Watch.","Sync your sessions from iPhone and Apple Watch."),
-("Synchroniser vos séances depuis Android.","Sync your sessions from Android."),("Importer vos séances Polar.","Import your Polar sessions."),("Apple Santé","Apple Health"),
-("Liez vos applications pour importer automatiquement vos activités. Les connexions ne sont pas encore disponibles : aucune donnée n'est envoyée ni reçue pour le moment.","Link your apps to import your activities automatically. Connections are not available yet: no data is sent or received for now."),
+
+
+
+
 ("Signaler un bug","Report a bug"),("Décrivez ce qui ne fonctionne pas et comment le reproduire.","Describe what isn't working and how to reproduce it."),("Ex. : impossible d'enregistrer un record","E.g. unable to save a record"),
 ("Que s'est-il passé ? Que deviez-vous voir ?","What happened? What should you have seen?"),("Joindre la page et le navigateur utilisés (aide à corriger plus vite)","Attach the page and browser used (helps fix it faster)"),
 ("Envoyer le signalement","Send report"),("Signalement envoyé, merci !","Report sent, thank you!"),("Contacter le développeur","Contact the developer"),
@@ -193,7 +193,7 @@ add([
 ("Ce compte n'a pas accès à l'administration.","This account has no access to administration."),
 ("Votre compte est créé. Votre coach doit l'associer à votre profil avant que vous puissiez accéder à vos séances.","Your account has been created. Your coach must link it to your profile before you can access your sessions."),
 ("Revenez sur cette page après sa validation.","Come back to this page after it is validated."),("Récupération des séances et des records.","Retrieving sessions and records."),
-("Réessayez dans un instant.","Try again in a moment."),("Action impossible pour le moment.","Action not possible right now."),("Refusé","Refused"),("Demande refusée.","Request refused."),
+("Réessayez dans un instant.","Try again in a moment."),("Refusé","Refused"),("Demande refusée.","Request refused."),
 ("Écriture refusée : votre niveau d'accès ne le permet pas.","Write refused: your access level doesn't allow it."),("Chargement des comptes impossible.","Unable to load accounts."),
 ("Démonstration : données fictives, rien n'est enregistré.","Demo: fictional data, nothing is saved."),("Installer l'application","Install the app"),
 ("Ouvrez le menu ⋮ du navigateur, puis « Installer l'application » (ou « Ajouter à l'écran d'accueil »). Si l'option est grisée, rechargez la page une fois, puis réessayez.","Open the browser's ⋮ menu, then “Install app” (or “Add to home screen”). If the option is greyed out, reload the page once, then try again."),
@@ -249,7 +249,7 @@ RULES = [
 
 add([("lecture seule","read-only"),("https://www.instagram.com/votre-compte","https://www.instagram.com/your-account"),("https://www.facebook.com/votre-page","https://www.facebook.com/your-page"),
 ("https://www.linkedin.com/in/votre-profil","https://www.linkedin.com/in/your-profile"),("https://votre-site.fr","https://your-site.com")])
-add([("Accès accordé.","Access granted."),("Accès mis à jour.","Access updated."),("Action impossible.","Action not possible."),("Enregistrement impossible.","Saving not possible."),
+add([("Accès accordé.","Access granted."),("Accès mis à jour.","Access updated."),("Action impossible.","Action not possible."),
 ("Envoi impossible.","Sending not possible."),("Retrait impossible.","Removal not possible."),("Suppression impossible.","Deletion not possible."),("Message trop court","Message too short")])
 RULES.append((r"^Accès donné à (.+)$","Access given to $1"))
 add([("lun","Mon"),("mar","Tue"),("mer","Wed"),("jeu","Thu"),("ven","Fri"),("sam","Sat"),("dim","Sun")])
@@ -304,30 +304,25 @@ add([("Tous les états","All statuses"),("Filtrer par état","Filter by status")
 add([("Se souvenir de moi","Remember me"),
 ("Vous reste connecté et retient votre e-mail sur cet appareil. Le mot de passe n'est jamais enregistré par l'application : votre navigateur peut le proposer.","Keeps you signed in and remembers your email on this device. The app never stores your password: your browser may offer to save it.")])
 add([
-("Liez vos applications pour importer vos activités. Seules vos activités sont lues (aucune publication), et vous pouvez vous déconnecter à tout moment.","Link your apps to import your activities. Only your activities are read (nothing is published) and you can disconnect at any time."),
-("Importer vos activités de course, vélo et natation.","Import your running, cycling and swimming activities."),
-("Connecter","Connect"),("Synchroniser","Sync"),("Déconnecter","Disconnect"),("Indisponible","Unavailable"),("pas encore synchronisé","not synced yet"),
-("Garmin ne donne accès à son API qu'aux entreprises agréées : la connexion directe n'est pas possible pour le moment.","Garmin only gives API access to approved companies: a direct connection is not possible for now."),
-("Apple Santé n'est lisible que par une application iPhone native : impossible depuis une application web.","Apple Health can only be read by a native iPhone app: not possible from a web app."),
-("Health Connect n'est lisible que par une application Android native : impossible depuis une application web.","Health Connect can only be read by a native Android app: not possible from a web app."),
-("Astuce : Garmin Connect et l'Apple Watch peuvent envoyer leurs activités vers Strava, qui les transmet ensuite ici.","Tip: Garmin Connect and Apple Watch can send their activities to Strava, which then passes them on here."),
-("Dernières activités importées","Latest imported activities"),
-("Aucune activité importée pour le moment. Touchez « Synchroniser ».","No imported activity yet. Tap “Sync”."),
-("Strava connecté.","Strava connected."),("Strava connecté. Touchez « Synchroniser » pour importer vos activités.","Strava connected. Tap “Sync” to import your activities."),
-("Strava déconnecté. Les activités importées ont été supprimées.","Strava disconnected. Imported activities have been deleted."),
-("Strava n'est pas encore configuré sur le serveur.","Strava is not configured on the server yet."),
-("Connexion Strava annulée.","Strava connection cancelled."),("Aucune nouvelle activité.","No new activity."),
-("Action impossible pour le moment.","Action not possible right now."),
-("Autorisation expirée ou invalide, recommencez.","Authorization expired or invalid, please try again."),
-("Autorisez l'accès à vos activités pour que la synchronisation fonctionne.","Allow access to your activities so syncing can work."),
-("Strava a refusé la connexion.","Strava refused the connection."),("Strava n'est pas connecté.","Strava is not connected."),
-("La connexion Strava a expiré, reconnectez-vous.","The Strava connection expired, please reconnect."),
-("Strava limite les requêtes, réessayez dans quelques minutes.","Strava is rate-limiting requests, try again in a few minutes."),
-("Strava est indisponible pour le moment.","Strava is unavailable right now."),("Enregistrement impossible.","Could not save."),
-])
-RULES.extend([
- (r"^Connecté : ([^·]+)$","Connected: $1"),(r"^dernière synchronisation (.*)$","last sync $1"),
- (r"^1 activité synchronisée\.$","1 activity synced."),(r"^(\d+) activités synchronisées\.$","$1 activities synced."),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ])
 add([
  ("Chronomètre","Timer"),("Minuteur","Countdown"),("← Retour","← Back"),("Démarrer","Start"),
@@ -366,8 +361,5 @@ RULES.extend([(r"^Allure à ([\d,]+) % de la VMA$","Pace at $1% of MAS"),(r"^\((
 add([("Aide et support","Help and support")])
 add([("Chrono","Timer")])
 add([("Nom, description, mots-clés","Name, description, keywords")])
-add([("Lecture seule. Déconnexion à tout moment.","Read-only. Disconnect at any time."),("Vos sorties course, vélo et natation.","Your runs, rides and swims."),
- ("Vos playlists pour vous entraîner.","Your playlists for training."),("Vos playlists YouTube.","Your YouTube playlists."),("Playlists","Playlists"),
- ("Aucune playlist.","No playlists."),("Aucune activité pour le moment.","No activity yet."),("Playlist","Playlist")])
-RULES.extend([(r"^(\d+) titres?$","$1 track(s)"),(r"^(Spotify|YouTube Music) connecté\.$","$1 connected."),(r"^(Spotify|YouTube Music) déconnecté\.$","$1 disconnected."),
- (r"^(Spotify|YouTube Music) n'est pas encore configuré sur le serveur\.$","$1 is not configured on the server yet."),(r"^Connexion (Spotify|YouTube Music) annulée\.$","$1 connection cancelled.")])
+
+add([("Déconnecter","Disconnect"),("Enregistrement impossible.","Could not save."),("Action impossible pour le moment.","Action not possible right now.")])

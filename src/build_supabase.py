@@ -447,7 +447,6 @@ html.tm-open,html.tm-open body{overflow:hidden}
 .au-form label.chk{flex-direction:row;align-items:flex-start;gap:10px}.au-form label.chk input{margin-top:3px;flex:none}
 .seg.seg2{grid-template-columns:repeat(2,1fr)}
 .remember{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-weight:600;cursor:pointer}.remember input{width:20px;height:20px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--accent)}
-.sync-act{display:flex;gap:8px;flex-wrap:wrap}.act-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.act-list li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .tk-bar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.tk-bar .seg{flex:1 1 280px;width:auto;min-width:0;margin:0}
 .tk-filter{flex:0 0 auto;width:auto;min-width:170px;font:inherit;font-weight:600;padding:0 14px;min-height:51px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
 .tk-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0}
@@ -461,10 +460,6 @@ html.tm-open,html.tm-open body{overflow:hidden}
 .tk-form label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .tk-st{display:flex;gap:8px}
 .pause-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
-.sync-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.sync-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
-.sync-list li>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}
-.sync-list button[disabled]{opacity:.55;cursor:not-allowed}
 .au-form textarea{width:100%;min-height:110px;resize:vertical;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .fb-list{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:12px}
 .fb{padding:14px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
