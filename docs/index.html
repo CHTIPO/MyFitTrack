@@ -1242,7 +1242,8 @@ function viewMonCoach(){
 var CP={open:false,coaches:null,progs:null,q:'',busy:false,t:0};
 function heroAv(a){
   var rt=(location.hash||'').replace(/^#/,'');
-  if(ACC.kind==='admin'||RO||(rt&&rt!=='coache'))return '<span class="avatar sm hero-av" aria-hidden="true">'+esc(initials(a?a.name:''))+'</span>';
+  if(window.__role==='coache'&&ACC.kind!=='admin'&&!RO&&rt&&rt!=='coache')return '<span aria-hidden="true"></span>';
+  if(ACC.kind==='admin'||RO)return '<span class="avatar sm hero-av" aria-hidden="true">'+esc(initials(a?a.name:''))+'</span>';
   var c=window.__coachCard;
   return '<button type="button" class="avatar sm hero-av hero-av-b" data-action="cpick-open" aria-label="Changer de coach ou de programmation" title="Coach et programmation">'+esc(c?initials(c.name):'+')+'</button>'
 }
