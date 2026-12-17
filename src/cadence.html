@@ -657,7 +657,7 @@ function bottomBar(r){
   return '<nav class="bar" aria-label="Navigation athlète">'+items.map(function(i){return '<a href="#'+i[0]+'"'+(r===i[0]?' aria-current="page"':'')+'>'+i[2]+'<span>'+i[1]+'</span></a>'}).join('')+'</nav>'
 }
 function wodCard(s){
-  var late=!s.done&&s.date<today(),open=rateOpen===s.id,nrec=groups(s.athleteId).length;
+  var late=!s.done&&s.date<today(),open=rateOpen===s.id;
   var h='<article class="wod"><div class="wod-h"><h3>'+esc(s.title||'Séance')+'</h3>'+'</div>';
   h+=blocksHtml(s);
   if(s.note)h+='<p class="note"><b>Coach :</b> '+rt(s.note,s).html+'</p>';

@@ -115,7 +115,6 @@ function athleteCardHtml(a){
    +'<div class="cp-id"><h2>'+esc(nm)+'</h2><div class="cp-sub">'+esc((a&&a.sport)||'Athlète')+'</div></div></div><div class="cp-body">';
   if(own&&p.bio)h+='<p class="cp-bio">'+esc(p.bio)+'</p>';
   if(a&&a.goal)h+='<p class="note"><b>Objectif :</b> '+esc(a.goal)+'</p>';
-  if(a)h+='<div class="stats"><div><b class="num">'+doneList(a.id).length+'</b><span>séances faites</span></div><div><b class="num">'+upcoming(a.id).length+'</b><span>à venir</span></div><div><b class="num">'+groups(a.id).length+'</b><span>records suivis</span></div></div>';
   return h+'</div></article>'
 }
 function athleteEditHtml(){
