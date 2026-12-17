@@ -2069,6 +2069,7 @@ function tmStart(mode){
 function tmIcSound(on){return on?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>'}
 function tmRun(mode,c){
   tmClose();
+  if(mode==='minuteur')c=Object.assign({},c,{ready:0});
   var segs=tmSegs(mode,c),el=document.createElement('div'),ticks='';
   for(var i=0;i<60;i++){ticks+='<line class="tm-tk" x1="0" y1="-146" x2="0" y2="-'+(i%5===0?'130':'134')+'" transform="rotate('+(i*6)+')"/>'}
   el.className='tm-run';el.setAttribute('role','dialog');el.setAttribute('aria-label',TM_MODES[mode].name);
