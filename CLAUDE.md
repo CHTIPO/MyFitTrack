@@ -166,6 +166,7 @@ Cette longue session (les items successifs sur un même sujet sont fusionnés : 
 113. **Règle de version étendue aux bugs** : +0,10 par bug corrigé (sécurité : +0,01 comme avant). Aucun changement de version à ce stade (reste 1.05). Pas de code modifié.
 114. Création de `bugs_patch.md` (privé, dans `.gitignore`, droits 600) : une ligne par bug corrigé, sans la méthode ; vide pour l'instant.
 115. **Sauvegarde des journaux privés dans le projet Claude « Coaching APP »** (`claude/security_patch.md`, `claude/bugs_patch.md`, via l'outil Projects). **Règle : à chaque ajout dans l'un de ces fichiers, réécrire aussi la copie du projet (`project_write`, contenu complet).** Copie sur le PC de l'utilisateur (`D:\Claude`) demandée mais impossible pour l'instant (pont `remote-devices` non connecté) : à refaire quand l'appareil est joignable.
+116. **Copie de `CLAUDE.md` dans le projet Claude « Coaching APP »** (`claude/CLAUDE.md`). **Règle : à chaque mise à jour de ce fichier, réécrire aussi la copie du projet** (en plus de `security_patch.md` / `bugs_patch.md`, item 115). Copie sur le PC (`D:\\Claude`) toujours impossible tant que le pont `remote-devices` n'est pas connecté.
 
 ## 7. Points ouverts / à savoir
 - Tout a été testé en **mode démo uniquement** ; pas de test réel contre Supabase (lectures/écritures, upload d'images, e-mails de l'Edge Function, appareils réels). À signaler à l'utilisateur à chaque livraison.
