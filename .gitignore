@@ -7,3 +7,5 @@ backups/
 node_modules/
 __pycache__/
 *.pyc
+
+security_patch.md
