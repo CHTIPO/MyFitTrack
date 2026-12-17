@@ -73,7 +73,7 @@ function viewSet(r){
   else if(r==='tickets')body=myTicketsHtml();
   else if(r==='apropos')body='<section class="panel set-text"><div class="panel-h"><h2>MyFitTrack</h2></div>'
     +'<p>MyFitTrack est un carnet de coaching : les coachs programment des séances, les athlètes les suivent et enregistrent leurs records.</p>'
-    +'<ul class="set-list"><li><b>Version</b> 1.0 (actuellement en production).</li><li><b>Espaces</b> Coach, athlète et records.</li><li><b>Installation</b> L\'application s\'installe sur téléphone, tablette ou ordinateur (PWA).</li><li><b>Hébergement</b> Site : GitHub Pages. Données : Supabase (Europe).</li></ul>'
+    +'<ul class="set-list"><li><b>Version</b> 1.0</li><li><b>Espaces</b> Coach, athlète et records.</li><li><b>Installation</b> L\'application s\'installe sur téléphone, tablette ou ordinateur (PWA).</li><li><b>Hébergement</b> Site : GitHub Pages. Données : Supabase (Europe).</li></ul>'
     +'<p class="small muted">Application gratuite, développée et maintenue à titre personnel.</p></section>';
   else if(r==='cgu')body='<section class="panel set-text"><div class="panel-h"><h2>Conditions d\'utilisation</h2></div>'
     +'<p>MyFitTrack est un outil de suivi sportif. Les séances et conseils publiés par les coachs n\'ont pas valeur d\'avis médical : consultez un professionnel de santé avant de reprendre ou d\'intensifier une activité physique. Chaque utilisateur est responsable des contenus qu\'il publie et s\'engage à ne rien publier d\'illicite, d\'offensant ou qui porte atteinte à autrui. Un compte peut être suspendu en cas d\'abus. L\'application est fournie « en l\'état », sans garantie de disponibilité continue.</p></section>'

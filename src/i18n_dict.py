@@ -124,7 +124,7 @@ add([
 
 # ---- réglages
 add([
-("Modifier mon profil","Edit my profile"),("Changer mon mot de passe","Change my password"),("À propos de MyFitTrack","About MyFitTrack"),("Version","Version"),("1.0 (actuellement en production).","1.0 (currently in production)."),("CGU et confidentialité","Terms and privacy"),
+("Modifier mon profil","Edit my profile"),("Changer mon mot de passe","Change my password"),("À propos de MyFitTrack","About MyFitTrack"),("Version","Version"),("CGU et confidentialité","Terms and privacy"),
 ("Supprimer mon compte","Delete my account"),("Apparence","Appearance"),("Thème","Theme"),("Auto","Auto"),("Clair","Light"),("Sombre","Dark"),("Auto suit le réglage de votre appareil.","Auto follows your device setting."),
 ("Langue","Language"),("Français","Français"),("English","English"),
 ("La langue est enregistrée sur cet appareil. Les contenus écrits par les coachs et les athlètes (séances, descriptions, avis) ne sont pas traduits.","The language is saved on this device. Content written by coaches and athletes (sessions, descriptions, reviews) is not translated."),
