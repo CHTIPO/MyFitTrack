@@ -395,3 +395,6 @@ add([("Compte suspendu","Account suspended"),("Le compte est suspendu. Merci de 
 ("Compte réactivé. E-mail d'information envoyé.","Account reactivated. Information email sent."),("Compte réactivé. L'e-mail d'information n'a pas pu être envoyé.","Account reactivated. The information email could not be sent.")])
 
 add([("Tickets : bugs et demandes","Tickets: bugs and requests"),("Bugs et demandes de support des utilisateurs.","Users' bug reports and support requests.")])
+add([("+ Ajouter un WOD","+ Add a WOD"),("Type de WOD","WOD type"),("Paramètres du chrono","Timer settings"),("Durée","Duration"),("Temps limite","Time cap"),("0 = sans limite","0 = no limit"),("Toutes les","Every"),("Nombre de tours","Number of rounds"),("Travail","Work"),("Repos","Rest")])
+RULES.append((r"^Paramètres du chrono · (.+)$","Timer settings · $1"))
+RULES.append((r"^Bloc (\d+) · WOD (.+)$","Block $1 · WOD $2"))

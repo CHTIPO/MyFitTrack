@@ -194,11 +194,69 @@ function tmLap(R){
   R.el.querySelector('.tm-last').textContent='Dernier tour : '+tmClock(lap.split);
   tmSheet(R);try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}
 }
+
+/* ---------- WOD dans les séances : choix AMRAP / EMOM / FOR TIME / TABATA, paramètres, envoi vers le chrono ---------- */
+var WODS={},WSEQ=0,WP=false,WOD_ORDER=['amrap','emom','fortime','tabata'];
+function tmInt(v,min,max,def){v=parseInt(v,10);if(isNaN(v))v=def;return Math.max(min,Math.min(max,v))}
+function wodClean(w){
+  if(!w||typeof w!=='object'||!TM_MODES[w.type]||w.type==='minuteur')return null;
+  var t=w.type,p=w.p&&typeof w.p==='object'?w.p:{},d=TM_DEF[t],o;
+  if(t==='amrap'){o={min:tmInt(p.min,0,180,d.min),sec:tmInt(p.sec,0,59,0)};if(o.min*60+o.sec<1)o={min:d.min,sec:0}}
+  else if(t==='fortime')o={cap:tmInt(p.cap,0,180,0)};
+  else if(t==='emom'){var iv=p.ivm!=null||p.ivs!=null?tmInt(p.ivm,0,60,1)*60+tmInt(p.ivs,0,59,0):tmInt(p.iv,1,3600,60);o={iv:iv<1?60:iv,rounds:tmInt(p.rounds,1,99,10)}}
+  else o={work:tmInt(p.work,1,600,20),rest:tmInt(p.rest,0,600,10),rounds:tmInt(p.rounds,1,99,8)};
+  return {type:t,p:o}
+}
+function wodDraft(w){
+  var c=wodClean(w);if(!c)return null;
+  if(c.type==='emom')c.p={ivm:Math.floor(c.p.iv/60),ivs:c.p.iv%60,rounds:c.p.rounds};
+  return c
+}
+function wodNew(t){var d=TM_DEF[t];return wodDraft({type:t,p:d})}
+function wodCfg(w){var c=tmCfg();c[w.type]=Object.assign({},TM_DEF[w.type],w.p);return c}
+function wodPlain(html){try{return new DOMParser().parseFromString('<body>'+html+'</body>','text/html').body.textContent||''}catch(e){return ''}}
+/* bouton affiché dans une séance : html = lignes du WOD (HTML déjà échappé) */
+function wodBtn(w,lines){
+  var c=wodClean(w);if(!c)return '';
+  if(WSEQ>3000){WODS={};WSEQ=0}
+  var key='w'+(++WSEQ);
+  WODS[key]={w:c,text:(lines||[]).map(wodPlain).filter(function(x){return x.trim()}).join('\n').slice(0,1500)};
+  return '<button type="button" class="wod-go" data-action="tm-wod" data-id="'+key+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>'+esc(TM_MODES[c.type].name)+' · '+esc(tmTotalLabel(c.type,wodCfg(c)))+'</span></button>'
+}
+window.MFT_wodBtn=function(w,lines){return wodBtn(w,lines)};
+function wodBx(i,f,val,max,unit){return '<label class="wp-bx"><input type="number" inputmode="numeric" min="0" max="'+max+'" value="'+esc(val)+'" data-wodp="'+f+'" data-i="'+i+'" aria-label="'+unit+'"><span>'+unit+'</span></label>'}
+function wodFields(b,i){
+  var w=b.wod;if(!w)return '';var p=w.p||{},r='';
+  if(w.type==='amrap')r='<div class="wp-row"><b>Durée</b>'+wodBx(i,'min',p.min,180,'min')+wodBx(i,'sec',p.sec,59,'s')+'</div>';
+  else if(w.type==='fortime')r='<div class="wp-row"><b>Temps limite</b>'+wodBx(i,'cap',p.cap,180,'min')+'<span class="small muted">0 = sans limite</span></div>';
+  else if(w.type==='emom')r='<div class="wp-row"><b>Toutes les</b>'+wodBx(i,'ivm',p.ivm,60,'min')+wodBx(i,'ivs',p.ivs,59,'s')+'</div><div class="wp-row"><b>Nombre de tours</b>'+wodBx(i,'rounds',p.rounds,99,'rounds')+'</div>';
+  else r='<div class="wp-row"><b>Travail</b>'+wodBx(i,'work',p.work,600,'s')+'<b>Repos</b>'+wodBx(i,'rest',p.rest,600,'s')+'</div><div class="wp-row"><b>Nombre de tours</b>'+wodBx(i,'rounds',p.rounds,99,'rounds')+'</div>';
+  return '<div class="wod-par"><span class="eyebrow">Paramètres du chrono · '+esc(TM_MODES[w.type].name)+'</span>'+r+'</div>'
+}
+function wodAddHtml(){
+  return '<button type="button" class="btn-o wide" data-action="tm-wodtog" aria-expanded="'+WP+'">+ Ajouter un WOD</button>'
+    +(WP?'<div class="wod-pick" role="group" aria-label="Type de WOD">'+WOD_ORDER.map(function(k){return '<button type="button" class="chip-btn" data-action="tm-wodadd" data-id="'+k+'">'+TM_MODES[k].name+'</button>'}).join('')+'</div>':'')
+}
+document.addEventListener('input',function(e){
+  var t=e.target;if(!t||!t.dataset||!t.dataset.wodp||!draft)return;
+  var b=draft.blocks[+t.dataset.i];if(b&&b.wod)b.wod.p[t.dataset.wodp]=t.value
+},true);
 function tmAct(act,id){
   var R=TM.run;
   if(act==='tm-pick'){TM.mode=TM_MODES[id]?id:null;render(true)}
   else if(act==='tm-back'){TM.mode=null;render(true)}
   else if(act==='tm-start'){tmStart(TM.mode)}
+  else if(act==='tm-wodtog'){WP=!WP;render(true)}
+  else if(act==='tm-wodadd'){
+    if(WOD_ORDER.indexOf(id)<0)return;
+    var dr=getDraft();dr.blocks.push({name:TM_MODES[id].name,ex:'',bnote:'',wod:wodNew(id)});lastBlk=dr.blocks.length-1;WP=false;render(true);
+    setTimeout(function(){var el=document.getElementById('bx-'+(dr.blocks.length-1));if(el)el.focus()},0)
+  }
+  else if(act==='tm-wod'){
+    var we=WODS[id];if(!we)return;
+    var wc=wodCfg(we.w);wc.notes=Object.assign({},wc.notes);if(we.text)wc.notes[we.w.type]=we.text;else delete wc.notes[we.w.type];
+    tmRun(we.w.type,wc);if(TM.run&&we.text)tmAct('tm-sheet')
+  }
   else if(act==='tm-notes-edit'){var ed=document.querySelector('.tm-notes-ed'),bt=document.querySelector('.tm-notes-btn');if(ed){ed.hidden=!ed.hidden;if(bt)bt.setAttribute('aria-expanded',String(!ed.hidden));if(!ed.hidden){var ta=document.getElementById('tm-notes');if(ta)ta.focus()}}}
   else if(act==='tm-sheet'&&R){var sh=R.el.querySelector('.tm-sheetp'),op=sh.hidden;sh.hidden=!op;R.el.classList.toggle('tm-sheeton',op);var tg=R.el.querySelector('.tm-tog');tg.setAttribute('aria-expanded',String(op));tg.querySelector('span').textContent=op?'Cache l\'entraînement':'Affiche l\'entraînement';var ic=tg.querySelector('svg path');if(ic)ic.setAttribute('d',op?'m6 9 6 6 6-6':'m6 15 6-6 6 6')}
   else if(act==='tm-lap'&&R){tmLap(R)}

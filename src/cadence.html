@@ -522,11 +522,12 @@ function blocksHtml(s){
     var key=s.id+':'+i,open=!!advOpen[key];
     out+='<div class="blk-view">'+(b.name?'<h4 class="blk-name">'+esc(b.name)+'</h4>':'')
       +(b.exercises&&b.exercises.length?'<ul class="ex">'+b.exercises.map(function(x){return '<li>'+rt(x,s).html+'</li>'}).join('')+'</ul>':'')
+      +(b.wod?wodBtn(b.wod,(b.exercises||[]).map(function(x){return rt(x,s).html})):'')
       +(b.note?'<button type="button" class="adv-btn" data-action="adv-toggle" data-id="'+esc(key)+'" aria-expanded="'+open+'"><span>Conseil du coach</span><b aria-hidden="true">'+(open?'−':'+')+'</b></button>'+(open?'<p class="note adv">'+rt(b.note,s).html+'</p>':''):'')+'</div>'
   });
   return out
 }
-function newBlock(){return {name:'',ex:'',bnote:''}}
+function newBlock(){return {name:'',ex:'',bnote:'',wod:null}}
 function getDraft(){
   if(!draft)draft={id:null,title:'',note:'',round:2.5,blocks:[newBlock()]};
   return draft
@@ -548,17 +549,18 @@ function composer(a){
     +'<form data-form="session"><label>Titre de la séance<input id="d-title" data-input="draft" data-f="title" value="'+esc(d.title)+'" required maxlength="80" autocomplete="off" placeholder="Jambes lourdes"></label>'
     +'<datalist id="blk-names"><option value="Échauffement"><option value="Force"><option value="Technique"><option value="WOD"><option value="Accessoires"><option value="Retour au calme"></datalist>';
   d.blocks.forEach(function(b,i){
-    h+='<div class="blk"><div class="blk-h"><b>Bloc '+(i+1)+'</b><div class="blk-tools">'
+    h+='<div class="blk'+(b.wod?' blk-wod':'')+'"><div class="blk-h"><b>Bloc '+(i+1)+(b.wod?' · WOD '+esc(TM_MODES[b.wod.type].name):'')+'</b><div class="blk-tools">'
       +'<button type="button" class="mini" data-action="blk-up" data-id="'+i+'" aria-label="Monter le bloc"'+(i===0?' disabled':'')+'>↑</button>'
       +'<button type="button" class="mini" data-action="blk-down" data-id="'+i+'" aria-label="Descendre le bloc"'+(i===n-1?' disabled':'')+'>↓</button>'
       +(n>1?'<button type="button" class="link del" data-action="blk-del" data-id="'+i+'">Supprimer</button>':'')+'</div></div>'
       +'<label>Nom du bloc<input id="bn-'+i+'" list="blk-names" data-input="draft" data-f="name" data-i="'+i+'" value="'+esc(b.name)+'" maxlength="60" autocomplete="off" placeholder="Échauffement, Force, WOD…"></label>'
+      +wodFields(b,i)
       +'<div class="fld"><div class="fld-h"><label for="bx-'+i+'">Exercices (un par ligne)</label><button type="button" class="chip-btn'+(varOpen===i?' on':'')+'" data-action="var-toggle" data-id="'+i+'" aria-expanded="'+(varOpen===i)+'">Variable</button></div>'
       +'<textarea id="bx-'+i+'" data-blk="'+i+'" data-input="draft" data-f="ex" data-i="'+i+'" placeholder="Back squat 5×5 à 80% @1_RM_BACKSQUAT&#10;Fentes marchées 3×12">'+esc(b.ex)+'</textarea>'
       +(varOpen===i?varsBox(a):'')+'<div class="preview" id="bp-'+i+'"></div></div>'
       +'<label>Conseil du coach<input data-input="draft" data-f="bnote" data-i="'+i+'" value="'+esc(b.bnote)+'" maxlength="200" autocomplete="off" placeholder="Repos de 2 min entre les séries"></label></div>'
   });
-  h+='<button type="button" class="btn-o wide" data-action="blk-add">+ Ajouter un bloc</button>'
+  h+='<button type="button" class="btn-o wide" data-action="blk-add">+ Ajouter un bloc</button>'+wodAddHtml()
     +'<div class="row"><label>Consigne générale<input data-input="draft" data-f="note" value="'+esc(d.note)+'" maxlength="200" autocomplete="off" placeholder="Hydratez-vous bien"></label>'
     +'<label>Arrondi des charges<select id="d-round" data-change="draft-round">'+[['0.5','0,5 kg'],['1','1 kg'],['2.5','2,5 kg'],['5','5 kg']].map(function(o){return '<option value="'+o[0]+'"'+(parseFloat(o[0])===d.round?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label></div>'
     +'<div class="wod-actions"><button class="btn" type="submit">'+(d.id?'Enregistrer':'Envoyer la séance')+'</button>'+(d.id?'<button type="button" class="btn-g" data-action="edit-cancel">Annuler</button>':'')+'</div></form></section>';
@@ -1067,7 +1069,7 @@ document.addEventListener('click',function(e){
   }
   else if(act==='edit-session'){
     var es=S.sessions.find(function(x){return x.id===id});if(!es)return;
-    draft={id:es.id,title:es.title||'',note:es.note||'',round:es.round||2.5,blocks:blocksOf(es).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n'),bnote:b.note||''}})};
+    draft={id:es.id,title:es.title||'',note:es.note||'',round:es.round||2.5,blocks:blocksOf(es).map(function(b){return {name:b.name||'',ex:(b.exercises||[]).join('\n'),bnote:b.note||'',wod:wodDraft(b.wod)}})};
     dayISO=es.date;varOpen=null;render(true);
     setTimeout(function(){var c=document.getElementById('composer');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},0)
   }
@@ -1183,7 +1185,7 @@ document.addEventListener('submit',function(e){
     if(!sel.coach||!draft)return;
     var dd=draft,stitle=(dd.title||'').trim();
     if(!stitle){toast('Donnez un titre à la séance.');return}
-    var blocks=dd.blocks.map(function(b){return {name:(b.name||'').trim(),exercises:(b.ex||'').split('\n').map(function(x){return x.trim()}).filter(Boolean),note:(b.bnote||'').trim()}}).filter(function(b){return b.name||b.exercises.length||b.note});
+    var blocks=dd.blocks.map(function(b){var bo={name:(b.name||'').trim(),exercises:(b.ex||'').split('\n').map(function(x){return x.trim()}).filter(Boolean),note:(b.bnote||'').trim()},wc=wodClean(b.wod);if(wc)bo.wod=wc;return bo}).filter(function(b){return b.name||b.exercises.length||b.note});
     if(!blocks.some(function(b){return b.exercises.length})){toast('Ajoutez au moins un exercice.');return}
     var old=dd.id?S.sessions.find(function(x){return x.id===dd.id}):null;
     var ns=Object.assign({},old||{done:false},{id:old?old.id:uid(),athleteId:sel.coach,date:dayISO||today(),title:stitle,note:(dd.note||'').trim(),round:dd.round||2.5,blocks:blocks,createdAt:old?old.createdAt:Date.now()});
