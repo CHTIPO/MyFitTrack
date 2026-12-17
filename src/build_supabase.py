@@ -230,7 +230,7 @@ lit("@media (prefers-reduced-motion:reduce)",""".adm-layout{display:grid;grid-te
 .coach-card{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .coach-card span{font-size:13px}
 #auth .seg{display:flex;gap:6px}#auth .seg button{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}#auth .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
-@media (max-width:720px){.adm-layout{grid-template-columns:minmax(0,1fr)}.adm-tabs{flex-direction:row;overflow-x:auto;position:static}.adm-tabs button{white-space:nowrap}}
+@media (max-width:720px){.adm-layout{grid-template-columns:minmax(0,1fr)}.adm-tabs{flex-direction:row;flex-wrap:wrap;overflow:visible;position:static}.adm-tabs button{white-space:nowrap}}
 @media (prefers-reduced-motion:reduce)""")
 # 13. rôles distincts : Admin (comptes) et Coach (programmation, lien d'inscription, profil public)
 lit("var MENU=[['Utilisateurs','utilisateurs','Accès et rôles'],['Coach','coach','Programmation des séances'],['Administration','administration','Vue coaché et niveaux d\\'accès']];",
@@ -359,6 +359,7 @@ lit(".mem{flex-wrap:wrap}",""".sr{position:absolute;width:1px;height:1px;overflo
 .rc-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.rc-tabs::-webkit-scrollbar,.rc-chips::-webkit-scrollbar{display:none}
 .rc-tabs button{flex:none;padding:10px 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .rc-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+@media(max-width:560px){.rc-tabs{flex-wrap:wrap;overflow:visible}}
 .rc-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .rc-chip{flex:none;padding:9px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid color-mix(in srgb,var(--c,var(--ink)) 35%,transparent);background:color-mix(in srgb,var(--c,var(--ink)) 14%,transparent);color:var(--c,var(--ink))}
 .rc-chip.all{--c:var(--ink)}.rc-chip[aria-pressed="true"]{background:var(--c);color:var(--surface);border-color:var(--c)}
