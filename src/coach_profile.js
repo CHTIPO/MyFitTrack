@@ -288,7 +288,15 @@ function pubResHtml(){
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
 var PROG_LV={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
 function progList(){return S.athletes.filter(function(x){return x.program}).sort(function(x,y){return (x.name||'').localeCompare(y.name||'','fr')})}
-function progPerWeek(aid){return window.MFT_perWeek(sessionsOf(aid))}
+/* séances (jours distincts) de la semaine affichée (celle de dayISO) */
+function progWeekLbl(aid){
+  var ws=weekStart(dayISO),we=addDays(ws,6),days={};
+  sessionsOf(aid).forEach(function(s){if(s.date&&s.date>=ws&&s.date<=we)days[s.date]=1});
+  var n=Object.keys(days).length;
+  if(ws===weekStart(today()))return n?n+' séance'+(n>1?'s':'')+' cette semaine':'Aucune séance cette semaine';
+  var d=new Date(ws+'T12:00:00').toLocaleDateString(window.MFT_LOCALE||'fr-FR',{day:'numeric',month:'short'});
+  return (n?n+' séance'+(n>1?'s':''):'Aucune séance')+' · sem. du '+d
+}
 function progRec(a){var c=window.__myCard;return c&&(c.programs||[]).find(function(z){return z.id===a.progId})}
 var PROG_ARM=null;
 function progAct(act,id,el){
@@ -329,7 +337,7 @@ function viewPublic(){
   if(!a||!a.program){a=list[0]||null;sel.prog=a?a.id:null}
   if(a)sel.coach=a.id;
   var roster='<aside class="panel"><div class="panel-h"><h2>Mes programmations publiques</h2><span class="muted small num">'+list.length+'</span></div><div class="roster">'
-    +(list.length?list.map(function(x){var n=progPerWeek(x.id);return '<button type="button" class="ath" data-action="pick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(a&&x.id===a.id)+'"><span class="avatar">'+esc(initials(x.name))+'</span><span><b>'+esc(x.name)+'</b><span class="muted small">'+window.MFT_perWeekLbl(n)+'</span></span></button>'}).join(''):'<p class="muted small">Aucune programmation pour l\'instant.</p>')+'</div>'
+    +(list.length?list.map(function(x){var n=progWeekLbl(x.id);return '<button type="button" class="ath" data-action="pick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(a&&x.id===a.id)+'"><span class="avatar">'+esc(initials(x.name))+'</span><span><b>'+esc(x.name)+'</b><span class="muted small">'+esc(n)+'</span></span></button>'}).join(''):'<p class="muted small">Aucune programmation pour l\'instant.</p>')+'</div>'
     +'<form data-form="program-new"><span class="eyebrow">Ajouter une programmation</span><label>Nom<input name="name" required maxlength="80" autocomplete="off" placeholder="Préparation 10 km"></label><label>Objectif<input name="goal" maxlength="300" autocomplete="off" placeholder="Courir 10 km en moins de 50 min"></label><label>Niveau<select name="level">'+progLevelOpts('')+'</select></label><button class="btn-o" type="submit">Créer la programmation</button></form></aside>';
   var detail;
   if(!a){detail='<section class="empty"><b>Créez votre première programmation</b><span>Une fois créée, composez ses séances : elle sera ouverte à tous.</span></section>'}

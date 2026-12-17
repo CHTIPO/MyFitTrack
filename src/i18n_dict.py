@@ -274,6 +274,10 @@ RULES.append((r"^(\d+) séance\(s\) · (\d+) athlète\(s\) rattaché\(s\)$","$1 
 RULES.append((r"^Coach : (.+)$","Coach: $1"))
 RULES.append((r"^(\d+(?:,\d+)?) séances? \/ semaine$","$1 session(s) / week"))
 RULES.append((r"^Aucune séance$","No session"))
+RULES.append((r"^(\d+) séances? cette semaine$","$1 session(s) this week"))
+RULES.append((r"^Aucune séance cette semaine$","No session this week"))
+RULES.append((r"^(\d+) séances? · sem\. du (.+)$","$1 session(s) · week of $2"))
+RULES.append((r"^Aucune séance · sem\. du (.+)$","No session · week of $1"))
 RULES.append((r"^(\d+) athlète\(s\) rattaché\(s\)$","$1 attached athlete(s)"))
 RULES.append((r"^(\d+) séance\(s\)$","$1 session(s)"))
 add([
