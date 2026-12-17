@@ -288,14 +288,7 @@ function pubResHtml(){
 function pubLoad(){window.MFT_API.searchPrograms(PUB.q||'').then(function(l){PUB.progs=l},function(){PUB.progs=[]}).then(function(){var e=document.getElementById('pub-res');if(e)e.innerHTML=pubResHtml()})}
 var PROG_LV={debutant:'Débutant',intermediaire:'Intermédiaire',confirme:'Confirmé',expert:'Expert'};
 function progList(){return S.athletes.filter(function(x){return x.program}).sort(function(x,y){return (x.name||'').localeCompare(y.name||'','fr')})}
-function progPerWeek(aid){
-  var wk={},tot=0;
-  sessionsOf(aid).forEach(function(s){
-    if(!s.date)return;var d=new Date(s.date+'T12:00:00');if(isNaN(d))return;
-    d.setDate(d.getDate()-((d.getDay()+6)%7));var k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();wk[k]=1;tot++
-  });
-  var w=Object.keys(wk).length;return w?Math.round(tot/w*10)/10:0
-}
+function progPerWeek(aid){return window.MFT_perWeek(sessionsOf(aid))}
 function progRec(a){var c=window.__myCard;return c&&(c.programs||[]).find(function(z){return z.id===a.progId})}
 var PROG_ARM=null;
 function progAct(act,id,el){
@@ -336,7 +329,7 @@ function viewPublic(){
   if(!a||!a.program){a=list[0]||null;sel.prog=a?a.id:null}
   if(a)sel.coach=a.id;
   var roster='<aside class="panel"><div class="panel-h"><h2>Mes programmations publiques</h2><span class="muted small num">'+list.length+'</span></div><div class="roster">'
-    +(list.length?list.map(function(x){var n=progPerWeek(x.id);return '<button type="button" class="ath" data-action="pick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(a&&x.id===a.id)+'"><span class="avatar">'+esc(initials(x.name))+'</span><span><b>'+esc(x.name)+'</b><span class="muted small">'+(n?String(n).replace('.',',')+' séance'+(n>1?'s':'')+' / semaine':'Aucune séance')+'</span></span></button>'}).join(''):'<p class="muted small">Aucune programmation pour l\'instant.</p>')+'</div>'
+    +(list.length?list.map(function(x){var n=progPerWeek(x.id);return '<button type="button" class="ath" data-action="pick-prog" data-id="'+esc(x.id)+'" aria-pressed="'+(a&&x.id===a.id)+'"><span class="avatar">'+esc(initials(x.name))+'</span><span><b>'+esc(x.name)+'</b><span class="muted small">'+window.MFT_perWeekLbl(n)+'</span></span></button>'}).join(''):'<p class="muted small">Aucune programmation pour l\'instant.</p>')+'</div>'
     +'<form data-form="program-new"><span class="eyebrow">Ajouter une programmation</span><label>Nom<input name="name" required maxlength="80" autocomplete="off" placeholder="Préparation 10 km"></label><label>Objectif<input name="goal" maxlength="300" autocomplete="off" placeholder="Courir 10 km en moins de 50 min"></label><label>Niveau<select name="level">'+progLevelOpts('')+'</select></label><button class="btn-o" type="submit">Créer la programmation</button></form></aside>';
   var detail;
   if(!a){detail='<section class="empty"><b>Créez votre première programmation</b><span>Une fois créée, composez ses séances : elle sera ouverte à tous.</span></section>'}
@@ -378,7 +371,7 @@ function apRow(p){
   var h='<li class="acct"><div class="au-main"><div class="au-id"><b>'+esc(p.title||'Sans nom')+'</b> <span class="pill">'+esc(PROG_LV[p.level]||'Tous niveaux')+'</span>'+(p.suspended?' <span class="pill warn">Suspendue</span>':'')+'</div>'
     +(p.description?'<div class="small muted">'+esc(p.description)+'</div>':'')
     +'<div class="small muted">Coach : <b>'+esc(p.coach||'—')+'</b>'+(p.coach_email?' · '+esc(p.coach_email):'')+(p.coach_suspended?' <span class="pill warn">Coach suspendu</span>':'')+'</div>'
-    +'<div class="small muted">'+(p.nsessions||0)+' séance(s) · '+nf+' athlète(s) rattaché(s)</div></div>'
+    +'<div class="small muted"><span>'+(Array.isArray(p.dates)?window.MFT_perWeekLbl(window.MFT_perWeek(p.dates.map(function(d){return {date:d}}))):(p.nsessions||0)+' séance(s)')+'</span> · <span>'+nf+' athlète(s) rattaché(s)</span></div></div>'
     +'<div class="au-act">'
     +(p.coach_id?'<button type="button" class="link" data-action="coach-open" data-id="'+esc(p.coach_id)+'"'+(AP.busy?' disabled':'')+'>Voir le coach</button>':'')
     +'<button type="button" class="link" data-action="ap-open" data-id="'+esc(p.id)+'" aria-expanded="'+(AP.open[p.id]?'true':'false')+'">'+(AP.open[p.id]?'Masquer les athlètes':'Voir les athlètes')+'</button>'

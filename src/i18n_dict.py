@@ -274,6 +274,8 @@ RULES.append((r"^(\d+) séance\(s\) · (\d+) athlète\(s\) rattaché\(s\)$","$1 
 RULES.append((r"^Coach : (.+)$","Coach: $1"))
 RULES.append((r"^(\d+(?:,\d+)?) séances? \/ semaine$","$1 session(s) / week"))
 RULES.append((r"^Aucune séance$","No session"))
+RULES.append((r"^(\d+) athlète\(s\) rattaché\(s\)$","$1 attached athlete(s)"))
+RULES.append((r"^(\d+) séance\(s\)$","$1 session(s)"))
 add([
 ("Chaque bug signalé ou demande de support ouvre un ticket numéroté. Vous recevez un e-mail à la création ; l'utilisateur reçoit une confirmation, puis une notification à chaque réponse et à la résolution.","Each reported bug or support request opens a numbered ticket. You receive an email when it is created; the user receives a confirmation, then a notification for each reply and on resolution."),
 ("Réponse à l'utilisateur","Reply to the user"),("Votre réponse…","Your reply…"),("Envoyer la réponse","Send reply"),

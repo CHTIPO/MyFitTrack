@@ -23,9 +23,24 @@ function socials(c){
 }
 function stars(n){n=Math.round(n||0);var s='';for(var i=1;i<=5;i++)s+='<span class="'+(i<=n?'on':'')+'" aria-hidden="true">★</span>';return '<span class="cp-stars" role="img" aria-label="'+n+' sur 5">'+s+'</span>'}
 function fdate(s){try{return new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+/* séances par semaine : 1 jour avec séance = 1 (lundi + mardi + mercredi = 3) ; moyenne sur les semaines qui ont au moins une séance */
+function perWeek(list){
+  var wk={};
+  (list||[]).forEach(function(s){
+    var ds=s&&s.date;if(!ds)return;var d=new Date(ds+'T12:00:00');if(isNaN(d))return;
+    d.setDate(d.getDate()-((d.getDay()+6)%7));var k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    (wk[k]=wk[k]||{})[ds]=1
+  });
+  var ks=Object.keys(wk);if(!ks.length)return 0;
+  var tot=ks.reduce(function(a,k){return a+Object.keys(wk[k]).length},0);
+  return Math.round(tot/ks.length*10)/10
+}
+function perWeekLbl(n){return n?String(n).replace('.',',')+' séance'+(n>1?'s':'')+' / semaine':'Aucune séance'}
+window.MFT_perWeek=perWeek;window.MFT_perWeekLbl=perWeekLbl;
 function sessionsHtml(ss){
   ss=Array.isArray(ss)?ss:[];if(!ss.length)return '';
-  return '<details class="cp-det"><summary>'+ss.length+' séance'+(ss.length>1?'s':'')+'</summary><div class="cp-sess">'+ss.map(function(x){
+  var pw=perWeek(ss);
+  return '<details class="cp-det"><summary>'+(pw?perWeekLbl(pw):ss.length+' séance'+(ss.length>1?'s':''))+'</summary><div class="cp-sess">'+ss.map(function(x){
     return '<article class="wod"><div class="wod-h"><h3>'+esc(x.title||'Séance')+'</h3>'+(x.date?'<span class="muted small">'+esc(new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+'</div>'+(x.blocks||[]).map(function(b){
       var ex=(b.exercises||[]).filter(Boolean);if(!ex.length&&!b.name)return '';
       return '<div class="blk-view">'+(b.name?'<h4 class="blk-name">'+esc(b.name)+'</h4>':'')+(ex.length?'<ul class="ex">'+ex.map(function(e){return '<li>'+(window.MFT_resolve?window.MFT_resolve(e):esc(e))+'</li>'}).join('')+'</ul>':'')+(b.wod&&window.MFT_wodBtn?window.MFT_wodBtn(b.wod,ex.map(function(e){return window.MFT_resolve?window.MFT_resolve(e):esc(e)})):'')+'</div>'
